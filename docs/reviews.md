@@ -71,7 +71,7 @@ The color, the width and the text size apply to the next stroke, and to the stro
 
 Text is drawn on a background plate, dark behind light text and light behind dark, so it reads over a bright sky or busy detail as well as over shadow. **Text background** in the **Drawing** section, or **Review > Text Background**, turns it off and on for the next text and for the text selected or being typed; it is on to start with.
 
-A drawing belongs to the frame it was made on. **Review > Onion Skin** shows the drawings on the frames before and after as well, faded, so a note about motion is drawn against where the last one was.
+A drawing belongs to the frame it was made on. **Review > Onion Skin** shows the drawings on the frames before and after as well, faded, so a note about motion is drawn against where the last one was. Beside **Onion skin** in the **Review** tool are how many frames it shows on either side, up to five, the nearest strongest, and which: **Frames**, the frames before and after, or **Drawings**, the nearest frames with drawings however far away they are, for notes made on a frame here and there.
 
 ![Onion skin: the previous frame's arrow and text, faded, behind this frame's rectangle](assets/review-onion-skin.svg)
 

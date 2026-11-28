@@ -3,7 +3,8 @@
 Changes:
 * Add line, arrow, rectangle, ellipse, and text annotations.
 * Annotations can be selected, moved, resized, recolored, and deleted.
-* Add an onion skin for showing the annotations on the neighboring frames.
+* Add an onion skin for showing the annotations on the neighboring frames:
+  up to five on either side, or the nearest frames with annotations.
 * Annotations and markers record an author name, set in the settings.
 * A marker's name and frames can be edited in the Review tool.
 * Annotations can be burned into exported images and movies.

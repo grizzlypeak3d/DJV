@@ -346,6 +346,9 @@ namespace djv
             std::shared_ptr<ftk::Observer<float> > drawSizeObserver;
             std::shared_ptr<ftk::Observer<float> > drawTextSizeObserver;
             std::shared_ptr<ftk::Observer<bool> > drawTextBackgroundObserver;
+            std::shared_ptr<ftk::Observer<bool> > onionSkinObserver;
+            std::shared_ptr<ftk::Observer<int> > onionSkinFramesObserver;
+            std::shared_ptr<ftk::Observer<models::OnionSkinMode> > onionSkinModeObserver;
 
             std::shared_ptr<models::FilesModel> filesModel;
             std::shared_ptr<models::AnnotationsModel> annotationsModel;
@@ -611,6 +614,26 @@ namespace djv
                     p.wipeHover = models::WipeHandle::None;
                     setDrawUpdate();
                     _cursorUpdate();
+                });
+            // The onion skin turned on or off, or showing more or other
+            // frames: drawn again at once, not at the next frame.
+            p.onionSkinObserver = ftk::Observer<bool>::create(
+                drawModel->observeOnionSkin(),
+                [this](bool)
+                {
+                    setDrawUpdate();
+                });
+            p.onionSkinFramesObserver = ftk::Observer<int>::create(
+                drawModel->observeOnionSkinFrames(),
+                [this](int)
+                {
+                    setDrawUpdate();
+                });
+            p.onionSkinModeObserver = ftk::Observer<models::OnionSkinMode>::create(
+                drawModel->observeOnionSkinMode(),
+                [this](models::OnionSkinMode)
+                {
+                    setDrawUpdate();
                 });
             p.drawTextBackgroundObserver = ftk::Observer<bool>::create(
                 drawModel->observeTextBackground(),
@@ -2347,28 +2370,29 @@ namespace djv
                     live.reset();
                 }
             }
-            std::optional<OTIO_NS::RationalTime> prev;
-            std::optional<OTIO_NS::RationalTime> next;
+            // The frames the onion skin shows, by frame or by the nearest
+            // drawn frames, the nearest strongest.
+            std::vector<models::OnionSkinFrame> onion;
             if (p.currentTime.has_value() && p.drawModel->isOnionSkin())
             {
-                const OTIO_NS::RationalTime one(1.0, p.currentTime->rate());
-                prev = *p.currentTime - one;
-                next = *p.currentTime + one;
+                std::vector<OTIO_NS::RationalTime> drawn;
+                for (const auto& annotation : annotations)
+                {
+                    if (annotation.time.has_value() && !annotation.strokes.empty())
+                    {
+                        drawn.push_back(*annotation.time);
+                    }
+                }
+                onion = models::getOnionSkinFrames(
+                    *p.currentTime,
+                    drawn,
+                    p.drawModel->getOnionSkinFrames(),
+                    p.drawModel->getOnionSkinMode());
             }
             for (const auto& annotation : annotations)
             {
-                float alpha = 1.F;
-                if (models::sameTime(annotation.time, p.currentTime))
-                {
-                    alpha = 1.F;
-                }
-                else if (
-                    models::sameTime(annotation.time, prev) ||
-                    models::sameTime(annotation.time, next))
-                {
-                    alpha = .35F;
-                }
-                else
+                const float alpha = models::getOnionSkinAlpha(onion, p.currentTime, annotation.time);
+                if (alpha <= 0.F)
                 {
                     continue;
                 }

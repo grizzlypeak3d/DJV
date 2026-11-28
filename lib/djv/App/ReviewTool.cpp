@@ -18,9 +18,11 @@
 #include <ftk/UI/CheckBox.h>
 #include <ftk/UI/ColorDot.h>
 #include <ftk/UI/ColorSwatch.h>
+#include <ftk/UI/ComboBox.h>
 #include <ftk/UI/DialogSystem.h>
 #include <ftk/UI/FloatEditSlider.h>
 #include <ftk/UI/FormLayout.h>
+#include <ftk/UI/IntEdit.h>
 #include <ftk/UI/IntEditSlider.h>
 #include <ftk/UI/IWindow.h>
 #include <ftk/UI/ItemButton.h>
@@ -209,6 +211,8 @@ namespace djv
             std::shared_ptr<ftk::IntEditSlider> sizeSlider;
             std::shared_ptr<ftk::IntEditSlider> textSizeSlider;
             std::shared_ptr<ftk::CheckBox> onionSkinCheckBox;
+            std::shared_ptr<ftk::IntEdit> onionSkinFramesEdit;
+            std::shared_ptr<ftk::ComboBox> onionSkinModeComboBox;
             std::shared_ptr<ftk::CheckBox> constrainCheckBox;
             std::shared_ptr<ftk::CheckBox> textBackgroundCheckBox;
             std::shared_ptr<ftk::ToolButton> undoButton;
@@ -266,6 +270,8 @@ namespace djv
             std::shared_ptr<ftk::Observer<float> > sizeObserver;
             std::shared_ptr<ftk::Observer<float> > textSizeObserver;
             std::shared_ptr<ftk::Observer<bool> > onionSkinObserver;
+            std::shared_ptr<ftk::Observer<int> > onionSkinFramesObserver;
+            std::shared_ptr<ftk::Observer<models::OnionSkinMode> > onionSkinModeObserver;
             std::shared_ptr<ftk::Observer<bool> > constrainObserver;
             std::shared_ptr<ftk::Observer<bool> > textBackgroundObserver;
             std::shared_ptr<ftk::Observer<bool> > hasUndoObserver;
@@ -421,8 +427,26 @@ namespace djv
             p.textBackgroundCheckBox->setChecked(drawModel->isTextBackground());
             ftk::setScreenshotTag(p.textBackgroundCheckBox, "Review.TextBackground");
 
-            p.onionSkinCheckBox = ftk::CheckBox::create(context, "Onion skin", drawingWidget);
+            // The onion skin, and how many frames on either side it shows:
+            // frames, or the nearest frames with drawings.
+            auto onionSkinLayout = ftk::HorizontalLayout::create(context, drawingWidget);
+            onionSkinLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.onionSkinCheckBox = ftk::CheckBox::create(context, "Onion skin", onionSkinLayout);
             p.onionSkinCheckBox->setChecked(drawModel->isOnionSkin());
+            p.onionSkinFramesEdit = ftk::IntEdit::create(context, onionSkinLayout);
+            p.onionSkinFramesEdit->setRange(1, models::onionSkinFramesMax);
+            p.onionSkinFramesEdit->setValue(drawModel->getOnionSkinFrames());
+            p.onionSkinFramesEdit->setTooltip(
+                "How many frames on either side the onion skin shows, the\n"
+                "nearest strongest.");
+            p.onionSkinModeComboBox = ftk::ComboBox::create(
+                context,
+                models::getOnionSkinModeLabels(),
+                onionSkinLayout);
+            p.onionSkinModeComboBox->setCurrentIndex(static_cast<int>(drawModel->getOnionSkinMode()));
+            p.onionSkinModeComboBox->setTooltip(
+                "Frames: the frames before and after.\n"
+                "Drawings: the nearest frames with drawings, however far.");
             p.constrainCheckBox = ftk::CheckBox::create(context, "Constrain shapes", drawingWidget);
             p.constrainCheckBox->setChecked(drawModel->isConstrain());
             ftk::setScreenshotTag(p.constrainCheckBox, "Review.Constrain");
@@ -439,6 +463,8 @@ namespace djv
             ftk::setScreenshotTag(p.textButton, "Review.Text");
             ftk::setScreenshotTag(p.eraserButton, "Review.Eraser");
             ftk::setScreenshotTag(p.onionSkinCheckBox, "Review.OnionSkin");
+            ftk::setScreenshotTag(p.onionSkinFramesEdit, "Review.OnionSkinFrames");
+            ftk::setScreenshotTag(p.onionSkinModeComboBox, "Review.OnionSkinMode");
             ftk::setScreenshotTag(p.undoButton, "Review.Undo");
             ftk::setScreenshotTag(p.redoButton, "Review.Redo");
             ftk::setScreenshotTag(p.clearDrawingButton, "Review.ClearDrawing");
@@ -553,6 +579,22 @@ namespace djv
                         app->getDrawModel()->setOnionSkin(value);
                     }
                 });
+            p.onionSkinFramesEdit->setCallback(
+                [appWeak](int value)
+                {
+                    if (auto app = appWeak.lock())
+                    {
+                        app->getDrawModel()->setOnionSkinFrames(value);
+                    }
+                });
+            p.onionSkinModeComboBox->setIndexCallback(
+                [appWeak](int value)
+                {
+                    if (auto app = appWeak.lock())
+                    {
+                        app->getDrawModel()->setOnionSkinMode(static_cast<models::OnionSkinMode>(value));
+                    }
+                });
             p.constrainCheckBox->setCheckedCallback(
                 [appWeak](bool value)
                 {
@@ -656,6 +698,18 @@ namespace djv
                 [this](bool value)
                 {
                     _p->onionSkinCheckBox->setChecked(value);
+                });
+            p.onionSkinFramesObserver = ftk::Observer<int>::create(
+                drawModel->observeOnionSkinFrames(),
+                [this](int value)
+                {
+                    _p->onionSkinFramesEdit->setValue(value);
+                });
+            p.onionSkinModeObserver = ftk::Observer<models::OnionSkinMode>::create(
+                drawModel->observeOnionSkinMode(),
+                [this](models::OnionSkinMode value)
+                {
+                    _p->onionSkinModeComboBox->setCurrentIndex(static_cast<int>(value));
                 });
             p.constrainObserver = ftk::Observer<bool>::create(
                 drawModel->observeConstrain(),

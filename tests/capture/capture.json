@@ -105,6 +105,29 @@
       ]
     },
     {
+      "id": "review-onion-skin-drawings",
+      "strict": true,
+      "window": { "w": 1000, "h": 600, "splitter2": 0.55 },
+      "setup": [
+        { "open": "etc/SampleData/Counter.#.png" },
+        { "tool": "Review" },
+        { "frame": 1 },
+        { "click": "Review.Rectangle" },
+        { "drag": [["MainWindow.Viewport", 0.2, 0.3], ["MainWindow.Viewport", 0.45, 0.6]] },
+        { "frame": 8 },
+        { "click": "Review.Ellipse" },
+        { "drag": [["MainWindow.Viewport", 0.55, 0.3], ["MainWindow.Viewport", 0.8, 0.6]] },
+        { "frame": 4 },
+        { "click": "Review.OnionSkin" },
+        { "expect": "Review.OnionSkin", "checked": true },
+        { "expect": "Review.OnionSkinMode", "text": "Frames" },
+        { "click": "Review.OnionSkinMode" },
+        { "key": "Down" },
+        { "key": "Return" },
+        { "expect": "Review.OnionSkinMode", "text": "Drawings" }
+      ]
+    },
+    {
       "id": "review-shapes",
       "strict": true,
       "window": { "w": 1000, "h": 600, "splitter2": 0.55 },

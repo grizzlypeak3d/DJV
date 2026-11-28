@@ -68,6 +68,8 @@ namespace djv
             constexpr const char* drawSize = "/Draw/HDWidth";
             constexpr const char* drawTextSize = "/Draw/HDTextSize";
             constexpr const char* drawOnionSkin = "/Draw/OnionSkin";
+            constexpr const char* drawOnionSkinFrames = "/Draw/OnionSkinFrames";
+            constexpr const char* drawOnionSkinMode = "/Draw/OnionSkinMode";
             constexpr const char* drawConstrain = "/Draw/Constrain";
             constexpr const char* drawTextBackground = "/Draw/TextBackground";
             constexpr const char* filesCompareDifferenceGain = "/Files/Compare/DifferenceGain";

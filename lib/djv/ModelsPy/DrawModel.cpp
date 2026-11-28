@@ -45,7 +45,13 @@ namespace djv
                 .value("Select", DrawTool::Select);
             m.def("getStrokeKind", &getStrokeKind, nb::arg("tool"));
 
+            nb::enum_<OnionSkinMode>(m, "OnionSkinMode")
+                .value("Frames", OnionSkinMode::Frames)
+                .value("Drawings", OnionSkinMode::Drawings);
+            m.attr("onionSkinFramesMax") = onionSkinFramesMax;
+
             ftk::python::observable<DrawTool>(m, "DrawTool");
+            ftk::python::observable<OnionSkinMode>(m, "OnionSkinMode");
             ftk::python::observable<ftk::Color4F>(m, "Color4F");
 
             nb::class_<DrawModel>(m, "DrawModel")
@@ -64,6 +70,10 @@ namespace djv
                 .def_prop_ro("observeTextSize", &DrawModel::observeTextSize)
                 .def_prop_rw("onionSkin", &DrawModel::isOnionSkin, &DrawModel::setOnionSkin)
                 .def_prop_ro("observeOnionSkin", &DrawModel::observeOnionSkin)
+                .def_prop_rw("onionSkinFrames", &DrawModel::getOnionSkinFrames, &DrawModel::setOnionSkinFrames)
+                .def_prop_ro("observeOnionSkinFrames", &DrawModel::observeOnionSkinFrames)
+                .def_prop_rw("onionSkinMode", &DrawModel::getOnionSkinMode, &DrawModel::setOnionSkinMode)
+                .def_prop_ro("observeOnionSkinMode", &DrawModel::observeOnionSkinMode)
                 .def_prop_rw("constrain", &DrawModel::isConstrain, &DrawModel::setConstrain)
                 .def_prop_ro("observeConstrain", &DrawModel::observeConstrain)
                 .def_prop_rw("textBackground", &DrawModel::isTextBackground, &DrawModel::setTextBackground)

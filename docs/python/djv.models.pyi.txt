@@ -816,6 +816,18 @@ def getStrokeKind(tool: DrawTool) -> ReviewStrokeKind:
     none and give freehand.
     """
 
+class OnionSkinMode(enum.Enum):
+    """Which drawings the onion skin shows beside the frame's: those on the
+    frames before and after, or those on the nearest frames with drawings,
+    however far: reviewers draw on a frame here and there, and the frames
+    either side were mostly empty.
+    """
+    Frames = 0
+
+    Drawings = 1
+
+onionSkinFramesMax: int = 5
+
 class DrawToolObserver:
     """Value observer."""
     def __init__(self, observable: IObservableDrawTool, callback: Callable[[DrawTool], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
@@ -839,6 +851,31 @@ class ObservableDrawTool(IObservableDrawTool):
         """Set the value only if it has changed."""
 
     def get(self) -> DrawTool:
+        """Get the value."""
+
+class OnionSkinModeObserver:
+    """Value observer."""
+    def __init__(self, observable: IObservableOnionSkinMode, callback: Callable[[OnionSkinMode], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
+
+class IObservableOnionSkinMode:
+    """Base class for observable values."""
+    def get(self) -> OnionSkinMode:
+        """Get the value."""
+
+    def getObserversCount(self) -> int:
+        """Get the number of observers."""
+
+class ObservableOnionSkinMode(IObservableOnionSkinMode):
+    """Observable value."""
+    def __init__(self, arg: OnionSkinMode, /) -> None: ...
+
+    def setAlways(self, arg: OnionSkinMode, /) -> None:
+        """Set the value."""
+
+    def setIfChanged(self, arg: OnionSkinMode, /) -> bool:
+        """Set the value only if it has changed."""
+
+    def get(self) -> OnionSkinMode:
         """Get the value."""
 
 class Color4FObserver:
@@ -949,6 +986,28 @@ class DrawModel:
         """Observe whether the drawings on the frames before and after are
         shown.
         """
+
+    @property
+    def onionSkinFrames(self) -> int:
+        """How many frames the onion skin shows on either side, from one to
+        onionSkinFramesMax.
+        """
+
+    @onionSkinFrames.setter
+    def onionSkinFrames(self, arg: int, /) -> None: ...
+
+    @property
+    def observeOnionSkinFrames(self) -> feather_tk._feather_tk.IObservableInt: ...
+
+    @property
+    def onionSkinMode(self) -> OnionSkinMode:
+        """Whether the onion skin counts frames or frames with drawings."""
+
+    @onionSkinMode.setter
+    def onionSkinMode(self, arg: OnionSkinMode, /) -> None: ...
+
+    @property
+    def observeOnionSkinMode(self) -> IObservableOnionSkinMode: ...
 
     @property
     def constrain(self) -> bool:

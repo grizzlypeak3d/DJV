@@ -57,6 +57,8 @@ namespace djv
                 settingsKeys::drawSize,
                 settingsKeys::drawTextSize,
                 settingsKeys::drawOnionSkin,
+                settingsKeys::drawOnionSkinFrames,
+                settingsKeys::drawOnionSkinMode,
                 settingsKeys::drawConstrain,
                 settingsKeys::drawTextBackground,
                 settingsKeys::filesCompareDifferenceGain,

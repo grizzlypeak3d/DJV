@@ -3,6 +3,7 @@
 
 #include <djv/ModelsTest/StrokeTest.h>
 
+#include <djv/Models/DrawModel.h>
 #include <djv/Models/Stroke.h>
 
 #include <ftk/Core/Assert.h>
@@ -37,6 +38,7 @@ namespace djv
             _input();
             _move();
             _cursor();
+            _onionSkin();
         }
 
         // Every index is one-based and inside the mesh, or the renderer
@@ -616,6 +618,70 @@ namespace djv
             // Without a font system to measure with, the end.
             FTK_CHECK(static_cast<int>(text.text.size()) ==
                 models::textCursorAt(text, ftk::V2F(100.F, 110.F), models::TextView()));
+        }
+
+        void StrokeTest::_onionSkin()
+        {
+            using models::OnionSkinMode;
+            const auto at = [](double frame, double rate = 24.0)
+            {
+                return OTIO_NS::RationalTime(frame, rate);
+            };
+            const auto find = [](
+                const std::vector<models::OnionSkinFrame>& frames,
+                const OTIO_NS::RationalTime& time)
+            {
+                for (const auto& f : frames)
+                {
+                    if (models::sameTime(f.time, time))
+                        return f.alpha;
+                }
+                return -1.F;
+            };
+
+            // One frame on either side at a third, as it always was.
+            auto frames = models::getOnionSkinFrames(at(10), {}, 1, OnionSkinMode::Frames);
+            FTK_CHECK(2 == frames.size());
+            FTK_CHECK(std::fabs(find(frames, at(9)) - .35F) < .001F);
+            FTK_CHECK(std::fabs(find(frames, at(11)) - .35F) < .001F);
+
+            // Three, fading out from the nearest.
+            frames = models::getOnionSkinFrames(at(10), {}, 3, OnionSkinMode::Frames);
+            FTK_CHECK(6 == frames.size());
+            FTK_CHECK(find(frames, at(9)) > find(frames, at(8)));
+            FTK_CHECK(find(frames, at(8)) > find(frames, at(7)));
+            FTK_CHECK(std::fabs(find(frames, at(7)) - .12F) < .001F);
+            FTK_CHECK(find(frames, at(13)) == find(frames, at(7)));
+            FTK_CHECK(find(frames, at(10)) < 0.F);
+
+            // No more than the most.
+            frames = models::getOnionSkinFrames(at(10), {}, 99, OnionSkinMode::Frames);
+            FTK_CHECK(2 * models::onionSkinFramesMax == static_cast<int>(frames.size()));
+
+            // The nearest drawn frames, however far, and not the frame
+            // itself, nor a drawing at another rate (another source's).
+            const std::vector<OTIO_NS::RationalTime> drawn =
+                { at(31), at(2), at(10), at(5), at(30), at(5), at(15, 48.0) };
+            frames = models::getOnionSkinFrames(at(10), drawn, 2, OnionSkinMode::Drawings);
+            FTK_CHECK(4 == frames.size());
+            FTK_CHECK(std::fabs(find(frames, at(5)) - .35F) < .001F);
+            FTK_CHECK(std::fabs(find(frames, at(2)) - .12F) < .001F);
+            FTK_CHECK(std::fabs(find(frames, at(30)) - .35F) < .001F);
+            FTK_CHECK(std::fabs(find(frames, at(31)) - .12F) < .001F);
+            FTK_CHECK(find(frames, at(10)) < 0.F);
+            FTK_CHECK(find(frames, at(15, 48.0)) < 0.F);
+            // Fewer drawn than asked for: those there are.
+            frames = models::getOnionSkinFrames(at(10), drawn, 5, OnionSkinMode::Drawings);
+            FTK_CHECK(4 == frames.size());
+
+            // The frame itself in full, the onion's faded, the rest not at
+            // all; drawings with no time go with a frame with none.
+            frames = models::getOnionSkinFrames(at(10), {}, 1, OnionSkinMode::Frames);
+            FTK_CHECK(1.F == models::getOnionSkinAlpha(frames, at(10), at(10)));
+            FTK_CHECK(std::fabs(models::getOnionSkinAlpha(frames, at(10), at(9)) - .35F) < .001F);
+            FTK_CHECK(0.F == models::getOnionSkinAlpha(frames, at(10), at(12)));
+            FTK_CHECK(0.F == models::getOnionSkinAlpha(frames, at(10), at(20, 48.0)));
+            FTK_CHECK(1.F == models::getOnionSkinAlpha({}, std::nullopt, std::nullopt));
         }
     }
 }
