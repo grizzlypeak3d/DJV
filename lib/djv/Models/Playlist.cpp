@@ -3,6 +3,7 @@
 
 #include <djv/Models/Playlist.h>
 
+#include <tlRender/Timeline/OTIOCompat.h>
 #include <tlRender/Timeline/Util.h>
 
 #include <ftk/Core/Format.h>
@@ -486,7 +487,7 @@ namespace djv
                 ftk::toFileSystem(fileName).parent_path());
             auto timeline = playlistToOTIO(playlist, directory, defaultRate);
             OTIO_NS::ErrorStatus errorStatus;
-            if (!timeline->to_json_file(fileName, &errorStatus))
+            if (!tl::toOTIOJSONFile(timeline.value, fileName, &errorStatus))
             {
                 throw std::runtime_error(ftk::Format("Cannot save {0}: {1}").
                     arg(fileName).

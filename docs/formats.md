@@ -88,6 +88,8 @@ OTIO timelines are opened like any other file. An `.otio` file references other 
 
 A timeline's layers are those of its first video clip; choosing one applies to every clip that has it.
 
+The OTIO files DJV writes, such as saved playlists and exported review markers, are in the format of the latest OpenTimelineIO release, so that other applications read them. A marker's color is written as the nearest of the colors OTIO names (red, cyan and so on), with the exact color kept beside it for DJV.
+
 ## Media references
 
 A clip in an OTIO timeline can carry more than one version of its media as *media references* — for example a proxy and a full resolution render, selected by name.

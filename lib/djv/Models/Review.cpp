@@ -3,6 +3,7 @@
 
 #include <djv/Models/Review.h>
 
+#include <tlRender/Timeline/OTIOCompat.h>
 #include <tlRender/Timeline/OTIOVersion.h>
 #include <tlRender/Timeline/Player.h>
 #include <tlRender/UI/ItemOptions.h>
@@ -772,7 +773,11 @@ namespace djv
                 ReviewMarker m;
                 m.name = marker->name();
                 m.range = range;
+#if TLRENDER_OTIO_MARKER_COLOR
+                m.color = fromOTIOColor(tl::getOTIOMarkerColor(marker.value));
+#else // TLRENDER_OTIO_MARKER_COLOR
                 m.color = fromOTIOColor(marker->color());
+#endif // TLRENDER_OTIO_MARKER_COLOR
                 m.text = marker->comment();
                 // A marker DJV wrote comes back with its identity and
                 // attribution; a foreign marker gets a fresh identity and
@@ -943,7 +948,7 @@ namespace djv
                 return errorStatus.details;
             }
             reviewMarkersToTimeline(markers, timeline);
-            if (!timeline->to_json_file(ftk::fromFileSystem(path), &errorStatus))
+            if (!tl::toOTIOJSONFile(timeline.value, ftk::fromFileSystem(path), &errorStatus))
             {
                 return errorStatus.details;
             }

@@ -5,6 +5,7 @@
 
 #include <djv/Models/Review.h>
 
+#include <tlRender/Timeline/OTIOCompat.h>
 #include <tlRender/Timeline/OTIOVersion.h>
 #include <tlRender/UI/ItemOptions.h>
 
@@ -16,6 +17,9 @@
 
 #include <ftk/Core/Assert.h>
 #include <ftk/Core/Format.h>
+#include <ftk/Core/Path.h>
+
+#include <filesystem>
 
 namespace djv
 {
@@ -437,6 +441,43 @@ namespace djv
             FTK_CHECK(5.0 == out2[2].range->start_time().value());
             FTK_CHECK(!out2[2].id.empty());
             FTK_CHECK(out2[2].author.empty());
+
+#if TLRENDER_OTIO_MARKER_COLOR
+            // Through a file, which is written in the format of the latest
+            // OpenTimelineIO release: a color with no name of its own comes
+            // back exactly, beside the marker's own metadata.
+            {
+                std::vector<models::ReviewMarker> markers2 = markers;
+                markers2[0].color = ftk::Color4F(.4F, .7F, 1.F, 1.F);
+                OTIO_NS::SerializableObject::Retainer<OTIO_NS::Timeline> timeline2(
+                    new OTIO_NS::Timeline);
+                models::reviewMarkersToTimeline(markers2, timeline2);
+                const std::filesystem::path path =
+                    std::filesystem::temp_directory_path() / "ReviewTest_markers.otio";
+                OTIO_NS::ErrorStatus errorStatus;
+                FTK_CHECK(tl::toOTIOJSONFile(
+                    timeline2.value,
+                    ftk::fromFileSystem(path),
+                    &errorStatus));
+                OTIO_NS::SerializableObject::Retainer<OTIO_NS::Timeline> read(
+                    dynamic_cast<OTIO_NS::Timeline*>(
+                        OTIO_NS::Timeline::from_json_file(
+                            ftk::fromFileSystem(path),
+                            &errorStatus)));
+                std::filesystem::remove(path);
+                FTK_CHECK(read);
+                if (read)
+                {
+                    const auto out3 = models::reviewMarkersFromTimeline(read);
+                    FTK_CHECK(2 == out3.size());
+                    if (2 == out3.size())
+                    {
+                        FTK_CHECK(markers2[0] == out3[0]);
+                        FTK_CHECK(markers2[1].color == out3[1].color);
+                    }
+                }
+            }
+#endif // TLRENDER_OTIO_MARKER_COLOR
         }
     }
 }
