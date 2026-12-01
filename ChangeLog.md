@@ -102,6 +102,7 @@ Fixes:
   playing as one timeline; it opens into the file list (#986).
 * Fix for playback popping with the GPU renderer on slower graphics cards:
   each frame's picture came a moment after its time.
+* Fix for the HUD jumping sideways when a missing frame is shown.
 
 ## 3.7.7
 

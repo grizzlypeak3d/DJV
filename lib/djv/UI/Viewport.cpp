@@ -189,6 +189,7 @@ namespace djv
             // have, and the frame it repeats when there is one.
             bool missing = false;
             std::optional<int64_t> heldFrom;
+            size_t missingWidth = 0;
             // Kept for the annotation hit test and overlay, which need the
             // image sizes to map screen to image pixels.
             std::vector<tl::VideoFrame> videoFrames;
@@ -878,6 +879,7 @@ namespace djv
         {
             tl::ui::Viewport::setPlayer(player);
             FTK_P();
+            p.missingWidth = 0;
             if (player)
             {
                 p.path = player->getPath();
@@ -2725,6 +2727,10 @@ namespace djv
             data.droppedFrames = p.droppedFrames;
             data.missing = p.missing;
             data.heldFrom = p.heldFrom;
+            p.missingWidth = std::max(
+                p.missingWidth,
+                models::getHUDMissingText(data).size());
+            data.missingWidth = p.missingWidth;
             data.cacheInfo = p.cacheInfo;
             if (p.binding)
             {

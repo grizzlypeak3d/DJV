@@ -6,6 +6,7 @@
 #include <ftk/Core/Format.h>
 #include <ftk/Core/String.h>
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -13,6 +14,41 @@ namespace djv
 {
     namespace models
     {
+        namespace
+        {
+            std::string getHeldText(int64_t value)
+            {
+                return ftk::Format("({0})").arg(value);
+            }
+
+            //! The longest that can be said of a missing frame in a sequence
+            //! with frames missing.
+            size_t getSeqMissingWidth(const ftk::Path& path)
+            {
+                size_t out = 0;
+                const auto& range = path.getFrames();
+                if (path.isPartialSeq() && range.has_value())
+                {
+                    out = std::max(
+                        getHeldText(range->min()).size(),
+                        getHeldText(range->max()).size());
+                }
+                return out;
+            }
+        }
+
+        std::string getHUDMissingText(const HUDData& data)
+        {
+            std::string out;
+            if (data.missing)
+            {
+                out = data.heldFrom.has_value() ?
+                    getHeldText(data.heldFrom.value()) :
+                    "(-)";
+            }
+            return out;
+        }
+
         std::string getHUDText(HUDItem item, const HUDData& data)
         {
             std::string out;
@@ -93,30 +129,32 @@ namespace djv
                 break;
             case HUDItem::Time:
             {
-                std::string missing;
-                if (data.missing)
-                {
-                    // Said rather than only drawn, so which frame is standing
-                    // in is known and not merely that one is.
-                    missing = data.heldFrom.has_value() ?
-                        ftk::Format(", held from {0}").
-                            arg(data.heldFrom.value()).str() :
-                        ", missing";
-                }
+                // Said rather than only drawn, so which frame is standing in
+                // is known and not merely that one is.
+                const std::string missing = getHUDMissingText(data);
+                out = ftk::Format("Time: {0}{1}").
+                    arg(data.timeLabel).
+                    arg(missing);
                 // Frames per second and frames dropped are about video, and a
                 // file without any has neither -- reporting none and an
                 // ever-growing count of what was never going to arrive reads
                 // as a fault rather than as an absence.
-                out = ftk::Format("Time: {0}{1}").
-                    arg(data.timeLabel).
-                    arg(missing);
                 if (!data.ioInfo.video.empty())
                 {
-                    out = ftk::Format("Time: {0}, {1} FPS, {2} dropped{3}").
-                        arg(data.timeLabel).
+                    // The room is kept when the frame is there, so that the
+                    // line does not move as missing frames come and go. After
+                    // the comma, where it reads as more of the space the
+                    // frames per second already has.
+                    const size_t width = std::max(
+                        getSeqMissingWidth(data.path),
+                        data.missingWidth);
+                    const std::string space(
+                        width > missing.size() ? width - missing.size() : 0,
+                        ' ');
+                    out += ftk::Format(", {0}{1} FPS, {2} dropped").
+                        arg(space).
                         arg(data.fps, 2, 6).
-                        arg(static_cast<int>(data.droppedFrames), 3).
-                        arg(missing);
+                        arg(static_cast<int>(data.droppedFrames), 3).str();
                 }
                 break;
             }

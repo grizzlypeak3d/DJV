@@ -54,7 +54,28 @@ namespace djv
             FTK_CHECK(time.find("2 dropped") != std::string::npos);
             data.missing = true;
             data.heldFrom = 10;
-            FTK_CHECK(models::getHUDText(models::HUDItem::Time, data).find("held from 10") != std::string::npos);
+            FTK_CHECK("(10)" == models::getHUDMissingText(data));
+            FTK_CHECK("Time: 00:00:01:00(10),  24.00 FPS,   2 dropped" == models::getHUDText(models::HUDItem::Time, data));
+            data.heldFrom.reset();
+            FTK_CHECK("Time: 00:00:01:00(-),  24.00 FPS,   2 dropped" == models::getHUDText(models::HUDItem::Time, data));
+            data.missing = false;
+            FTK_CHECK(time == models::getHUDText(models::HUDItem::Time, data));
+
+            // The line keeps its width, and where the frames per second are,
+            // as missing frames come and go.
+            data.missingWidth = 4;
+            FTK_CHECK("Time: 00:00:01:00,      24.00 FPS,   2 dropped" == models::getHUDText(models::HUDItem::Time, data));
+            data.missing = true;
+            FTK_CHECK("Time: 00:00:01:00(-),   24.00 FPS,   2 dropped" == models::getHUDText(models::HUDItem::Time, data));
+            data.missing = false;
+            data.missingWidth = 0;
+            const ftk::Path movie = data.path;
+            data.path = ftk::Path("/shots/a.1.exr");
+            data.path.setSeq({ ftk::FrameSeq(1, 3), ftk::FrameSeq(8, 1010) });
+            FTK_CHECK("Time: 00:00:01:00,        24.00 FPS,   2 dropped" == models::getHUDText(models::HUDItem::Time, data));
+            data.path.setSeq({ ftk::FrameSeq(1, 1010) });
+            FTK_CHECK(time == models::getHUDText(models::HUDItem::Time, data));
+            data.path = movie;
             FTK_CHECK(models::getHUDText(models::HUDItem::Info, data).find("V: ") == 0);
             FTK_CHECK(models::getHUDText(models::HUDItem::Info, data).find(", A: ") != std::string::npos);
             FTK_CHECK(models::getHUDText(models::HUDItem::Render, data).find("Render: 1920x1080") == 0);

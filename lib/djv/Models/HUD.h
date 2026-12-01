@@ -33,11 +33,19 @@ namespace djv
             //! A frame missing from the media, and the frame standing in.
             bool missing = false;
             std::optional<int64_t> heldFrom;
+            //! The room kept for what is said of a missing frame, on top of
+            //! what a sequence with frames missing is given: the longest so
+            //! far, so that the line only grows.
+            size_t missingWidth = 0;
             tl::PlayerCacheInfo cacheInfo;
             tl::AspectRatioOptions aspectRatio;
             tl::LUTOptions lutOptions;
             double viewZoom = 1.0;
         };
+
+        //! What the time says of a missing frame: the frame standing in,
+        //! "(3)", or "(-)" when there is none. Empty when the frame is there.
+        DJV_MODELS_API std::string getHUDMissingText(const HUDData&);
 
         //! The HUD line for an item, as the desktop and the iPad show it;
         //! empty when the item has nothing to say about what is open. The

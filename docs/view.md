@@ -199,7 +199,7 @@ Locations: **View** menu, **View** tool
 - **File name** - Name of the current file.
 - **Information** - Video (**V**) and audio (**A**) format of the current file.
 - **Cache** - Video (**V**) and audio (**A**) cache fill (%)
-- **Time** - Current frame, actual playback speed (the rate DJV is achieving, which may differ from the requested rate), number of frames dropped during playback.
+- **Time** - Current frame, actual playback speed (the rate DJV is achieving, which may differ from the requested rate), number of frames dropped during playback. Where a frame is missing, the frame shown in its place follows in parentheses, as in `00:00:00:04(3)` (see [File formats](formats.html#marking-the-frames-that-are-not-there)).
 - **View zoom** - Current view zoom.
 - **Color picker** - Color and position of the picked pixel. Shown as **-** when the pointer is not over an image.
 - **Render** - Size the image is rendered at, and the pixel aspect ratio when it is not square. This differs from the file's own resolution when an aspect ratio is applied.

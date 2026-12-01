@@ -60,7 +60,7 @@ This holds while the timeline plays one media through, whether in one piece or i
 
 ### Marking the frames that are not there
 
-Under **Hold** and **Black** the picture on screen is not the frame that was asked for, and nothing about it says so — a render part way through can look finished. Turn on **Indicate missing** in the same settings section to draw a cross over any such picture; the width and colour are alongside it. The time in the heads up display also says which frame is being held, for example `held from 1`.
+Under **Hold** and **Black** the picture on screen is not the frame that was asked for, and nothing about it says so — a render part way through can look finished. Turn on **Indicate missing** in the same settings section to draw a cross over any such picture; the width and colour are alongside it. The time in the heads up display also says which frame is being held, in parentheses: `00:00:00:04(3)` is frame 4 with frame 3 shown in its place. A blank frame, with nothing held, is `(-)`.
 
 This only changes what is drawn, so unlike the setting above it applies to whatever is already open.
 
