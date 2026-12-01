@@ -146,7 +146,7 @@ Requirements:
 - CMake 3.31
 - NASM ([nasm.us](https://www.nasm.us)) for compiling FFmpeg and libjpeg-turbo
 - MSYS2 ([msys2.org](https://www.msys2.org)) for compiling FFmpeg
-- Strawberry Perl ([strawberryperl.com](https://strawberryperl.com/)) for compiling network support
+- Strawberry Perl ([strawberryperl.com](https://strawberryperl.com/)) for compiling AOM and network support
 - Python 3.11 for compiling USD
 - NSIS ([nsis.sourceforge.io](https://nsis.sourceforge.io/Main_Page)) for packaging
 
