@@ -7,8 +7,10 @@
 Usage: etc/SampleData/make-bar.py OUTPUT_DIR [-size WxH] [-depth 8|16]
                                   [-frames N]
 
-A white bar moves across the picture at a constant speed, so a frame shown
-late or twice makes it jump. The background alternates dark gray and dark
+A white bar moves across the picture once over the frames, from the left
+edge on the first to the right edge on the last, at a constant speed, so a
+frame shown late or twice makes it jump. More frames make it slower: 48
+cross in two seconds at 24 fps, 120 in two seconds at 60 fps. The background alternates dark gray and dark
 blue every frame: at 60 fps the two blend into one color to the eye, and a
 frame that misses its refresh shows as a flash, while a picture made from
 two frames (tearing) shows a seam where the color changes. Yellow blocks
@@ -77,10 +79,11 @@ def main():
     yellow = pixel(60000, 60000, 0)
     backgrounds = (pixel(9000, 9000, 9000), pixel(4000, 6000, 16000))
 
-    # Sizes in proportion to the width: at 4K, a 96 pixel bar moving 80
-    # pixels a frame, across the picture in two seconds at 24 fps.
+    # Sizes in proportion to the width: at 4K, a 96 pixel bar. It crosses
+    # once over the frames, each step rounded to a whole pixel: at 4K and
+    # 48 frames, about 80 pixels a frame.
     bar = width // 40
-    step = width // 48
+    travel = width - bar
     block = width // 24
     codeHeight = height // 18
     bits = min(8, width // block)
@@ -88,7 +91,7 @@ def main():
     os.makedirs(args.output, exist_ok=True)
     for frame in range(args.frames):
         background = backgrounds[frame % 2]
-        x = (frame * step) % (width - bar)
+        x = round(frame * travel / (args.frames - 1)) if args.frames > 1 else 0
         row = background * x + white * bar + background * (width - bar - x)
         code = b""
         for bit in range(bits):
