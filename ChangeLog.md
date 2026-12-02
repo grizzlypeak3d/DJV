@@ -103,6 +103,8 @@ Fixes:
 * Fix for playback popping with the GPU renderer on slower graphics cards:
   each frame's picture came a moment after its time.
 * Fix for the HUD jumping sideways when a missing frame is shown.
+* Fix for File > Open on Windows hiding under a full screen window, which
+  looked like a hang.
 
 ## 3.7.7
 
