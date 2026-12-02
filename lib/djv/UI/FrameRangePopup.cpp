@@ -33,11 +33,7 @@ namespace djv
 
             p.startEdit = ftk::IntEdit::create(context);
             p.startEdit->setTooltip(
-                "Start frame of the sequence.\n"
-                "\n"
-                "Frames that are not there yet follow the\n"
-                "missing frames setting, so a render can be\n"
-                "opened over the range it will end up with.");
+                "Start frame of the sequence.");
 
             p.endEdit = ftk::IntEdit::create(context);
             p.endEdit->setTooltip("End frame of the sequence.");

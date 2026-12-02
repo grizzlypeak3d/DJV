@@ -490,8 +490,7 @@ namespace djv
                         ftk::Action::create(text, _checkCommand(name)) :
                         ftk::Action::create(text, icons[i], _checkCommand(name));
                     _actions[name]->setTooltip(ftk::Format(
-                        "Mouse tool: {0}. What the plain left button, or a finger,\n"
-                        "does; the modifier keys keep their actions beside it.").arg(text));
+                        "Mouse tool: {0}. What the left mouse button or a finger does.").arg(text));
                 }
             }
 

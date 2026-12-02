@@ -124,12 +124,11 @@ namespace djv
             // "Source" is the one choice that is not a width, so it is the
             // one that needs saying.
             p.renderSizeComboBox->setTooltip(
-                "\"Source\" is the size of what is being exported, with no "
-                "scaling.\n"
-                "The presets and \"Width\" scale to a width, with the height "
-                "following the aspect ratio of what is being exported, "
-                "rounded to an even number for a movie, which its codecs "
-                "need.\n"
+                "\"Source\" is the size of what is being exported with no scaling.\n"
+                "The presets and \"Width\" scale to a width, with the height following\n"
+                "the aspect ratio of what is being exported, rounded to an even\n"
+                "number for movies.\n"
+                "\n"
                 "\"Custom\" is a width and height typed in, used as they are.");
             ftk::setScreenshotTag(p.renderSizeComboBox, "Export.RenderSize");
             p.sizeLabel = ftk::Label::create(context);

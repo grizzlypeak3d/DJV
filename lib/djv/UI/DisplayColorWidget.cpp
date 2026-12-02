@@ -40,9 +40,10 @@ namespace djv
             p.displayComboBox = ftk::ComboBox::create(context);
             p.displayComboBox->setHStretch(ftk::Stretch::Expanding);
             p.displayComboBox->setTooltip(ftk::Format(
-                "The OpenColorIO display {0} is rendered for.\n"
-                "The viewport's unless another is chosen: a PQ display\n"
-                "for an HDR monitor, while the viewport stays as it is.").
+                "The OpenColorIO display for {0}. \"Same as viewport\"\n"
+                "follows the viewport; choose another to color {0}\n"
+                "on its own, for example a PQ display for an HDR monitor\n"
+                "while the viewport stays sRGB.").
                 arg(what));
             p.viewComboBox = ftk::ComboBox::create(context);
             p.viewComboBox->setHStretch(ftk::Stretch::Expanding);

@@ -125,9 +125,9 @@ namespace djv
             p.monitorComboBox = ftk::ComboBox::create(context);
             p.monitorComboBox->setHStretch(ftk::Stretch::Expanding);
             p.monitorComboBox->setTooltip(
-                "Where the secondary window is: a window of its own, or\n"
-                "filling a monitor with the picture alone. Escape in it\n"
-                "gives the window back.");
+                "Show the secondary window as a normal window or full screen\n"
+                "on a second monitor. Pressing Escape in the secondary window\n"
+                "exits full screen.");
             p.secondaryColorWidget = ui::DisplayColorWidget::create(context, "the window");
             ftk::setScreenshotTag(p.secondaryCheckBox, "Displays.Secondary");
             ftk::setScreenshotTag(p.monitorComboBox, "Displays.Monitor");

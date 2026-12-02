@@ -102,8 +102,9 @@ namespace djv
                 {
                 case models::ExportFileType::Image:
                     out +=
-                        "\nFrame numbers are specified with # characters (e.g., render.####.tif).\n"
-                        "Digits are part of the name (e.g., shot_v001.jpg).";
+                        "\n"
+                        "Frame numbers are specified with # characters (e.g., render.####.tif).\n"
+                        "Numbers are unchanged (e.g., shot_v001.jpg).";
                     break;
                 case models::ExportFileType::Seq:
                     out +=
@@ -290,9 +291,7 @@ namespace djv
             p.exportButton = ftk::PushButton::create(context, "Export Image");
             ftk::setScreenshotTag(p.exportButton, "Export.ImageExport");
             p.exportButton->setTooltip(
-                "Add an export of the current frame\n"
-                "to the queue. Exports run one at a time: open\n"
-                "another file and export it to queue that one too.");
+                "Add an export of the current frame to the queue.");
 
             p.layout = ftk::VerticalLayout::create(context);
 
@@ -495,8 +494,7 @@ namespace djv
             ftk::setScreenshotTag(p.exportButton, "Export.SeqExport");
             p.exportButton->setTooltip(
                 "Add an export of the in/out range as an image sequence\n"
-                "to the queue. Exports run one at a time: open\n"
-                "another file and export it to queue that one too.");
+                "to the queue.");
 
             p.layout = ftk::VerticalLayout::create(context);
 
@@ -759,9 +757,7 @@ namespace djv
             p.exportButton = ftk::PushButton::create(context, "Export Movie");
             ftk::setScreenshotTag(p.exportButton, "Export.MovieExport");
             p.exportButton->setTooltip(
-                "Add an export of the in/out range as a movie\n"
-                "to the queue. Exports run one at a time: open\n"
-                "another file and export it to queue that one too.");
+                "Add an export of the in/out range as a movie to the queue.");
 
             p.layout = ftk::VerticalLayout::create(context);
 

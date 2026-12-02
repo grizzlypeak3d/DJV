@@ -137,11 +137,11 @@ namespace djv
 
             p.ditherCheckBox = ftk::CheckBox::create(context);
             p.ditherCheckBox->setTooltip(
-                "Dither the picture where the window is eight bit, which "
-                "hides the banding of gradients.\n"
+                "Dither the picture when the window is 8-bit, which can help\n"
+                "with banding.\n"
                 "\n"
-                "Only what is shown: the color picker, the magnifier and "
-                "the exports read the picture before it.");
+                "Only applies to the final display; not the color picker,\n"
+                "magnifier, or exports.");
             ftk::setScreenshotTag(p.ditherCheckBox, "View.Options.Dither");
 
             p.layout = ftk::FormLayout::create(context);
@@ -1477,9 +1477,10 @@ namespace djv
             p.modeComboBox->setHStretch(ftk::Stretch::Expanding);
             p.modeComboBox->setTooltip(
                 "What is compared with the range.\n"
-                "Any Channel flags a pixel when any of red, green, and blue is outside it.\n"
-                "All Channels flags it only when all three are.\n"
-                "Luminance compares the brightness of the pixel.");
+                "\n"
+                "* Any Channel: flags a pixel when any of red, green, and blue is outside it.\n"
+                "* All Channels: flags it only when all three are.\n"
+                "* Luminance: compares the brightness of the pixel.");
             ftk::setScreenshotTag(p.modeComboBox, "View.ClippingWarning.Mode");
 
             p.sliders["Low"] = ftk::FloatEditSlider::create(context);

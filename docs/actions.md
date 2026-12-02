@@ -57,8 +57,8 @@ The commands are how the menu items are run from outside the window: with
 | Text |  | `Review/Text` | Write text: click where it starts and type. Return: keep it. Escape: let it go. Click again to stop. |
 | Eraser |  | `Review/Erase` | Erase the strokes you touch. Click again to stop. |
 | Onion Skin |  | `Review/OnionSkin` | Show the drawings on the frames before and after, faded, behind this frame's. |
-| Square and Straight Shapes |  | `Review/Constrain` | Hold rectangles square, ellipses round, and lines and arrows to multiples of 45 degrees, as Shift does. |
-| Text Background |  | `Review/TextBackground` | Draw text on a background, dark behind light text and light behind dark, so it reads over any picture. |
+| Square and Straight Shapes |  | `Review/Constrain` | Hold rectangles square, ellipses round, and lines and arrows to multiples of 45 degrees. Holding Shift while drawing does the same. |
+| Text Background |  | `Review/TextBackground` | Draw the text with a background. |
 | Undo Drawing | <kbd>Ctrl/Cmd+Z</kbd> | `Review/Undo` | Undo drawing. |
 | Redo Drawing | <kbd>Ctrl/Cmd+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd> (not macOS) | `Review/Redo` | Redo drawing. |
 | Clear Drawing |  | `Review/ClearDrawing` | Remove every stroke on this frame. |

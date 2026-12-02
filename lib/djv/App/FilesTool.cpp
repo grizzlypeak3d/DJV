@@ -186,26 +186,21 @@ namespace djv
             p.differenceGainSlider->setDefault(1.F);
             p.differenceGainSlider->getModel()->setRangeSoft(true);
             p.differenceGainSlider->setTooltip(
-                "Multiply the difference, so that a small one can be seen.\n"
-                "A compressed file differs from its source by a code value\n"
-                "or two, which is not distinguishable from black on its own.");
+                "Multiply the difference so that small changes can be seen.");
 
             p.compareTimeComboBox = ftk::ComboBox::create(
                 context,
                 models::getCompareTimeLabels());
             p.compareTimeComboBox->setTooltip(
                 "Which frame of each file is shown together: the same frame\n"
-                "counted from the start of each, or the same timecode.\n"
-                "Files whose timecodes do not overlap have nothing to show\n"
-                "together.");
+                "counted from the start of each, or the same timecode.");
             p.compareTimeComboBox->setHStretch(ftk::Stretch::Expanding);
             ftk::setScreenshotTag(p.compareTimeComboBox, "Files.CompareTime");
 
             p.sameSizeCheckBox = ftk::CheckBox::create(context);
             p.sameSizeCheckBox->setHStretch(ftk::Stretch::Expanding);
             p.sameSizeCheckBox->setTooltip(
-                "Draw the compared files at the size of the current file,\n"
-                "so a smaller one is not shown tiny beside it.");
+                "Draw the B files at the same size as the A file.");
 
             // The stored frame (Compare > Store Frame), by name, and a button
             // to clear it: the status bar says what is shown, and

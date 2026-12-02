@@ -117,11 +117,8 @@ namespace djv
 
             p.resolvedLabel = ftk::Label::create(context);
             p.resolvedLabel->setTooltip(
-                "The input color space resolved for the current file, and "
-                "where it came from.\nA file whose declared color space is "
-                "not in the configuration says so here, and is shown "
-                "unmanaged.\nThe clips of a timeline are each resolved from "
-                "their own media.");
+                "The input color space resolved for the current file, and where it came from.\n"
+                "The clips of a timeline are each resolved from their own media.");
             ftk::setScreenshotTag(p.resolvedLabel, "Color.OCIO.Resolved");
 
             p.displayComboBox = ftk::ComboBox::create(context);
@@ -177,9 +174,8 @@ namespace djv
             p.extAddButton->setTooltip(
                 "Assign the color space to files with the extension.\n"
                 "\n"
-                "The assignments are used when the input color space is "
-                "\"Automatic\", and take precedence over the configuration's "
-                "file rules.");
+                "The assignments are used when the input color space is \"Automatic\",\n"
+                "and take precedence over the configuration's file rules.");
 
             p.layout = ftk::VerticalLayout::create(context);
             _setWidget(p.layout);
@@ -462,10 +458,11 @@ namespace djv
             p.directionComboBox = ftk::ComboBox::create(context, tl::getLUTDirectionLabels());
             p.directionComboBox->setHStretch(ftk::Stretch::Expanding);
             p.directionComboBox->setTooltip(
-                "The direction the LUT is applied in.\n\n"
-                "Forward is the direction the file itself reads. An ICC "
-                "monitor profile reads from the monitor's code values, so "
-                "correcting the display with one takes Inverse.");
+                "The direction the LUT is applied in.\n"
+                "\n"
+                "Forward is the direction the file itself reads. An ICC monitor\n"
+                "profile reads from the monitor's code values, so correcting the\n"
+                "display with one takes Inverse.");
             ftk::setScreenshotTag(p.directionComboBox, "Color.LUT.Direction");
 
             p.orderComboBox = ftk::ComboBox::create(context, tl::getLUTOrderLabels());

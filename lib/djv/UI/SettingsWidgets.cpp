@@ -75,15 +75,13 @@ namespace djv
             p.bufferFramesEdit->setStep(256);
             p.bufferFramesEdit->setLargeStep(1024);
             p.bufferFramesEdit->setTooltip(
-                "The size of the buffer the audio device is asked for, in\n"
-                "sample frames. Zero is the device's own default.\n"
+                "The size of the audio buffer to request. A value of zero\n"
+                "uses the default.\n"
                 "\n"
                 "Increase this if the audio breaks up or crackles during\n"
                 "playback. Smaller values reduce the audio latency.\n"
                 "\n"
-                "A change is applied the next time the audio device is\n"
-                "opened: with every file closed, or when the application\n"
-                "starts.");
+                "Changes apply once all files are closed, or at the next start.");
 
             p.layout = ftk::FormLayout::create(context);
 
@@ -164,20 +162,15 @@ namespace djv
             p.videoEdit->setTooltip(
                 "Memory for decoded video frames.\n"
                 "\n"
-                "DJV uses more than this in total: the audio cache, the\n"
-                "decoders, the thumbnails and waveforms, the GPU, and the\n"
-                "application itself come on top. That is roughly a fixed\n"
-                "amount rather than a share of the cache.");
+                "The total memory used by the application will generally be\n"
+                "one to two gigabytes larger than the cache.");
 
             p.audioEdit = ftk::FloatEdit::create(context);
             p.audioEdit->setRange(0.F, maxCacheGB);
             p.audioEdit->setStep(1.0);
             p.audioEdit->setLargeStep(10.0);
             p.audioEdit->setTooltip(
-                "Memory for decoded audio, separate from the video cache.\n"
-                "\n"
-                "It fills with as much of the in/out range as fits, so a\n"
-                "long file uses all of it.");
+                "Memory for decoded audio, separate from the video cache.");
 
             p.readBehindEdit = ftk::FloatEdit::create(context);
             p.readBehindEdit->setRange(0.F, 10.F);
@@ -208,11 +201,7 @@ namespace djv
             const std::string cacheMaxText =
                 ftk::Format("of {0} GB").arg(maxCacheGB, 0).str();
             const std::string cacheMaxTooltip =
-                "The largest cache this machine allows: the memory it has,\n"
-                "less the couple of gigabytes DJV itself takes to run.\n"
-                "\n"
-                "Not a promise of free memory: whatever else is open has\n"
-                "its own share.";
+                "The maximum cache size available for this machine.";
             auto label = ftk::Label::create(context, cacheMaxText, hLayout);
             label->setTooltip(cacheMaxTooltip);
             p.layout->addRow("Video cache:", hLayout);
@@ -360,13 +349,9 @@ namespace djv
             ftk::setScreenshotTag(p.rendererComboBox, "Settings.Graphics.Renderer");
             p.rendererComboBox->setTooltip(
 #if defined(__APPLE__)
-                "What the windows are drawn with: Metal unless OpenGL is\n"
-                "chosen. Metal is what HDR needs; where it cannot draw,\n"
-                "OpenGL does.\n"
+                "The renderer used by the windows. HDR needs Metal.\n"
 #else // __APPLE__
-                "What the windows are drawn with. The other renderer is\n"
-                "new, and is what HDR needs; where it cannot draw, OpenGL\n"
-                "does.\n"
+                "The renderer used by the windows. HDR needs Vulkan.\n"
 #endif // __APPLE__
                 "\n"
                 "Starting with \"-renderer OpenGL\" draws with OpenGL\n"
@@ -406,12 +391,11 @@ namespace djv
             ftk::setScreenshotTag(p.pacedCheckBox, "Settings.Graphics.Paced");
             p.pacedCheckBox->setTooltip(
                 "Pace playback to the display: while playing, the picture is\n"
-                "presented once each refresh of the display it is on, and\n"
-                "each frame is chosen for the refresh it is shown at, which\n"
-                "keeps the motion even.\n"
+                "presented once each refresh of the display, which keeps the\n"
+                "motion even.\n"
                 "\n"
                 "On by default on macOS and Windows. Turn it off if playback\n"
-                "stutters with it; it takes effect at once.");
+                "appears to stutter.");
 
             p.layout = ftk::FormLayout::create(context);
 
@@ -502,8 +486,7 @@ namespace djv
             p.floatingCheckBox = ftk::CheckBox::create(context);
             p.floatingCheckBox->setHStretch(ftk::Stretch::Expanding);
             p.floatingCheckBox->setTooltip(
-                "Show the file browser in a window of its own, so that it\n"
-                "does not cover what is being played while you browse.\n"
+                "Show the file browser in a separate window.\n"
                 "\n"
                 "Takes effect the next time the file browser is opened.");
 
@@ -731,36 +714,20 @@ namespace djv
                 context, tl::getMissingFramesLabels());
             p.missingFramesComboBox->setHStretch(ftk::Stretch::Expanding);
             p.missingFramesComboBox->setTooltip(
-                "What to show for a frame a sequence does not have, which\n"
-                "happens with a render still in progress.\n"
+                "What to show for missing frames in a sequence.\n"
                 "\n"
                 "* Error: The frame does not read.\n"
                 "* Hold: Repeat the nearest frame before it.\n"
                 "* Black: A blank frame.\n"
-                "* Skip: Leave it out, so only the frames that are there\n"
-                "  play and the sequence is as long as they are.\n"
-                "* Gaps: Leave a hole, so every frame keeps the time it\n"
-                "  had and the gaps show on the timeline.\n"
+                "* Skip: Leave it out.\n"
+                "* Gaps: Leave a hole so the gaps show on the timeline.\n"
                 "\n"
-                "The first three are decided as each frame is read, and a\n"
-                "timeline that says what it wants is followed instead. The\n"
-                "last two decide what the timeline is built from, so they\n"
-                "only apply to an image sequence opened on its own, and\n"
-                "changing to or from one opens the file again.");
+                "Skip and Gaps apply to image sequences opened on their\n"
+                "own, and reopen the file.");
 
             p.missingIndicatorCheckBox = ftk::CheckBox::create(context);
             p.missingIndicatorCheckBox->setTooltip(
-                "Mark a picture that stands in for a frame the sequence does\n"
-                "not have, so a render still in progress does not look\n"
-                "finished.\n"
-                "\n"
-                "A cross is drawn over the picture, and the heads up display\n"
-                "time says which frame is being held.\n"
-                "\n"
-                "Applies to Hold and Black. The others either show nothing or\n"
-                "leave no missing frames to mark. Unlike the setting above,\n"
-                "this is only what is drawn, so it applies to what is already\n"
-                "open.");
+                "Draw a cross over missing frames (Hold and Black).");
             ftk::setScreenshotTag(
                 p.missingIndicatorCheckBox, "Settings.MissingIndicator.Enabled");
 
@@ -1001,11 +968,7 @@ namespace djv
             p.toolComboBox = ftk::ComboBox::create(context, models::getMouseToolLabels());
             p.toolComboBox->setHStretch(ftk::Stretch::Expanding);
             p.toolComboBox->setTooltip(
-                "What the plain left button, or a finger, does: the tool,\n"
-                "or none for the bindings below as they are. With a tool set,\n"
-                "an action bound to the plain left button gives it up, and\n"
-                "the rest keep their bindings. Also in the View menu and\n"
-                "the view tool bar.");
+                "What the left mouse button or a finger does.");
             ftk::setScreenshotTag(p.toolComboBox, "Mouse.Tool");
 
             p.wheelScaleEdit = ftk::FloatEdit::create(context);
@@ -1370,9 +1333,8 @@ namespace djv
 
             p.startAtZeroCheckBox = ftk::CheckBox::create(context);
             p.startAtZeroCheckBox->setTooltip(
-                "Count times from the start: the first frame 0, or\n"
-                "00:00:00:00, rather than the frame or timecode the\n"
-                "media gives it. Durations do not change.");
+                "Start times at zero instead of the media's start frame or\n"
+                "timecode. The duration does not change.");
             ftk::setScreenshotTag(p.startAtZeroCheckBox, "Settings.Time.StartAtZero");
 
             p.layout = ftk::FormLayout::create(context);
@@ -1475,7 +1437,7 @@ namespace djv
                     "Use the GPU to decode video when possible.\n"
                     "\n"
                     "Falls back to software decoding automatically when hardware\n"
-                    "decoding is unavailable for a file.\n"
+                    "decoding is unavailable.\n"
                     "\n"
                     "Takes effect the next time a file is opened.");
             }

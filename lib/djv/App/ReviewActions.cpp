@@ -485,10 +485,10 @@ namespace djv
                 "behind this frame's.";
             _tooltips["Constrain"] =
                 "Hold rectangles square, ellipses round, and lines and arrows\n"
-                "to multiples of 45 degrees, as Shift does.";
+                "to multiples of 45 degrees. Holding Shift while drawing does\n"
+                "the same.";
             _tooltips["TextBackground"] =
-                "Draw text on a background, dark behind light text and light\n"
-                "behind dark, so it reads over any picture.";
+                "Draw the text with a background.";
             _tooltips["ClearDrawing"] = "Remove every stroke on this frame.";
             _tooltips["AddNote"] =
                 "Add a marker about the current frame, written in place.";

@@ -446,7 +446,7 @@ namespace djv
             p.onionSkinModeComboBox->setCurrentIndex(static_cast<int>(drawModel->getOnionSkinMode()));
             p.onionSkinModeComboBox->setTooltip(
                 "Frames: the frames before and after.\n"
-                "Drawings: the nearest frames with drawings, however far.");
+                "Drawings: the nearest frames with drawings.");
             p.constrainCheckBox = ftk::CheckBox::create(context, "Constrain shapes", drawingWidget);
             p.constrainCheckBox->setChecked(drawModel->isConstrain());
             ftk::setScreenshotTag(p.constrainCheckBox, "Review.Constrain");

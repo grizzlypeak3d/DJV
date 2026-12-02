@@ -117,8 +117,8 @@ namespace djv
                 _tooltips["Documentation"] =
                     "Open the documentation in a web browser.\n"
                     "\n"
-                    "Not available: the documentation is installed with\n"
-                    "the application, and this build was not installed.";
+                    "Not available: the documentation is only included with\n"
+                    "installed builds.";
             }
             if (!studioURL.empty())
             {

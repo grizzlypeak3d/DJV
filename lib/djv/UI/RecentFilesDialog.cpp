@@ -39,10 +39,7 @@ namespace djv
 
                     _searchBox = ftk::SearchBox::create(context);
                     _searchBox->setTooltip(
-                        "Search the recent files, by name or directory.\n"
-                        "\n"
-                        "Return opens the first of what is found, and the "
-                        "down arrow moves into the list.");
+                        "Search the recent files, by name or directory.");
                     ftk::setScreenshotTag(_searchBox, "RecentFiles.Search");
 
                     // The file browser's own option, so the two change
