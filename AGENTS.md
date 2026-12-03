@@ -29,7 +29,8 @@ C++ (CMake, C++20) on top of two libraries, built here as submodules:
   read the one for the area being changed, which says how DJV is meant to
   behave, and update it with the change. `actions.md` and
   `command-line.html` are made from the application; do not edit them by
-  hand.
+  hand. The Markdown is wrapped at 80 columns, without breaking bold text,
+  code, links or keys; a definition's later lines are indented two spaces.
 
 ## Building and testing
 
