@@ -17,7 +17,8 @@ draw the same subset:
   a link to another site opens beside the documentation
 - inline <kbd>keys</kbd>, the one HTML the pages write
 - "- " and "1. " lists, nested by two spaces
-- "Term" then ": definition" lines, a definition list
+- "Term" then ": definition" lines, a definition list; an indented line
+  continues the term or definition before it, so a long one can be wrapped
 - tables of "| a | b |" rows, the second a "|---|" rule
 - ``` code blocks
 - "> [!NOTE]" and "> [!TIP]" blocks, the pages' notes
@@ -221,11 +222,14 @@ def convert(lines):
             items = []
             while i < len(lines) and lines[i].strip():
                 if lines[i].startswith(": "):
-                    items.append("<dd>%s</dd>" % inline(lines[i][2:].strip()))
+                    items.append(["dd", lines[i][2:].strip()])
+                elif lines[i][0].isspace() and items:
+                    items[-1][1] += " " + lines[i].strip()
                 else:
-                    items.append("<dt>%s</dt>" % inline(lines[i].strip()))
+                    items.append(["dt", lines[i].strip()])
                 i += 1
-            body.append("<dl>\n" + "\n".join(items) + "\n</dl>")
+            body.append("<dl>\n" + "\n".join(
+                "<%s>%s</%s>" % (tag, inline(text), tag) for tag, text in items) + "\n</dl>")
             continue
 
         text = []
