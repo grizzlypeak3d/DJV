@@ -16,7 +16,7 @@ CORE FEATURES:
 * Experimental support for USD files
 * Available for Linux, macOS, and Windows
 
-[DJV Studio](https://grizzlypeak3d.com/djv-studio?utm_source=github&utm_medium=readme), the commercial version of
+[DJV Studio](https://grizzlypeak3d.com/djv-studio/?utm_source=github&utm_medium=readme&utm_campaign=djv-studio), the commercial version of
 DJV, adds H.264, HEVC, ProRes and AAC playback and Blackmagic Design video
 output.
 
@@ -47,7 +47,7 @@ open out of the box. To play those, either install FFmpeg yourself and point
 DJV at the external FFmpeg command
 (see [documentation](https://grizzlypeak3d.github.io/DJV/index.html#files)),
 or build from source, where the codecs are compiled in.
-[DJV Studio](https://grizzlypeak3d.com/djv-studio?utm_source=github&utm_medium=readme), the commercial version
+[DJV Studio](https://grizzlypeak3d.com/djv-studio/?utm_source=github&utm_medium=readme&utm_campaign=djv-studio), the commercial version
 of DJV, includes them.
 
 DJV can also be installed with pip, for Python 3.12 or newer on Linux, macOS,

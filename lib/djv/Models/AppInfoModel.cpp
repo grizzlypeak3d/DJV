@@ -211,8 +211,8 @@ namespace djv
             // Tagged so the site's analytics can tell visits from the Help
             // menu apart: a browser opened by an application sends no
             // referrer, and they would otherwise count as direct.
-            return "https://grizzlypeak3d.com/djv-studio"
-                "?utm_source=djv&utm_medium=app&utm_campaign=help_menu";
+            return "https://grizzlypeak3d.com/djv-studio/"
+                "?utm_source=djv-app&utm_medium=help-menu&utm_campaign=djv-studio";
         }
     }
 }
