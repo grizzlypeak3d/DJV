@@ -42,6 +42,12 @@ can flash or hitch; choosing **OpenGL** for the **Renderer** in the **Graphics**
 section of the **Settings** tool may play more smoothly. The renderer takes
 effect the next time DJV is started.
 
+If an image is shown without color management while OCIO is on, the file may
+declare a color space that the configuration does not have. The **Color** tool
+shows the declared name followed by "(not in the configuration)". Choose the
+**Input** color space in the **Color** tool, or assign one to the file's
+extension.
+
 ## "Open with" on Windows
 
 If choosing DJV in the **Open with** dialog brings the dialog straight back
