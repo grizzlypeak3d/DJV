@@ -32,11 +32,11 @@ The commands are how the menu items are run from outside the window: with
 | Previous Layer | <kbd>Ctrl+-</kbd> | `File/PrevLayer` | Change to the previous layer. |
 | Next Media Reference | <kbd>Shift+M</kbd> | `File/NextMediaReference` | Change to the next media reference. |
 | Exit | <kbd>Ctrl/Cmd+Q</kbd> | `File/Exit` | Exit the application. |
-| Recent > | | | A list the application fills in: files, layers, sizes. |
-| Recent Playlists > | | | A list the application fills in: files, layers, sizes. |
-| Current > | | | A list the application fills in: files, layers, sizes. |
-| Layers > | | | A list the application fills in: files, layers, sizes. |
-| Media References > | | | A list the application fills in: files, layers, sizes. |
+| Recent > | | | The files opened recently; choose one to open it again. |
+| Recent Playlists > | | | The playlists opened or saved recently; choose one to open its files again. |
+| Current > | | | The open files; choose one to make it the current file. |
+| Layers > | | | The current file's layers, such as those of an OpenEXR file; choose one to show it. |
+| Media References > | | | The current timeline's media references, such as proxies; choose one to play the clips from it, or the first to leave them as authored. |
 
 ## Review
 
@@ -66,7 +66,7 @@ The commands are how the menu items are run from outside the window: with
 | Add Range |  | `Review/AddRange` | Add a marker for the timeline in/out points, written in place. |
 | Previous Marker | <kbd>Alt+Left</kbd> | `Review/PrevFrame` | Go to the previous frame with a marker or a drawing. |
 | Next Marker | <kbd>Alt+Right</kbd> | `Review/NextFrame` | Go to the next frame with a marker or a drawing. |
-| Recent > | | | A list the application fills in: files, layers, sizes. |
+| Recent > | | | The reviews opened recently; choose one to open it again. |
 
 ## Compare
 
@@ -85,7 +85,7 @@ The commands are how the menu items are run from outside the window: with
 | Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles over the picture: the dot that moves it and the ring that turns it. Hidden, the wipe is moved with the mouse binding and set in the Files tool. |
 | Store Frame | <kbd>Shift+H</kbd> | `Compare/StoreFrame` | Store the current frame in the frame store and compare against it: it becomes the comparison's B, wiped against A if no other comparison is chosen, whatever the time or the file, until the frame store is cleared. Storing again stores the frame then current. |
 | Clear Frame Store | <kbd>Alt+Shift+H</kbd> | `Compare/ClearFrameStore` | Clear the frame store. |
-| B > | | | A list the application fills in: files, layers, sizes. |
+| B > | | | The open files; check the ones to compare with the current file. |
 | Sync by > Start of File |  | `Compare/Relative` | Compare files using relative time. |
 | Sync by > Timecode |  | `Compare/Absolute` | Compare files using absolute time. |
 
@@ -206,7 +206,7 @@ The commands are how the menu items are run from outside the window: with
 | Bottom Tool Bar |  | `Window/BottomToolBar` | Toggle the bottom tool bar. |
 | Status Tool Bar |  | `Window/StatusToolBar` | Toggle the status tool bar. |
 | Tools |  | `Window/Tools` | Toggle the tools panel. |
-| Resize > | | | A list the application fills in: files, layers, sizes. |
+| Resize > | | | Resize the window to 1280x960, 1920x1080, or 3840x2160. |
 
 ## Color
 

@@ -51,7 +51,22 @@ def key(label):
     return "<kbd>%s</kbd> %s" % m.groups() if m else "<kbd>%s</kbd>" % label
 
 
-def rows(items, actions, prefix=""):
+# The sub menus the application fills in itself, which have no actions to
+# describe them, by their place in the menus. One missing here gets a
+# general description.
+LISTS = {
+    "File > Recent >": "The files opened recently; choose one to open it again.",
+    "File > Recent Playlists >": "The playlists opened or saved recently; choose one to open its files again.",
+    "File > Current >": "The open files; choose one to make it the current file.",
+    "File > Layers >": "The current file's layers, such as those of an OpenEXR file; choose one to show it.",
+    "File > Media References >": "The current timeline's media references, such as proxies; choose one to play the clips from it, or the first to leave them as authored.",
+    "Review > Recent >": "The reviews opened recently; choose one to open it again.",
+    "Compare > B >": "The open files; check the ones to compare with the current file.",
+    "Window > Resize >": "Resize the window to 1280x960, 1920x1080, or 3840x2160.",
+}
+
+
+def rows(items, actions, prefix="", menu=""):
     """The table rows of a menu's items, with sub menus' items under their
     titles."""
     out = []
@@ -67,13 +82,14 @@ def rows(items, actions, prefix=""):
         else:
             title = item["menu"]
             if item["items"]:
-                out.extend(rows(item["items"], actions, prefix + title + " > "))
+                out.extend(rows(item["items"], actions, prefix + title + " > ", menu))
             else:
                 # Items the application makes rather than commands: the
                 # recent files, the files to compare, the window sizes.
+                path = prefix + title + " >"
                 out.append("| %s | | | %s |" % (
-                    cell(prefix + title + " >"),
-                    "A list the application fills in: files, layers, sizes."))
+                    cell(path),
+                    LISTS.get(menu + " > " + path, "A list the application fills in.")))
     return out
 
 
@@ -85,7 +101,7 @@ def convert(data):
         lines.append("")
         lines.append("| Menu item | Keys | Command | Description |")
         lines.append("|---|---|---|---|")
-        lines.extend(rows(menu["items"], actions))
+        lines.extend(rows(menu["items"], actions, menu=menu["menu"]))
         lines.append("")
     commands = [c for c in data["commands"] if c["name"] not in actions]
     if commands:
