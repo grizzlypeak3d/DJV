@@ -21,7 +21,8 @@ Changes:
 * New GPU renderers for Metal and Vulkan, chosen in Settings > Graphics or
   with the -renderer command line option. Metal and Vulkan support HDR
   displays. Metal is the default on macOS; Vulkan is experimental on Linux
-  and Windows.
+  and Windows. On older Macs with AMD graphics, such as the 2013 Mac Pro,
+  OpenGL may play more smoothly.
 * Add a Displays tool for controlling a secondary window, including full
   screen and OpenColorIO settings.
 * Faster playback of large 10 and 12-bit movies, such as 8K DNxHR.

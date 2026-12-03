@@ -27,6 +27,8 @@ If playback stutters, try turning **Paced playback** off, or on, in the **Graphi
 FTK_DISPLAY_PACED=0 djv
 ```
 
+On older Macs with AMD graphics, such as the 2013 Mac Pro, playback with Metal can flash or hitch; choosing **OpenGL** for the **Renderer** in the **Graphics** section of the **Settings** tool may play more smoothly. The renderer takes effect the next time DJV is started.
+
 ## "Open with" on Windows
 
 If choosing DJV in the **Open with** dialog brings the dialog straight back instead of opening the file, the entry Windows keeps for DJV is naming a version that has been removed. Windows writes that entry itself the first time a file is opened with DJV and never revisits it, so it outlives the install it was written for. Clearing it lets the entry the installer writes take over:
