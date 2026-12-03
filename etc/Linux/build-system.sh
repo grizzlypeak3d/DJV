@@ -1,10 +1,13 @@
 #!/bin/sh
 
-# Build DJV against the system's packages rather than the super build, the
-# way docs/building.html describes: lunasvg and subprocess.h, which have no
-# packages, from source into a prefix beside the build, then DJV configured
-# directly with that prefix on the search path. What to build is in etc/Config/*.cmake, as
-# it is for the super build.
+# Build DJV against the system's packages rather than the super build; the
+# packages to install are in docs/building.html. lunasvg and subprocess.h,
+# which have no packages, are built from source into a prefix beside the
+# build, then DJV is configured directly with that prefix on the search path.
+# What to build is in etc/Config/*.cmake, as it is for the super build.
+#
+# openimageio-tools is in the package list because OpenImageIO's CMake
+# configuration names the tools, and configuring fails without them.
 #
 # Usage: sh build-system.sh <source directory> <build type> [config]
 
