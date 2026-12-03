@@ -848,6 +848,7 @@
         { "command": "Help/Tour" },
         { "expect": "Tour.Prev", "enabled": false },
         { "expect": "Tour.Title", "contains": "Welcome to" },
+        { "expect": "Tour.Link", "text": "grizzlypeak3d.com/djv-studio" },
         { "click": "Tour.Next" },
         { "expect": "Tour.Prev", "enabled": true },
         { "expect": "Tour.Title", "text": "The view" },

@@ -1070,14 +1070,26 @@ namespace djv
 
             // A word first, in the middle of the window: what this is and
             // how to leave it.
-            steps.push_back(ui::TourStep(
+            ui::TourStep welcome(
                 "",
                 ftk::Format("Welcome to {0} {1}").
                     arg(app->getAppInfoModel()->getFullName()).
                     arg(app->getAppInfoModel()->getVersion()),
                 "A short tour of the window follows.\n\n"
                 "Next goes on, Close skips it, and Tour in the Help menu "
-                "shows it again."));
+                "shows it again.");
+            // DJV Studio, as the setup dialog had it before the tour; not
+            // in the commercial applications, which have no URL for it.
+            // Tagged for the site's analytics as the first-run window.
+            const std::string studioURL = app->getAppInfoModel()->getStudioURL();
+            if (!studioURL.empty())
+            {
+                welcome.withLink(
+                    "DJV Studio is the commercial version of DJV:",
+                    "grizzlypeak3d.com/djv-studio",
+                    studioURL + "?utm_source=djv-app&utm_medium=installer&utm_campaign=djv-studio");
+            }
+            steps.push_back(welcome);
 #if defined(__APPLE__) && TARGET_OS_IPHONE
             steps.push_back(ui::TourStep(
                 "MainWindow.Viewport",

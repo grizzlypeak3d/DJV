@@ -63,6 +63,12 @@ namespace djv
             DJV_UI_API TourStep& withItems(const std::vector<TourItem>&);
             DJV_UI_API TourStep& withNotes(const std::vector<std::string>&);
             DJV_UI_API TourStep& withPlacement(TourPlacement);
+            //! A line of text and a button that opens a web page, under
+            //! the notes.
+            DJV_UI_API TourStep& withLink(
+                const std::string& text,
+                const std::string& label,
+                const std::string& url);
 
             std::string tag;
             std::string title;
@@ -70,6 +76,9 @@ namespace djv
             std::vector<TourItem> items;
             std::vector<std::string> notes;
             TourPlacement placement = TourPlacement::Auto;
+            std::string linkText;
+            std::string linkLabel;
+            std::string linkURL;
 
             //! What the step does to bring its control on screen -- open a
             //! tool, say -- before the callout is placed. A step without

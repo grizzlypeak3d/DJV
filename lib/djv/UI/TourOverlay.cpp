@@ -5,6 +5,7 @@
 #include <djv/UI/TourOverlay.h>
 
 #include <ftk/UI/DrawUtil.h>
+#include <ftk/Core/OS.h>
 #include <ftk/UI/Icon.h>
 #include <ftk/UI/IWindow.h>
 #include <ftk/UI/Label.h>
@@ -115,6 +116,17 @@ namespace djv
             return *this;
         }
 
+        TourStep& TourStep::withLink(
+            const std::string& text,
+            const std::string& label,
+            const std::string& url)
+        {
+            linkText = text;
+            linkLabel = label;
+            linkURL = url;
+            return *this;
+        }
+
         struct TourOverlay::Private
         {
             std::vector<TourStep> steps;
@@ -143,6 +155,10 @@ namespace djv
             std::shared_ptr<ftk::Label> textLabel;
             std::shared_ptr<ftk::VerticalLayout> itemsLayout;
             std::shared_ptr<ftk::VerticalLayout> notesLayout;
+            std::shared_ptr<ftk::VerticalLayout> linkLayout;
+            std::shared_ptr<ftk::Label> linkLabel;
+            std::shared_ptr<ftk::PushButton> linkButton;
+            std::string linkURL;
             std::shared_ptr<ftk::PushButton> prevButton;
             std::shared_ptr<ftk::PushButton> nextButton;
             std::shared_ptr<ftk::PushButton> closeButton;
@@ -216,6 +232,17 @@ namespace djv
             p.itemsLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             p.notesLayout = ftk::VerticalLayout::create(context, p.callout);
             p.notesLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            // The button at its own width, under its line, rather than
+            // across the callout.
+            p.linkLayout = ftk::VerticalLayout::create(context, p.callout);
+            p.linkLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.linkLabel = ftk::Label::create(context, p.linkLayout);
+            p.linkLabel->setWrap(textWrap);
+            p.linkLabel->setWrapToFit(true);
+            auto linkRow = ftk::HorizontalLayout::create(context, p.linkLayout);
+            p.linkButton = ftk::PushButton::create(context, linkRow);
+            ftk::setScreenshotTag(p.linkButton, "Tour.Link");
+            linkRow->addSpacer(ftk::SizeRole::None, ftk::Stretch::Expanding);
             auto buttons = ftk::HorizontalLayout::create(context, p.callout);
             buttons->setSpacingRole(ftk::SizeRole::SpacingSmall);
             p.prevButton = ftk::PushButton::create(context, "Back", buttons);
@@ -240,6 +267,16 @@ namespace djv
                 [this]
                 {
                     close();
+                });
+            p.linkButton->setClickedCallback(
+                [this]
+                {
+                    try
+                    {
+                        ftk::openURL(_p->linkURL);
+                    }
+                    catch (const std::exception&)
+                    {}
                 });
         }
 
@@ -594,6 +631,11 @@ namespace djv
                 label->setWrapToFit(true);
             }
             p.notesLayout->setVisible(!step.notes.empty());
+            p.linkURL = step.linkURL;
+            p.linkLabel->setText(step.linkText);
+            p.linkLabel->setVisible(!step.linkText.empty());
+            p.linkButton->setText(step.linkLabel);
+            p.linkLayout->setVisible(!step.linkURL.empty());
             p.prevButton->setEnabled(index > 0);
             const bool last = index == count - 1;
             p.nextButton->setText(last ? "Done" : "Next");

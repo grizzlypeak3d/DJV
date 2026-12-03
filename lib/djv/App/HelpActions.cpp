@@ -48,9 +48,13 @@ namespace djv
                     {}
                 });
 
-            const std::string studioURL = app->getAppInfoModel()->getStudioURL();
+            // Tagged so the site's analytics can tell visits from the Help
+            // menu apart: a browser opened by an application sends no
+            // referrer, and they would otherwise count as direct.
+            std::string studioURL = app->getAppInfoModel()->getStudioURL();
             if (!studioURL.empty())
             {
+                studioURL += "?utm_source=djv-app&utm_medium=help-menu&utm_campaign=djv-studio";
                 _addCommand(
                     "Studio",
                     "Open the DJV Studio web site in a web browser.",

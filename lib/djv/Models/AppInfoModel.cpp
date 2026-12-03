@@ -208,11 +208,7 @@ namespace djv
 
         std::string AppInfoModel::getStudioURL() const
         {
-            // Tagged so the site's analytics can tell visits from the Help
-            // menu apart: a browser opened by an application sends no
-            // referrer, and they would otherwise count as direct.
-            return "https://grizzlypeak3d.com/djv-studio/"
-                "?utm_source=djv-app&utm_medium=help-menu&utm_campaign=djv-studio";
+            return "https://grizzlypeak3d.com/djv-studio/";
         }
     }
 }
