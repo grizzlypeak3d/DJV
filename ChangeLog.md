@@ -9,31 +9,29 @@ Changes:
 * A marker's name and frames can be edited in the Review tool.
 * Annotations can be burned into exported images and movies.
 * Freehand annotations follow pen pressure.
-* A pen's eraser end erases annotations.
+* A pen's eraser can delete annotations.
 * Annotations show on the secondary window as they are drawn.
-* Annotation widths and text sizes are given for an HD picture and scale
-  with the picture, so they look the same at any resolution.
-* Exports go into a queue and run while the work goes on: the file being
-  exported can be closed, which frees its cache, and others queued behind
-  it (#947).
-* A ring beside the status indicator shows the export progress, a finished export can
-  be opened from the queue, and the export times are shown (#964, #968, #976).
-* Add a GPU renderer (Metal or Vulkan), chosen in Settings > Graphics or
-  with the -renderer command line option. On an HDR display it shows HDR
-  pictures. It is the default on macOS (Metal); on Linux and Windows it is
-  experimental and OpenGL is the default.
-* Add a Displays tool for controlling a secondary window including fullscreen
-  and OpenColorIO settings.
+* Annotation widths and text sizes scale with the picture, so they look the
+  same at any resolution.
+* Exports are queued and run in the background. The file being exported can
+  be closed to free up memory (#947).
+* A ring beside the status indicator shows the export progress, a finished
+  export can be opened from the queue, and the export times are shown
+  (#964, #968, #976).
+* New GPU renderers for Metal and Vulkan, chosen in Settings > Graphics or
+  with the -renderer command line option. Metal and Vulkan support HDR
+  displays. Metal is the default on macOS; Vulkan is experimental on Linux
+  and Windows.
+* Add a Displays tool for controlling a secondary window, including full
+  screen and OpenColorIO settings.
 * Faster playback of large 10 and 12-bit movies, such as 8K DNxHR.
 * Add Timeline > Detect Cuts, for marking the cuts with automatic detection.
 * Add a frame store, Compare > Store Frame, for comparing against a stored
-  frame: a still against a movie, or a frame against another of the same
-  clip (#627).
+  frame (#627).
 * Add Playback > Play Every Frame, for media that cannot play in real time:
   playback waits for each frame rather than skipping it, with the audio
   silent (#123).
-* Add File > Export Still, for writing the current frame as an image in one
-  step (#696).
+* Add File > Export Still, for exporting the current frame (#696).
 * The documentation now contains an llms.txt for AI assistants.
 * Add a frame guide and safe areas, in the View menu and the View tool
   (#962).
@@ -53,7 +51,7 @@ Changes:
 * Show Display P3 colors on wide-gamut displays with the GPU renderer.
 * Faster playback of RGB images, such as PNG sequences and 16-bit RGB
   movies, with NVIDIA graphics.
-* With the display scale on Auto, each window follows the display it is on
+* With the display scale on Auto, each window adjusts to the display it is on
   (#732).
 * The thumbnails in the timeline and the Files tool are shown through the
   color settings, each in its own file's color space.
@@ -62,9 +60,9 @@ Changes:
 * Add a mouse tool option for choosing what the left mouse button does: pan,
   compare wipe, color picker, or frame shuttle.
 * The status indicator shows a letter for each group of options (view,
-  color, compare, frame store, audio), lit while one of them is in use.
-* Add a Start at Zero option to the time units, for counting from the start
-  of a file rather than its frame numbers or timecode (#958).
+  color, compare, frame store, audio), showing which are in use.
+* Add a Start at Zero option to the time units, for starting times at zero
+  instead of the media's start frame or timecode (#958).
 * Exported JPEG, PNG, and TIFF images include ICC profiles.
 * The Export tool offers the FFmpeg command line presets only when the
   installed ffmpeg has their encoder (#949).
@@ -76,9 +74,9 @@ Changes:
 * Add a Dither view option.
 * Double clicking the view frames the image.
 * Audio > Volume Up and Volume Down step by 5% (#649).
+* The minimum macOS version is 12 (Monterey), on Apple silicon and Intel.
 * Library updates:
     - FFmpeg 9.0.2
-* The minimum macOS version is 12 (Monterey), on Apple silicon and Intel.
 
 Fixes:
 * Fix for uneven playback: the picture is now paced to the display, each
