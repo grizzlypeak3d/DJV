@@ -93,7 +93,7 @@ namespace djv
 
             _addCommand(
                 "Tour",
-                "Show the tour of the window: each part of it, what it does, and how it is worked.",
+                "Show a tour of the user interface.",
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())

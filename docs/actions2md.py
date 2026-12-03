@@ -24,18 +24,16 @@ import sys
 
 INTRO = """# Actions reference
 
-Every menu item, with its default keys and the name of its command, as the
-application reports them. The descriptions are the items' tooltips. This
-page is made from the application itself, so it lists exactly what the
-version it was made from has.
+This reference contains all of the menu items in the application, with their
+default keyboard shortcuts, command names, and descriptions.
 
-**Ctrl/Cmd** is Command on macOS and Control elsewhere; **Ctrl** is Control
-everywhere. The keys can be changed in the **Shortcuts** section of the
+For some keyboard shortcuts **Cmd** is used on macOS in place of **Ctrl**. The
+keyboard shortcuts can be changed in the **Shortcuts** section of the
 **Settings** tool.
 
-The commands are how the menu items are run from outside the window: with
-`-command` on the [command line](command-line.html), and from
-[Python](python.html). Commands that take a value say so.
+Commands are how menu items can be activated from either the
+[command line](command-line.html) or from [Python](python.html). The
+arguments a command takes follow its description.
 """
 
 
@@ -55,13 +53,13 @@ def key(label):
 # describe them, by their place in the menus. One missing here gets a
 # general description.
 LISTS = {
-    "File > Recent >": "The files opened recently; choose one to open it again.",
-    "File > Recent Playlists >": "The playlists opened or saved recently; choose one to open its files again.",
-    "File > Current >": "The open files; choose one to make it the current file.",
-    "File > Layers >": "The current file's layers, such as those of an OpenEXR file; choose one to show it.",
-    "File > Media References >": "The current timeline's media references, such as proxies; choose one to play the clips from it, or the first to leave them as authored.",
-    "Review > Recent >": "The reviews opened recently; choose one to open it again.",
-    "Compare > B >": "The open files; check the ones to compare with the current file.",
+    "File > Recent >": "The list of recently opened files.",
+    "File > Recent Playlists >": "The list of recent playlists.",
+    "File > Current >": "The list of files currently open.",
+    "File > Layers >": "The list of layers for the current file.",
+    "File > Media References >": "The list of the current timeline's media references, such as proxies.",
+    "Review > Recent >": "The list of recent reviews.",
+    "Compare > B >": "The list of open files; check the ones to compare with the current file.",
     "Window > Resize >": "Resize the window to 1280x960, 1920x1080, or 3840x2160.",
 }
 
@@ -78,7 +76,9 @@ def rows(items, actions, prefix="", menu=""):
                 cell(prefix + action["text"]),
                 keys,
                 action["name"],
-                cell(action["tooltip"])))
+                cell(" ".join(filter(None, [
+                    action["tooltip"],
+                    action.get("arguments")])))))
         else:
             title = item["menu"]
             if item["items"]:

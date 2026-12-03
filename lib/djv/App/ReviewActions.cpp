@@ -84,8 +84,7 @@ namespace djv
 
             _addCommand(
                 "Import",
-                "Import an OTIO timeline as a review: it becomes the "
-                "review's first file, and its markers become the feedback.",
+                "Import an OTIO timeline as a review.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -318,7 +317,7 @@ namespace djv
             // them by hand over a long timeline is the slow part.
             _addCommand(
                 "PrevFrame",
-                "Go to the previous frame with a marker or a drawing.",
+                "Go to the previous frame with a marker or an annotation.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -329,7 +328,7 @@ namespace djv
 
             _addCommand(
                 "NextFrame",
-                "Go to the next frame with a marker or a drawing.",
+                "Go to the next frame with a marker or an annotation.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -433,56 +432,31 @@ namespace djv
             // buttons bind to them, and the shortcut suffix follows the
             // bindings.
             _tooltips["Draw"] =
-                "Draw strokes.\n"
-                "\n"
-                "Click again to stop drawing.";
+                "Draw strokes.";
             _tooltips["Line"] =
                 "Draw lines.\n"
                 "\n"
-                "Shift: a line at a multiple of forty-five degrees.\n"
-                "\n"
-                "Click again to stop drawing.";
+                "Shift: a line at a multiple of forty-five degrees.";
             _tooltips["Arrow"] =
-                "Draw arrows, the head where the drag ends.\n"
+                "Draw arrows.\n"
                 "\n"
-                "Shift: an arrow at a multiple of forty-five degrees.\n"
-                "\n"
-                "Click again to stop drawing.";
+                "Shift: an arrow at a multiple of forty-five degrees.";
             _tooltips["Rectangle"] =
                 "Draw rectangles.\n"
                 "\n"
-                "Shift: a square.\n"
-                "\n"
-                "Click again to stop drawing.";
+                "Shift: constrain to a square.";
             _tooltips["Ellipse"] =
                 "Draw ellipses.\n"
                 "\n"
-                "Shift: a circle.\n"
-                "\n"
-                "Click again to stop drawing.";
+                "Shift: constrain to a circle.";
             _tooltips["Text"] =
-                "Write text: click where it starts and type.\n"
-                "\n"
-                "Return: keep it.\n"
-                "Escape: let it go.\n"
-                "\n"
-                "Click again to stop.";
+                "Add text.";
             _tooltips["Erase"] =
-                "Erase the strokes you touch.\n"
-                "\n"
-                "Click again to stop.";
+                "Erase annotations.";
             _tooltips["Select"] =
-                "Select a stroke: click it, and drag to move it.\n"
-                "\n"
-                "Handles: move a point of a shape.\n"
-                "Color and sizes: change it.\n"
-                "Delete: remove it.\n"
-                "Double click or Return: write text again.\n"
-                "\n"
-                "Click again to stop.";
+                "Select an annotation to manipulate.";
             _tooltips["OnionSkin"] =
-                "Show the drawings on the frames before and after, faded, "
-                "behind this frame's.";
+                "Show annotations on the frames before and after.";
             _tooltips["Constrain"] =
                 "Hold rectangles square, ellipses round, and lines and arrows\n"
                 "to multiples of 45 degrees. Holding Shift while drawing does\n"
@@ -491,10 +465,9 @@ namespace djv
                 "Draw the text with a background.";
             _tooltips["ClearDrawing"] = "Remove every stroke on this frame.";
             _tooltips["AddNote"] =
-                "Add a marker about the current frame, written in place.";
+                "Add a marker for the current frame.";
             _tooltips["AddRange"] =
-                "Add a marker for the timeline in/out points, written in "
-                "place.";
+                "Add a marker for the timeline in/out points.";
 
             // Register the shortcuts.
             _addShortcut("Open", "Open review");

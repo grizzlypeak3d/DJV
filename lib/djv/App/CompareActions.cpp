@@ -99,8 +99,7 @@ namespace djv
 
             _addCheckCommand(
                 "Butterfly",
-                "Show the same half of the A and B files, one of them "
-                "mirrored, so that they meet on the same picture.",
+                "Show the same half of the A and B files, one of them mirrored.",
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -214,9 +213,8 @@ namespace djv
 
             _addCheckCommand(
                 "WipeHandles",
-                "Show the wipe's handles over the picture: the dot that moves "
-                "it and the ring that turns it. Hidden, the wipe is moved with "
-                "the mouse binding and set in the Files tool.",
+                "Show the wipe's handles. Hidden, the wipe is moved with the "
+                "mouse binding and set in the Files tool.",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -256,11 +254,7 @@ namespace djv
             // the same clip (#627).
             _addCommand(
                 "StoreFrame",
-                "Store the current frame in the frame store and compare "
-                "against it: it becomes the comparison's B, wiped against A "
-                "if no other comparison is chosen, whatever the time or the "
-                "file, until the frame store is cleared. Storing again stores "
-                "the frame then current.",
+                "Store the current frame for comparison.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())

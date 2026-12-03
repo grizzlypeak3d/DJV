@@ -288,7 +288,7 @@ namespace djv
 
             _addCheckCommand(
                 "FrameGuide",
-                "Toggle the frame guide, the frame of another aspect ratio with the rest masked.",
+                "Toggle the frame guide.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -316,7 +316,7 @@ namespace djv
 
             _addCheckCommand(
                 "DataWindow",
-                "Toggle the data window outline: the pixels an OpenEXR file holds, which can be less than the picture or reach outside it.",
+                "Toggle the data window outline from OpenEXR files.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -330,7 +330,7 @@ namespace djv
 
             _addCheckCommand(
                 "ClippingWarning",
-                "Cover pixels outside the display range with a warning color: red above, magenta below.",
+                "Cover pixels outside the display range: red above, magenta below.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();

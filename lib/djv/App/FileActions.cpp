@@ -78,7 +78,7 @@ namespace djv
 
             _addCommand(
                 "OpenAudio",
-                "Open a file with a separate audio file.",
+                "Open a file with separate audio.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -395,7 +395,7 @@ namespace djv
                 "Recent Files",
                 _command("RecentFiles"));
             _tooltips["RecentFiles"] =
-                "Show the recent files, to search and open from.";
+                "Show the recent files.";
             // The file types are in the labels for someone handed a file who
             // does not know which item opens it (#930).
             _actions["OpenPlaylist"] = ftk::Action::create(
@@ -405,9 +405,7 @@ namespace djv
             // shortcuts update does not put the command's plainer wording
             // back over it.
             _tooltips["OpenPlaylist"] =
-                "Open a \".otio\" file into the file list. A playlist DJV "
-                "saved opens this way however it is opened; other timelines "
-                "otherwise play as one.";
+                "Open a \".otio\" file as a list of files.";
             _actions["SavePlaylist"] = ftk::Action::create(
                 "Save Playlist (.otio)",
                 _command("SavePlaylist"));
@@ -430,9 +428,7 @@ namespace djv
                 "ExportStill",
                 _command("ExportStill"));
             _tooltips["ExportStill"] =
-                "Write a still of the current frame, as the viewport shows it, "
-                "into the Export tool's directory in its image format, named "
-                "after the file and the time.";
+                "Write a still of the current frame into the Export tool's directory.";
             _actions["Next"] = ftk::Action::create(
                 "Next",
                 "Next",

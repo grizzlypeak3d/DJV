@@ -128,6 +128,11 @@ namespace djv
                             }
                         }
                         action["tooltip"] = tooltip;
+                        const auto arguments = group->getArguments().find(i.first);
+                        if (arguments != group->getArguments().end())
+                        {
+                            action["arguments"] = arguments->second;
+                        }
                         action["checkable"] = i.second->isCheckable();
                         std::vector<std::string> shortcuts = models::getDefaultShortcutLabels(name);
                         if (shortcuts.empty())

@@ -79,7 +79,7 @@ namespace djv
 
             _addCheckCommand(
                 "CompareTimelines",
-                "Show the timeline of each file being compared, under the current file's.",
+                "Show the timeline of each file being compared.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -107,9 +107,7 @@ namespace djv
 
             _addCheckCommand(
                 "StopOnScrub",
-                "Stop playback when scrubbing the timeline, so that it stays "
-                "stopped after the drag; otherwise it is paused while the "
-                "button is held and resumes from where the drag ends.",
+                "Stop playback when scrubbing the timeline.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -258,9 +256,9 @@ namespace djv
             _addCommand(
                 "DetectCuts",
                 "Find the cuts in the current file, over the in/out range, "
-                "and add a marker at each, except where there is one "
-                "already. Without arguments a dialog asks the markers' name "
-                "and color first; with them it runs straight away, e.g. "
+                "and add a marker at each.",
+                "Without arguments a dialog asks the markers' name and color "
+                "first; with them it runs straight away, e.g. "
                 "{ \"Name\": \"Cut\", \"Color\": [1, 1, 0, 1] }, or {} "
                 "for the ones last chosen.",
                 [appWeak](const nlohmann::json& args)

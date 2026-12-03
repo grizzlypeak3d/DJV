@@ -38,6 +38,11 @@ namespace djv
 
             DJV_APP_API const std::map<std::string, std::shared_ptr<ftk::Action> >& getActions() const;
 
+            //! Get the arguments of the actions' commands, by action name,
+            //! for those that take more than a checked state: what the
+            //! command documentation adds to the tooltip.
+            DJV_APP_API const std::map<std::string, std::string>& getArguments() const;
+
         protected:
             //! Register a command named "<group>/<name>" with the commands
             //! model. The documentation is also used as the action tooltip.
@@ -47,12 +52,29 @@ namespace djv
                 const std::string& doc,
                 const models::CommandFunc&);
 
+            //! Register a command that takes arguments. They are described
+            //! in the command documentation after the doc, which alone is
+            //! the action tooltip.
+            void _addCommand(
+                const std::string& name,
+                const std::string& doc,
+                const std::string& arguments,
+                const models::CommandFunc&);
+
             //! Register a command like _addCommand() that receives a checked
             //! state as { "value": <bool> }. An example of the arguments is
             //! appended to the command documentation.
             void _addCheckCommand(
                 const std::string& name,
                 const std::string& doc,
+                const models::CommandFunc&);
+
+            //! Register a command like _addCheckCommand() that also takes
+            //! other arguments, described as for _addCommand().
+            void _addCheckCommand(
+                const std::string& name,
+                const std::string& doc,
+                const std::string& arguments,
                 const models::CommandFunc&);
 
             //! Get a callback that executes the command named
@@ -93,6 +115,7 @@ namespace djv
             std::string _name;
             std::map<std::string, std::shared_ptr<ftk::Action> > _actions;
             std::map<std::string, std::string> _tooltips;
+            std::map<std::string, std::string> _arguments;
 
         private:
             FTK_PRIVATE();

@@ -164,8 +164,8 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCheckCommand(
                 "PlayEveryFrame",
-                "Wait for each frame rather than skip the ones that are not "
-                "ready in time, with the audio silent.",
+                "Play every frame even when playback cannot keep up with the speed. "
+                "Audio is muted when enabled.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();

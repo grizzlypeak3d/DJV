@@ -1,30 +1,28 @@
 # Actions reference
 
-Every menu item, with its default keys and the name of its command, as the
-application reports them. The descriptions are the items' tooltips. This
-page is made from the application itself, so it lists exactly what the
-version it was made from has.
+This reference contains all of the menu items in the application, with their
+default keyboard shortcuts, command names, and descriptions.
 
-**Ctrl/Cmd** is Command on macOS and Control elsewhere; **Ctrl** is Control
-everywhere. The keys can be changed in the **Shortcuts** section of the
+For some keyboard shortcuts **Cmd** is used on macOS in place of **Ctrl**. The
+keyboard shortcuts can be changed in the **Shortcuts** section of the
 **Settings** tool.
 
-The commands are how the menu items are run from outside the window: with
-`-command` on the [command line](command-line.html), and from
-[Python](python.html). Commands that take a value say so.
+Commands are how menu items can be activated from either the
+[command line](command-line.html) or from [Python](python.html). The
+arguments a command takes follow its description.
 
 ## File
 
 | Menu item | Keys | Command | Description |
 |---|---|---|---|
 | Open | <kbd>Ctrl/Cmd+O</kbd> | `File/Open` | Open a file. |
-| Open With Audio | <kbd>Ctrl/Cmd+Shift+O</kbd> | `File/OpenAudio` | Open a file with a separate audio file. |
-| Recent Files | <kbd>Ctrl/Cmd+Shift+R</kbd> | `File/RecentFiles` | Show the recent files, to search and open from. |
+| Open With Audio | <kbd>Ctrl/Cmd+Shift+O</kbd> | `File/OpenAudio` | Open a file with separate audio. |
+| Recent Files | <kbd>Ctrl/Cmd+Shift+R</kbd> | `File/RecentFiles` | Show the recent files. |
 | Close | <kbd>Ctrl/Cmd+E</kbd> | `File/Close` | Close the current file. |
 | Close All | <kbd>Ctrl/Cmd+Shift+E</kbd> | `File/CloseAll` | Close all files. |
 | Reload | <kbd>Ctrl/Cmd+R</kbd> | `File/Reload` | Reload the current file. |
-| Export Still | <kbd>Ctrl/Cmd+Shift+S</kbd> | `File/ExportStill` | Write a still of the current frame, as the viewport shows it, into the Export tool's directory in its image format, named after the file and the time. |
-| Open Playlist (.otio) |  | `File/OpenPlaylist` | Open a ".otio" file into the file list. A playlist DJV saved opens this way however it is opened; other timelines otherwise play as one. |
+| Export Still | <kbd>Ctrl/Cmd+Shift+S</kbd> | `File/ExportStill` | Write a still of the current frame into the Export tool's directory. |
+| Open Playlist (.otio) |  | `File/OpenPlaylist` | Open a ".otio" file as a list of files. |
 | Save Playlist (.otio) |  | `File/SavePlaylist` | Save the file list as a ".otio" playlist. |
 | Next | <kbd>Ctrl+Page Down</kbd> | `File/Next` | Change to the next file. |
 | Previous | <kbd>Ctrl+Page Up</kbd> | `File/Prev` | Change to the previous file. |
@@ -32,11 +30,11 @@ The commands are how the menu items are run from outside the window: with
 | Previous Layer | <kbd>Ctrl+-</kbd> | `File/PrevLayer` | Change to the previous layer. |
 | Next Media Reference | <kbd>Shift+M</kbd> | `File/NextMediaReference` | Change to the next media reference. |
 | Exit | <kbd>Ctrl/Cmd+Q</kbd> | `File/Exit` | Exit the application. |
-| Recent > | | | The files opened recently; choose one to open it again. |
-| Recent Playlists > | | | The playlists opened or saved recently; choose one to open its files again. |
-| Current > | | | The open files; choose one to make it the current file. |
-| Layers > | | | The current file's layers, such as those of an OpenEXR file; choose one to show it. |
-| Media References > | | | The current timeline's media references, such as proxies; choose one to play the clips from it, or the first to leave them as authored. |
+| Recent > | | | The list of recently opened files. |
+| Recent Playlists > | | | The list of recent playlists. |
+| Current > | | | The list of files currently open. |
+| Layers > | | | The list of layers for the current file. |
+| Media References > | | | The list of the current timeline's media references, such as proxies. |
 
 ## Review
 
@@ -45,28 +43,28 @@ The commands are how the menu items are run from outside the window: with
 | Open (.djvr) | <kbd>Ctrl/Cmd+Alt+O</kbd> | `Review/Open` | Open a review, replacing the current session. |
 | Save | <kbd>Ctrl/Cmd+Alt+S</kbd> | `Review/Save` | Save the current session as a review. |
 | Save As (.djvr)... |  | `Review/SaveAs` | Save the current session as a new review. |
-| Import... |  | `Review/Import` | Import an OTIO timeline as a review: it becomes the review's first file, and its markers become the feedback. |
+| Import... |  | `Review/Import` | Import an OTIO timeline as a review. |
 | Export Markers (.otio)... |  | `Review/Export` | Write the review's markers to an OTIO file. |
 | Close |  | `Review/Close` | Close the review and reset to the startup state. |
-| Select |  | `Review/Select` | Select a stroke: click it, and drag to move it. Handles: move a point of a shape. Color and sizes: change it. Delete: remove it. Double click or Return: write text again. Click again to stop. |
-| Pen |  | `Review/Draw` | Draw strokes. Click again to stop drawing. |
-| Line |  | `Review/Line` | Draw lines. Shift: a line at a multiple of forty-five degrees. Click again to stop drawing. |
-| Arrow |  | `Review/Arrow` | Draw arrows, the head where the drag ends. Shift: an arrow at a multiple of forty-five degrees. Click again to stop drawing. |
-| Rectangle |  | `Review/Rectangle` | Draw rectangles. Shift: a square. Click again to stop drawing. |
-| Ellipse |  | `Review/Ellipse` | Draw ellipses. Shift: a circle. Click again to stop drawing. |
-| Text |  | `Review/Text` | Write text: click where it starts and type. Return: keep it. Escape: let it go. Click again to stop. |
-| Eraser |  | `Review/Erase` | Erase the strokes you touch. Click again to stop. |
-| Onion Skin |  | `Review/OnionSkin` | Show the drawings on the frames before and after, faded, behind this frame's. |
+| Select |  | `Review/Select` | Select an annotation to manipulate. |
+| Pen |  | `Review/Draw` | Draw strokes. |
+| Line |  | `Review/Line` | Draw lines. Shift: a line at a multiple of forty-five degrees. |
+| Arrow |  | `Review/Arrow` | Draw arrows. Shift: an arrow at a multiple of forty-five degrees. |
+| Rectangle |  | `Review/Rectangle` | Draw rectangles. Shift: constrain to a square. |
+| Ellipse |  | `Review/Ellipse` | Draw ellipses. Shift: constrain to a circle. |
+| Text |  | `Review/Text` | Add text. |
+| Eraser |  | `Review/Erase` | Erase annotations. |
+| Onion Skin |  | `Review/OnionSkin` | Show annotations on the frames before and after. |
 | Square and Straight Shapes |  | `Review/Constrain` | Hold rectangles square, ellipses round, and lines and arrows to multiples of 45 degrees. Holding Shift while drawing does the same. |
 | Text Background |  | `Review/TextBackground` | Draw the text with a background. |
 | Undo Drawing | <kbd>Ctrl/Cmd+Z</kbd> | `Review/Undo` | Undo drawing. |
 | Redo Drawing | <kbd>Ctrl/Cmd+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd> (not macOS) | `Review/Redo` | Redo drawing. |
 | Clear Drawing |  | `Review/ClearDrawing` | Remove every stroke on this frame. |
-| Add Marker |  | `Review/AddNote` | Add a marker about the current frame, written in place. |
-| Add Range |  | `Review/AddRange` | Add a marker for the timeline in/out points, written in place. |
-| Previous Marker | <kbd>Alt+Left</kbd> | `Review/PrevFrame` | Go to the previous frame with a marker or a drawing. |
-| Next Marker | <kbd>Alt+Right</kbd> | `Review/NextFrame` | Go to the next frame with a marker or a drawing. |
-| Recent > | | | The reviews opened recently; choose one to open it again. |
+| Add Marker |  | `Review/AddNote` | Add a marker for the current frame. |
+| Add Range |  | `Review/AddRange` | Add a marker for the timeline in/out points. |
+| Previous Marker | <kbd>Alt+Left</kbd> | `Review/PrevFrame` | Go to the previous frame with a marker or an annotation. |
+| Next Marker | <kbd>Alt+Right</kbd> | `Review/NextFrame` | Go to the next frame with a marker or an annotation. |
+| Recent > | | | The list of recent reviews. |
 
 ## Compare
 
@@ -76,16 +74,16 @@ The commands are how the menu items are run from outside the window: with
 | Previous | <kbd>Shift+Page Up</kbd> | `Compare/Prev` | Go to the previous B file. |
 | B | <kbd>Ctrl+B</kbd> | `Compare/B` | Show the B file. |
 | Wipe | <kbd>Ctrl+W</kbd> | `Compare/Wipe` | Wipe between the A and B files. Drag the dot to move the wipe and the ring to turn it; hold Shift while turning to turn it in steps of 45 degrees. |
-| Butterfly |  | `Compare/Butterfly` | Show the same half of the A and B files, one of them mirrored, so that they meet on the same picture. |
+| Butterfly |  | `Compare/Butterfly` | Show the same half of the A and B files, one of them mirrored. |
 | Overlay |  | `Compare/Overlay` | Overlay the A and B files. |
 | Difference |  | `Compare/Difference` | Show the difference between the A and B files. |
 | Horizontal |  | `Compare/Horizontal` | Show the A and B files in a horizontal layout. |
 | Vertical |  | `Compare/Vertical` | Show the A and B files in a vertical layout. |
 | Tile | <kbd>Ctrl+T</kbd> | `Compare/Tile` | Show the A and B files in a tiled layout. |
-| Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles over the picture: the dot that moves it and the ring that turns it. Hidden, the wipe is moved with the mouse binding and set in the Files tool. |
-| Store Frame | <kbd>Shift+H</kbd> | `Compare/StoreFrame` | Store the current frame in the frame store and compare against it: it becomes the comparison's B, wiped against A if no other comparison is chosen, whatever the time or the file, until the frame store is cleared. Storing again stores the frame then current. |
+| Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles. Hidden, the wipe is moved with the mouse binding and set in the Files tool. |
+| Store Frame | <kbd>Shift+H</kbd> | `Compare/StoreFrame` | Store the current frame for comparison. |
 | Clear Frame Store | <kbd>Alt+Shift+H</kbd> | `Compare/ClearFrameStore` | Clear the frame store. |
-| B > | | | The open files; check the ones to compare with the current file. |
+| B > | | | The list of open files; check the ones to compare with the current file. |
 | Sync by > Start of File |  | `Compare/Relative` | Compare files using relative time. |
 | Sync by > Timecode |  | `Compare/Absolute` | Compare files using absolute time. |
 
@@ -104,7 +102,7 @@ The commands are how the menu items are run from outside the window: with
 | Playback Loop |  | `Playback/Loop` | Loop playback continuously. |
 | Playback Once |  | `Playback/Once` | Playback once and stop. |
 | Playback Ping-Pong |  | `Playback/PingPong` | Playback forward and reverse continuously. |
-| Play Every Frame |  | `Playback/PlayEveryFrame` | Wait for each frame rather than skip the ones that are not ready in time, with the audio silent. |
+| Play Every Frame |  | `Playback/PlayEveryFrame` | Play every frame even when playback cannot keep up with the speed. Audio is muted when enabled. |
 | Set In Point | <kbd>I</kbd> | `Playback/SetInPoint` | Set the playback in point to the current frame. |
 | Reset In Point | <kbd>Shift+I</kbd> | `Playback/ResetInPoint` | Reset the playback in point. |
 | Set Out Point | <kbd>O</kbd> | `Playback/SetOutPoint` | Set the playback out point to the current frame. |
@@ -132,13 +130,13 @@ The commands are how the menu items are run from outside the window: with
 | Frame View |  | `Timeline/FrameView` | Frame the timeline view. |
 | Scroll Bars |  | `Timeline/ScrollBars` | Toggle the scroll bars. |
 | Auto Scroll |  | `Timeline/AutoScroll` | Automatically scroll the timeline to the current frame. |
-| Stop Playback When Scrubbing |  | `Timeline/StopOnScrub` | Stop playback when scrubbing the timeline, so that it stays stopped after the drag; otherwise it is paused while the button is held and resumes from where the drag ends. |
+| Stop Playback When Scrubbing |  | `Timeline/StopOnScrub` | Stop playback when scrubbing the timeline. |
 | Hover Preview |  | `Timeline/Preview` | Show a preview of the frame under the cursor when hovering the timeline. |
-| Compare Timelines |  | `Timeline/CompareTimelines` | Show the timeline of each file being compared, under the current file's. |
+| Compare Timelines |  | `Timeline/CompareTimelines` | Show the timeline of each file being compared. |
 | Track Media | <kbd>C</kbd> | `Timeline/TrackMedia` | Toggle the timeline video thumbnails and audio waveforms. |
 | Video Thumbnails |  | `Timeline/Thumbnails` | Toggle the timeline video thumbnails. |
 | Audio Waveforms |  | `Timeline/Waveforms` | Toggle the timeline audio waveforms. |
-| Detect Cuts... |  | `Timeline/DetectCuts` | Find the cuts in the current file, over the in/out range, and add a marker at each, except where there is one already. Without arguments a dialog asks the markers' name and color first; with them it runs straight away, e.g. { "Name": "Cut", "Color": [1, 1, 0, 1] }, or {} for the ones last chosen. |
+| Detect Cuts... |  | `Timeline/DetectCuts` | Find the cuts in the current file, over the in/out range, and add a marker at each. Without arguments a dialog asks the markers' name and color first; with them it runs straight away, e.g. { "Name": "Cut", "Color": [1, 1, 0, 1] }, or {} for the ones last chosen. |
 | Video Thumbnail Size > Small |  | `Timeline/ThumbnailSizeSmall` | Small timeline thumbnails. |
 | Video Thumbnail Size > Medium |  | `Timeline/ThumbnailSizeMedium` | Medium timeline thumbnails. |
 | Video Thumbnail Size > Large |  | `Timeline/ThumbnailSizeLarge` | Large timeline thumbnails. |
@@ -173,10 +171,10 @@ The commands are how the menu items are run from outside the window: with
 | Grid | <kbd>Ctrl+G</kbd> | `View/Grid` | Toggle the grid. |
 | Outline |  | `View/Outline` | Toggle the outline. |
 | Center Marker |  | `View/CenterMarker` | Toggle the center marker. |
-| Frame Guide |  | `View/FrameGuide` | Toggle the frame guide, the frame of another aspect ratio with the rest masked. |
+| Frame Guide |  | `View/FrameGuide` | Toggle the frame guide. |
 | Safe Areas |  | `View/SafeAreas` | Toggle the action and title safe areas. |
-| Data Window |  | `View/DataWindow` | Toggle the data window outline: the pixels an OpenEXR file holds, which can be less than the picture or reach outside it. |
-| Clipping Warning |  | `View/ClippingWarning` | Cover pixels outside the display range with a warning color: red above, magenta below. |
+| Data Window |  | `View/DataWindow` | Toggle the data window outline from OpenEXR files. |
+| Clipping Warning |  | `View/ClippingWarning` | Cover pixels outside the display range: red above, magenta below. |
 | HUD / Information Display | <kbd>Ctrl+H</kbd> | `View/HUD` | Toggle the HUD / information display. |
 | Aspect Ratio > Default |  | `View/AspectRatio_0` | Set the aspect ratio to the default. |
 | Aspect Ratio > 16:9 DAR |  | `View/AspectRatio_1` | Set the aspect ratio to 16:9 display aspect ratio (DAR). |
@@ -214,7 +212,7 @@ The commands are how the menu items are run from outside the window: with
 |---|---|---|---|
 | Enable OCIO | <kbd>Ctrl+N</kbd> | `Color/OCIO` | Toggle whether OCIO is enabled. Also takes "config" ("Built In", "Environment Variable", or "File"), "fileName", "input", "display", "view", and "look". |
 | Enable LUT | <kbd>Ctrl+K</kbd> | `Color/LUT` | Toggle whether the LUT is enabled. Also takes "fileName" and "order" ("Post-Config" or "Pre-Config"). |
-| Enable Color |  | `Color/Enabled` | Turn all of the color settings off, to see the image unaltered, and back on again as they were. |
+| Enable Color |  | `Color/Enabled` | Toggle all of the color settings. |
 | Reset Color |  | `Color/Reset` | Reset the color settings to their defaults. Takes "ocio", "lut", "color", and "levels" to leave a section as it is with false; e.g., { "lut": false }. |
 
 ## Tools
@@ -240,7 +238,7 @@ The commands are how the menu items are run from outside the window: with
 
 | Menu item | Keys | Command | Description |
 |---|---|---|---|
-| Tour |  | `Help/Tour` | Show the tour of the window: each part of it, what it does, and how it is worked. |
+| Tour |  | `Help/Tour` | Show a tour of the user interface. |
 | Documentation |  | `Help/Documentation` | Open the documentation in a web browser. |
 | Get DJV Studio |  | `Help/Studio` | Open the web site for DJV Studio, the commercial version of DJV. |
 | About |  | `Help/About` | Show the about dialog. |

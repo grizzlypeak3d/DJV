@@ -63,11 +63,27 @@ namespace djv
             const std::string& doc,
             const models::CommandFunc& func)
         {
+            _addCommand(name, doc, std::string(), func);
+        }
+
+        void IActions::_addCommand(
+            const std::string& name,
+            const std::string& doc,
+            const std::string& arguments,
+            const models::CommandFunc& func)
+        {
             FTK_P();
             const std::string commandName = ftk::Format("{0}/{1}").arg(_name).arg(name);
-            p.commandsModel->add(commandName, doc, func);
+            p.commandsModel->add(
+                commandName,
+                arguments.empty() ? doc : doc + " " + arguments,
+                func);
             p.commands.push_back(commandName);
             _tooltips[name] = doc;
+            if (!arguments.empty())
+            {
+                _arguments[name] = arguments;
+            }
         }
 
         void IActions::_addCheckCommand(
@@ -75,9 +91,18 @@ namespace djv
             const std::string& doc,
             const models::CommandFunc& func)
         {
+            _addCheckCommand(name, doc, std::string(), func);
+        }
+
+        void IActions::_addCheckCommand(
+            const std::string& name,
+            const std::string& doc,
+            const std::string& arguments,
+            const models::CommandFunc& func)
+        {
             FTK_P();
             const std::string commandName = ftk::Format("{0}/{1}").arg(_name).arg(name);
-            std::string commandDoc = doc;
+            std::string commandDoc = arguments.empty() ? doc : doc + " " + arguments;
             if (!commandDoc.empty() && '.' == commandDoc.back())
             {
                 commandDoc.pop_back();
@@ -86,6 +111,10 @@ namespace djv
             p.commandsModel->add(commandName, commandDoc, func);
             p.commands.push_back(commandName);
             _tooltips[name] = doc;
+            if (!arguments.empty())
+            {
+                _arguments[name] = arguments;
+            }
         }
 
         std::function<void(void)> IActions::_command(const std::string& name)
@@ -159,6 +188,11 @@ namespace djv
         const std::map<std::string, std::shared_ptr<ftk::Action> >& IActions::getActions() const
         {
             return _actions;
+        }
+
+        const std::map<std::string, std::string>& IActions::getArguments() const
+        {
+            return _arguments;
         }
 
         void IActions::_shortcutsUpdate(const models::ShortcutsSettings& value)

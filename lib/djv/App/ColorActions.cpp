@@ -101,9 +101,10 @@ namespace djv
             // Giving any of them turns OCIO on unless "value" says not.
             _addCheckCommand(
                 "OCIO",
-                "Toggle whether OCIO is enabled. Also takes \"config\" "
-                "(\"Built In\", \"Environment Variable\", or \"File\"), "
-                "\"fileName\", \"input\", \"display\", \"view\", and \"look\".",
+                "Toggle whether OCIO is enabled.",
+                "Also takes \"config\" (\"Built In\", \"Environment Variable\", "
+                "or \"File\"), \"fileName\", \"input\", \"display\", \"view\", "
+                "and \"look\".",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -147,8 +148,9 @@ namespace djv
 
             _addCheckCommand(
                 "LUT",
-                "Toggle whether the LUT is enabled. Also takes \"fileName\" "
-                "and \"order\" (\"Post-Config\" or \"Pre-Config\").",
+                "Toggle whether the LUT is enabled.",
+                "Also takes \"fileName\" and \"order\" (\"Post-Config\" or "
+                "\"Pre-Config\").",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -175,8 +177,7 @@ namespace djv
 
             _addCheckCommand(
                 "Enabled",
-                "Turn all of the color settings off, to see the image unaltered, "
-                "and back on again as they were.",
+                "Toggle all of the color settings.",
                 [this, appWeak](const nlohmann::json& args)
                 {
                     FTK_P();
@@ -207,9 +208,9 @@ namespace djv
 
             _addCommand(
                 "Reset",
-                "Reset the color settings to their defaults. Takes \"ocio\", \"lut\", "
-                "\"color\", and \"levels\" to leave a section as it is with false; "
-                "e.g., { \"lut\": false }.",
+                "Reset the color settings to their defaults.",
+                "Takes \"ocio\", \"lut\", \"color\", and \"levels\" to leave a "
+                "section as it is with false; e.g., { \"lut\": false }.",
                 [this, appWeak](const nlohmann::json& args)
                 {
                     FTK_P();
