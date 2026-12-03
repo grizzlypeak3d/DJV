@@ -98,17 +98,15 @@ says which. **-offscreen** keeps the window from being shown while it runs.
 
 ## Color settings
 
-Settings changed from the command line are saved like any others, so a later run
-starts from them. A script that wants the same color every time, whatever the
-user changed last, resets them first. With the **OCIO** environment variable
-set, a reset turns OCIO on with that configuration, so this is a clean start
-with the site's configuration:
+Color settings retain state across restarts; reset them using `Color/Reset`. If
+the **OCIO** environment variable is set, the reset also turns OCIO on with that
+configuration:
 
 ```
 djv -command 'Color/Reset' "$@"
 ```
 
-The rest of what the script wants is set after the reset:
+Other color settings go after the reset:
 
 ```
 djv "$@" \
@@ -172,7 +170,7 @@ button dispatch: each widget an event is offered to, in order, and which one
 accepted it.
 
 The log's **Library** line records which library file the application loaded and
-when it was last modified, which tells a stale build from a fresh one.
+when it was last modified.
 
 ## Widgets from JSON
 
