@@ -46,16 +46,18 @@
 <li><a href="#building">Building</a></li>
 <li><a href="#running">Running</a></li>
 <li><a href="#the-application">The application</a></li>
-<li><a href="#modifying">Extending it</a></li>
+<li><a href="#models-and-observers">Models and observers</a></li>
+<li><a href="#modifying">More examples</a></li>
 </ul>
 </div>
-<p>The libraries DJV is built from have Python bindings, and the DJV application itself can be run, scripted and extended from Python. This page describes what is there, how to get it, and how to use it; the <a href="#reference">API reference</a> below lists every class and method.</p>
+<p>The libraries DJV is built from have Python bindings, and the DJV application itself can be run, scripted and extended from Python.</p>
 <h2 id="installing">Installing</h2>
 <pre><code>pip install DJV-viewer</code></pre>
-<p>That is DJV with its Python modules, and tlRender, feather-tk and OpenTimelineIO with it, for Python 3.12 or newer on Linux, macOS and Windows. <code>djv</code> on the command line runs the application. The pip install has the same codecs as the packages: see <a href="install.md#pip">Download and install</a>. <a href="#building">Building</a> from source gives the modules with everything compiled in.</p>
+<p>That installs DJV with its Python modules for Python 3.12 or newer, on Linux, macOS and Windows. <code>djv</code> on the command line runs the application. The pip install has the same codecs as the packages: see <a href="install.md#pip">Download and install</a>.</p>
+<p><a href="#building">Building</a> from source gives the modules with everything compiled in.</p>
 <h2 id="the-modules">The modules</h2>
 <p>Four modules make up the stack:</p>
-<ul><li><strong>feather_tk</strong> — the <a target="_blank" href="https://github.com/darbyjohnston/feather-tk">feather-tk</a> user interface toolkit: widgets, layouts, observables, and the application classes.</li><li><strong>tlrender</strong> — timelines, players, and file I/O, with the timeline and viewport widgets in the <code>tl.ui</code> submodule.</li><li><strong>djv</strong> — DJV itself: the data models in the <code>djv.models</code> submodule — files, settings, color, audio, viewport, and tools — and the application's widgets in the <code>djv.ui</code> submodule — the viewport with its HUD and color picking, and the color, view, settings, export, and magnify widgets.</li><li><strong>opentimelineio</strong> — the standard OTIO package. Its time types pass directly through the tlRender bindings, so a <code>RationalTime</code> from OTIO seeks a player.</li></ul>
+<ul><li><strong>feather_tk</strong> — the <a target="_blank" href="https://github.com/darbyjohnston/feather-tk">feather-tk</a> user interface toolkit: widgets, layouts, observables, and the application classes.</li><li><strong>tlrender</strong> — timelines, players, and file I/O, with the timeline and viewport widgets in the <code>tl.ui</code> submodule.</li><li><strong>djv</strong> — DJV itself: the data models in the <code>djv.models</code> submodule — files, settings, color, audio, viewport, and tools — and the application's widgets in the <code>djv.ui</code> submodule — the viewport with its HUD and color picking, and the color, view, settings, export, and magnify widgets.</li><li><strong>opentimelineio</strong> — the standard OTIO package.</li></ul>
 <p>The conventional imports:</p>
 <pre><code>import opentimelineio as otio
 import feather_tk as ftk
@@ -67,17 +69,25 @@ import djv</code></pre>
 <ul><li><a href="python/feather_tk.pyi.txt">feather_tk</a> — the toolkit: images, observables, widgets and the application classes</li><li><a href="python/tlrender.pyi.txt">tlrender</a> and <a href="python/tlrender.ui.pyi.txt">tlrender.ui</a> — timelines, players, file I/O and rendering, and the timeline and viewport widgets</li><li><a href="python/djv.models.pyi.txt">djv.models</a>, <a href="python/djv.ui.pyi.txt">djv.ui</a> and <a href="python/djv.app.pyi.txt">djv.app</a> — DJV's models, widgets and application</li></ul>
 <p>About two thirds of the entries have a description. Most of the rest are fields and constructors whose names say what they are, and the headers are the full reference for those: <a target="_blank" href="https://github.com/grizzlypeak3d/feather-tk/tree/main/lib/ftk">feather-tk's</a>, <a target="_blank" href="https://github.com/grizzlypeak3d/tlRender/tree/main/lib/tlRender">tlRender's</a> and <a target="_blank" href="https://github.com/grizzlypeak3d/DJV/tree/main/lib/djv">DJV's</a>.</p>
 <h2 id="building">Building</h2>
-<p>One switch builds all of it. In <code>etc/Config/local.cmake</code>:</p>
+<p>Enable Python in <code>etc/Config/local.cmake</code>:</p>
 <pre><code>set(DJV_PYTHON ON CACHE BOOL "")</code></pre>
-<p>The feather-tk and tlRender switches follow it, the superbuild adds nanobind and builds OpenTimelineIO's Python package, and the stack is built as shared libraries so that the modules share one copy of it. The bindings compile against the Python that CMake finds, which has to be 3.12 or newer: like feather-tk's on PyPI, they are built for Python's stable ABI, so one build imports into any Python from 3.12 on. The launcher below runs them with the one CMake found.</p>
+<p>The bindings compile against Python 3.12 or newer. They are built for Python's stable ABI, so one build imports into any Python from 3.12 on. The launcher below runs them with the version CMake found.</p>
 <h2 id="running">Running</h2>
 <p>The build writes a launcher that knows the interpreter and the module paths:</p>
 <pre><code>./build-Release/bin/djv-python render.mov</code></pre>
 <p>On Windows it is a batch file under the configuration directory, <code>build-Release\bin\Release\djv-python.cmd</code>, and it reads the libraries from the install prefix rather than the build tree: there is no rpath there, so the install has to have been run. The install gets a copy at <code>bin/djv-python</code> (<code>bin\djv-python.cmd</code> on Windows) that finds everything beside itself. The application takes an input file and the C++ application's options — see <code>-h</code> for the list. The ones useful for scripting:</p>
 <ul><li><strong>-compare</strong>, <strong>-compareMode</strong> — open a comparison "B" file and set the mode. The audio, playback, directory, and color options match the C++ application; <code>djv-python -h</code> lists them.</li><li><strong>-settingsFile</strong>, <strong>-logFile</strong> — the settings and log files, which default to the same directory as the C++ application: <code>Documents/DJV/djv-python.json</code> and <code>.log</code>. Pointing these elsewhere keeps a test run out of the real settings.</li><li><strong>-resetSettings</strong> — reset the settings to their defaults.</li><li><strong>-listCommands</strong>, <strong>-command</strong> — the command registry, the same one the C++ application has: every menu action is a named command, <code>-listCommands</code> prints them, and <code>-command "Playback/Seek { \"frame\": 100 }"</code> runs one after startup.</li><li><strong>-exit</strong> — start the user interface and exit without showing a window.</li><li><strong>-screenshot</strong> — write a screenshot of the window to a file and exit.</li></ul>
 <h2 id="the-application">The application</h2>
-<p>The application is the C++ one, bound as <code>djv.app.App</code>. <code>examples/python</code> starts it and extends it: <code>main.py</code> is the entry point, <code>App.py</code> derives from the application and adds a tool and a command, and <code>NotesTool.py</code> is the tool. The whole of it is a few dozen lines, which is the point: the menus, the tool bars, playback and the models are the application's own, so a Python program cannot drift from them, and what it adds is the only Python there is.</p>
-<p>The application is built in steps, each a method a derived class can override to do its own work before or after the base's: <code>_modelsInit</code>, <code>_observersInit</code>, <code>_inputFilesInit</code>, <code>_uiInit</code>, and <code>_mainWindowInit</code>, in that order. The tools model and the tool widget factory exist after <code>_uiInit</code>, which is where a tool is registered so that the Tools menu and tool bar built next list it; the main window exists after <code>_mainWindowInit</code>, which is where a menu item is added.</p>
+<p>The application is available in Python as <code>djv.app.App</code>. The example in <code>examples/python</code> starts the application and adds to it:</p>
+<ul><li><code>main.py</code> starts the application.</li><li><code>App.py</code> derives from the application and adds a tool and a command.</li><li><code>NotesTool.py</code> is the tool.</li></ul>
+<p>The menus, tool bars, playback, and models all come from the application; the Python code only adds to them. Starting it:</p>
+<pre><code>context = ftk.Context()
+tl.ui.init(context)
+app = App.App(context, sys.argv)
+if app.hasCmdLineHelp:
+    sys.exit(0)
+app.run()</code></pre>
+<p>The application is set up in steps, which a derived class can override: <code>_modelsInit</code>, <code>_observersInit</code>, <code>_inputFilesInit</code>, <code>_uiInit</code>, and <code>_mainWindowInit</code>, in that order. Register tools in <code>_uiInit</code>, and add menu items in <code>_mainWindowInit</code>:</p>
 <pre><code>class App(djv.app.App):
     def _uiInit(self):
         djv.app.App._uiInit(self)
@@ -92,22 +102,32 @@ import djv</code></pre>
         self.getCommandsModel().add("Notes/Clear", "Clear the notes.", weak(self._clearNotes))
         self._clearAction = ftk.Action("Clear Notes", weak(self._clearNotes))
         self.getMainWindow().getMenuBar().getMenu("Tools").addAction(self._clearAction)</code></pre>
-<p>A tool derives from <code>djv.app.IToolWidget</code>, which is the frame every tool has — the title row and the close button — and sets its content with <code>setWidget</code>. The factory makes one each time the tool is opened, from the function it was registered with: the class itself serves, since its constructor takes what the factory passes, the context, the application, the main window and the parent. Everything the toolkit's widget events offer passes through to Python: a widget written in Python can draw, take the keyboard and mouse, and be a drag and drop source or target.</p>
-<p>A command registered with the commands model can be run from the command line with <code>-command</code> and from a capture manifest, and the capture tool itself is the application's: <code>tests/capture/python.json</code> opens the Notes tool, types into it and runs the command, and <code>djv-python-example</code> runs that under CTest.</p>
-<p>Everything follows the same pattern: the DJV models hold the state, and the widgets observe it. A widget changes a model through its setters, and updates itself from an observer — never directly from its own callback, so that every other view of the same state stays in step:</p>
+<p>A tool derives from <code>djv.app.IToolWidget</code>, which provides the title row and the close button, and sets its content with <code>setWidget</code>. The factory creates the tool each time it is opened:</p>
+<pre><code>class NotesTool(djv.app.IToolWidget):
+    def __init__(self, context, app, mainWindow, parent=None):
+        djv.app.IToolWidget.__init__(
+            self, context, app, mainWindow, "Notes", "Info", "NotesTool", parent)
+        self._edit = ftk.LineEdit(context)
+        self.setWidget(self._edit)</code></pre>
+<p>Widgets written in Python can draw, handle the keyboard and mouse, and be drag and drop sources or targets.</p>
+<p>A command added to the commands model runs from the command line like the application's own:</p>
+<pre><code>djv-python -command "Notes/Clear"</code></pre>
+<p>The models and the main window are reached through the application:</p>
+<pre><code>filesModel = app.getFilesModel()
+viewport = app.getMainWindow().getViewport()</code></pre>
+<h2 id="models-and-observers">Models and observers</h2>
+<p>The DJV models hold the state, and the widgets observe it. A widget changes a model through its setters, and updates itself from an observer, not from its own callback, so that every other view of the same state stays in step:</p>
 <pre><code>selfWeak = weakref.ref(self)
 self._playerObserver = tl.PlayerObserver(
     app.observePlayer,
     lambda value: selfWeak()._playerUpdate(value))</code></pre>
-<p>Two things in that pattern matter:</p>
-<ul><li>The observer object must be kept — assign it to <code>self</code>. A discarded observer disconnects.</li><li>The callbacks capture <code>self</code> weakly. A callback handed to the C++ side is held by a <code>std::function</code>, an edge the garbage collector cannot see, so a strong capture forms a cycle that is never collected, and the settings are written when those objects are destroyed. <code>weak()</code> in <code>App.py</code> wraps a bound method for use as a callback.</li></ul>
-<p>Option values are copies. Reading a property, changing a field, and assigning it back is the way to change one:</p>
+<ul><li>Keep the observer object by assigning it to <code>self</code>; a discarded observer disconnects.</li><li>Capture <code>self</code> weakly in callbacks. A strong capture forms a cycle the garbage collector cannot see, so the objects are never destroyed and the settings are never saved. <code>weak()</code> in <code>App.py</code> wraps a bound method for use as a callback.</li></ul>
+<p>Option values are copies. To change one, read it, change a field, and assign it back:</p>
 <pre><code>options = filesModel.compareOptions
 options.compare = tl.Compare.Wipe
 filesModel.compareOptions = options</code></pre>
-<h2 id="modifying">Extending it</h2>
-<p>To add a tool, write a class deriving from <code>djv.app.IToolWidget</code> the way <code>NotesTool.py</code> does, and register it in <code>_uiInit</code> with a <code>ToolInfo</code> for the tools model — the name, the icon, where it sorts, whether it is on the tool bar, and a shortcut — and the class for the factory. To add a command, register it with the commands model in <code>_mainWindowInit</code> and add an <code>ftk.Action</code> that runs it to a menu from the menu bar. The models are reached through the application's getters, <code>getFilesModel()</code> and the rest, and the main window through <code>getMainWindow()</code>, which has the viewport, the timeline widget and the menu bar.</p>
-<p>Smaller examples are in feather-tk's and tlRender's own <code>examples/python</code> directories, and the Python test suites — <code>tests/CorePyTest</code> and <code>tests/UIPyTest</code> in feather-tk, <code>tests/tlRenderPyTest</code> in tlRender, and <code>tests/djvPyTest</code> here — double as working usage of most of the bound API. They run with <code>python -m unittest discover tests</code>, or through CTest as <code>feather_tk-test</code>, <code>tlrender-test</code>, and <code>djv-python-test</code>.</p>
+<h2 id="modifying">More examples</h2>
+<p>Smaller examples are in feather-tk's and tlRender's own <code>examples/python</code> directories. The Python test suites, <code>tests/CorePyTest</code> and <code>tests/UIPyTest</code> in feather-tk, <code>tests/tlRenderPyTest</code> in tlRender, and <code>tests/djvPyTest</code> here, also show working use of most of the bound API. They run with <code>python -m unittest discover tests</code>, or through CTest as <code>feather_tk-test</code>, <code>tlrender-test</code>, and <code>djv-python-test</code>. <code>tests/capture/python.json</code> runs the DJV example itself: it opens the Notes tool, types into it, and runs the command, and CTest runs it as <code>djv-python-example</code>.</p>
 </main>
 </body>
 </html>

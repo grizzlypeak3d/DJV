@@ -2,8 +2,7 @@
 
 The main window is a frame around the view: the menus and tool bars at the top,
 the timeline and the playback controls under the view, a panel for the tools at
-the side, and the status bar at the bottom. Each part has a page of its own;
-this one is about the frame and how to arrange it.
+the side, and the status bar at the bottom.
 
 ![Main window](assets/main-window.svg)
 
@@ -14,7 +13,7 @@ A short tour of the window is shown on the first start, and again from
 
 - **Tool bars** — files, compare, window, view, and the tools. When the window
   is too narrow for them all, buttons move into the **»** menu at the end of the
-  row one at a time, from the right.
+  row.
 - **Tab bar** — the open files; see [Files](files.html).
 - **View** — the picture; see [View](view.html).
 - **Timeline** — the frames of the current file; see [Timeline](timeline.html).
@@ -75,14 +74,13 @@ display.
 
 ![Displays tool](assets/displays-tool.svg)
 
-**Tools > Displays** sets where the picture goes and the color it is given
-there. Its **Secondary Window** section opens and closes the window (the check
+**Tools > Displays** shows the view in a separate window, or full screen on
+another monitor.
+
+The **Secondary Window** section opens and closes the window (the check
 box in its header), and chooses its **Monitor**: **Window** for a window of its
-own, or a monitor for the window to fill, with the picture alone and nothing
-else on it. Escape in the window gives the window back. A monitor that is
-unplugged gives a window too. The choice is remembered from one run to the next,
-and so is whether the window was open: left open, it opens again at the next
-start on its monitor, unless that monitor is not connected.
+own, or a monitor to fill. Press <kbd>Escape</kbd> in a full screen window to
+return it to a window.
 
 The secondary window can also have a color of its own: **Display** and **View**
 choose an OpenColorIO display and view for it, in place of the viewport's, such
@@ -106,11 +104,9 @@ Locations: **Window** menu, **Window** tool bar, **Tools** menu
 
 - **Help > Tour** — the tour of the window, the same one shown on the first
   start.
-- **Help > Documentation** — these pages, in a web browser. They are installed
-  with the application, so they describe the version that is running; in a build
-  that was not installed the item is unavailable.
+- **Help > Documentation** — the documentation, in a web browser.
 - **Help > Get DJV Studio** — the web site for DJV Studio, the commercial
-  version of DJV. DJV Studio itself does not have this item.
+  version of DJV.
 - **Help > About** — the version, when it was built, and the copyright, with
   **Legal Notices** for the licenses of the libraries DJV uses.
 - **Help > System Information** — the version and commit, the paths of the

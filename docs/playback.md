@@ -11,16 +11,12 @@
 ## Time units
 
 The clock button in the playback controls chooses how times are shown:
-**Frames**, **Seconds**, or **Timecode**. Times are the media's own by default,
-the frame number or timecode the file gives the first frame, so a movie whose
-timecode starts at an hour starts at 01:00:00:00.
+**Frames**, **Seconds**, or **Timecode**.
 
-**Start at Zero**, under the units in the same menu, counts from the start
-instead: the first frame is 0, 0.00 seconds, or 00:00:00:00, as most players
-count. Use it when someone says "at 20 seconds" from a player like that. It
-applies to the frame counter, the timeline, the markers, and what is typed in,
-and not to durations. It is remembered, and also in the **Time** section of the
-**Settings** tool.
+Times start from the media's own frame number or timecode, such as frame 1001
+of an image sequence. To count from zero instead, use **Start at Zero** in the
+time units menu. It can also be set in the **Time** section of the **Settings**
+tool.
 
 ## Playback controls
 

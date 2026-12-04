@@ -65,10 +65,9 @@ among them. The same codecs are included as in the packages.
 
 ## VFX Reference Platform {#vfx-platform}
 
-DJV builds and bundles its own libraries, so it runs whatever versions a
-facility has installed. What a pipeline touches is the Python modules and the
-color and image libraries that a show's files are made with. This release
-against the [VFX Reference Platform](https://vfxplatform.com/):
+DJV bundles its own libraries, so it runs alongside whatever versions a facility
+has installed. How this release compares with the
+[VFX Reference Platform](https://vfxplatform.com/):
 
 | Component | DJV | CY2026 | CY2027 |
 |---|---|---|---|
