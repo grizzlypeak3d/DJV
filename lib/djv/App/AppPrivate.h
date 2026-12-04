@@ -245,6 +245,16 @@ namespace djv
 
             std::shared_ptr<ftk::Timer> debugTimer;
             int debugInput = 0;
+            // Set while the command line's inputs are opened, so that its
+            // directory options read those folders and not ones opened
+            // later.
+            bool openingInputs = false;
+            struct OpeningInputs
+            {
+                explicit OpeningInputs(bool& value) : value(value) { value = true; }
+                ~OpeningInputs() { value = false; }
+                bool& value;
+            };
 #if defined(__GLIBC__)
             std::shared_ptr<ftk::Timer> trimTimer;
 #endif // __GLIBC__

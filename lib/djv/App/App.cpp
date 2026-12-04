@@ -260,14 +260,14 @@ namespace djv
                 "Playback");
             p.cmdLine.dirFilter = ftk::CmdLineOption<std::string>::create(
                 { "-dirFilter" },
-                "Filter the files when opening a directory: a "
+                "Filter the files of the directories on the command line: a "
                 "case-insensitive substring, or a wildcard pattern with "
                 "\"*\" and \"?\" (e.g., \"*.mov\").",
                 "Directories");
             p.cmdLine.dirDepth = ftk::CmdLineOption<int>::create(
                 { "-dirDepth" },
-                "How many directory levels to open: 1 opens the directory "
-                "alone.",
+                "How many levels of the directories on the command line to "
+                "open: 1 opens the directory alone.",
                 "Directories",
                 1);
             p.cmdLine.speed = ftk::CmdLineOption<double>::create(
@@ -1198,7 +1198,10 @@ namespace djv
                             {
                                 path = ftk::expandSeq(path);
                             }
-                            open(path);
+                            {
+                                Private::OpeningInputs opening(p.openingInputs);
+                                open(path);
+                            }
                             if (auto player = p.player->get())
                             {
                                 player->forward();

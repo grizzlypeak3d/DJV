@@ -318,13 +318,14 @@ namespace djv
             ftk::DirListOptions dirListOptions;
             dirListOptions.seqExts = tl::getExts(_context, static_cast<int>(tl::FileType::Seq));
             dirListOptions.seqMaxDigits = p.settingsModel->getImageSeq().maxDigits;
-            // The command line said how directories are read; that holds
-            // for the whole session, dialogs included.
-            if (p.cmdLine.dirFilter->found())
+            // The command line's directory options are for the folders it
+            // names; one opened later, from a dialog or dropped, is read as
+            // it is.
+            if (p.openingInputs && p.cmdLine.dirFilter->found())
             {
                 dirListOptions.filter = p.cmdLine.dirFilter->getValue();
             }
-            if (p.cmdLine.dirDepth->found())
+            if (p.openingInputs && p.cmdLine.dirDepth->found())
             {
                 dirListOptions.depth = std::max(1, p.cmdLine.dirDepth->getValue());
             }
@@ -745,7 +746,10 @@ namespace djv
                     {
                         path = ftk::expandSeq(path, pathOptions);
                     }
-                    open(path);
+                    {
+                        Private::OpeningInputs opening(p.openingInputs);
+                        open(path);
+                    }
                     tl::CompareOptions options;
                     if (p.cmdLine.compare->found())
                     {
@@ -791,7 +795,10 @@ namespace djv
                 // gets read, so opening them one at a time would read
                 // every one of them on the way to the last.
                 const size_t filesBefore = p.filesModel->getFiles().size();
-                open(paths, ftk::Path(audioFileName), frameRange);
+                {
+                    Private::OpeningInputs opening(p.openingInputs);
+                    open(paths, ftk::Path(audioFileName), frameRange);
+                }
                 if (p.cmdLine.mediaReference->found())
                 {
                     // Set on each file rather than on the player, so that it
