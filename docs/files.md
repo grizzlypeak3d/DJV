@@ -1,10 +1,5 @@
 # Files
 
-Opening files, and moving between the files DJV has open: the file browser,
-recent files, playlists, layers, and the **Files** tool. For what DJV can read,
-and how image sequences, timelines and the other formats behave, see
-[File formats](formats.html).
-
 ## Opening files
 
 You can open files and folders in three ways:
@@ -16,16 +11,11 @@ You can open files and folders in three ways:
 Opening a folder opens every supported file in that folder. From the command
 line, **-dirFilter** filters the files by name — a case-insensitive substring,
 or a wildcard pattern with "*" and "?" — and **-dirDepth** opens that many
-folder levels, the default being one, the folder alone. So a whole shot tree
-opens as one file list:
+folder levels, the default being one. Example:
 
 ```
 djv shots -dirFilter "*latest*" -dirDepth 3
 ```
-
-The files keep a fixed order, grouped by folder. Folder links are listed but not
-followed. The options hold for the whole session, folders opened from the
-dialogs included.
 
 The **File** menu items:
 
@@ -48,10 +38,7 @@ djv render.#.exr
 ```
 
 The native file browser is enabled by default on Windows and macOS. To use DJV's
-built-in file browser instead, change the option in the **Settings** tool. Linux
-packages are built without the native file browser, since it would mean linking
-to the desktop's own; there the built-in browser is always used and the option
-is disabled.
+built-in file browser instead, change the option in the **Settings** tool.
 
 ### The built-in file browser
 
@@ -86,18 +73,16 @@ file name is suggested, and <kbd>Return</kbd> in the name accepts it.
 
 ### Floating the file browser
 
-The file browser normally opens over the main window, which covers whatever is
-playing while you choose. Turn on **Floating window** in the **Settings** tool
-to open it in a window of its own instead, so the media stays visible. The
-setting takes effect the next time the browser is opened.
+The file browser normally opens over the main window. Turn on
+**Floating window** in the **Settings** tool to open it in a window of its own.
+The setting takes effect the next time the browser is opened.
 
 A floating browser closes when a file is chosen, the same as the dialog. Check
 **Pin** in the browser to keep it open for a run of files. Whether the browser
 is pinned is remembered between sessions.
 
 <kbd>Escape</kbd> closes a floating browser. It is overloaded: the first press
-puts down the file list if it has the keyboard focus, and the next one closes
-the browser.
+clears the keyboard focus, and the next one closes the browser.
 
 ## Recent files
 
@@ -108,10 +93,9 @@ first; playlists are in **File > Recent Playlists**, and reviews in
 **Review > Recent**. Each is listed with a thumbnail and the folder it is in.
 Type to search by name or folder; <kbd>Return</kbd> opens the first file found,
 and the down arrow moves into the list. Several files can be selected and opened
-together. A folder that was opened is listed as the folder, and opening it from
-the list opens its files again. Up to fifty are kept; the **Recent** menu shows
-the newest ten. The menu at the bottom switches between a list and tiles of
-larger thumbnails, as in the file browser.
+together. Up to fifty recent files are kept; the **Recent** menu shows the
+newest ten. The menu at the bottom switches between a list and tiles of larger
+thumbnails, as in the file browser.
 
 **Clear** forgets the recent files, playlists, reviews and the folders the file
 browser remembers. **Clear on exit** does the same each time DJV exits, for a
@@ -138,29 +122,13 @@ the order, each file's in/out points, position, speed, layer, and media
 reference, and the A/B comparison. **File > Open Playlist (.otio)** opens one
 back into the file list.
 
+A playlist DJV saved opens into the file list however it is opened; any other
+`.otio` file plays as a timeline unless opened with **Open Playlist**.
+
 Locations: **File** menu
 
-A playlist is a plain OTIO timeline — a single video track with one clip per
-file — so other applications can open it, and DJV's own state rides in metadata
-they ignore. A playlist DJV saved opens into the file list however it is opened
-— with **File > Open**, from the command line, or dropped on the window. Any
-other `.otio` file opened that way plays as a timeline in one tab;
-**Open Playlist** is what expands it into the file list. Any timeline can be
-opened as a playlist: multiple video tracks are flattened, and whatever the file
-list cannot carry — transitions, effects, markers, audio tracks — is dropped and
-reported in the log. A timeline of only audio opens its first audio track. A
-clip with a range but no saved position starts at its in point. The file being
-opened is never modified.
-
-A `.otioz` bundle opens as a timeline only: its media lives inside the bundle,
-so its clips cannot become entries in the file list.
-
 Media references are saved relative to the playlist's directory when the media
-is under it, so a playlist saved above its media can move with it. Everything
-else is saved with an absolute path.
-
-A playlist holds the file list and the comparison. Color, view, and window state
-stay in the [settings](settings.html).
+is under it, and as absolute paths otherwise.
 
 ## Memory cache
 
@@ -172,22 +140,11 @@ frame, which keeps scrubbing responsive when moving backward.
 Only the current file is cached. Switching files clears the cache and reloads it
 for the new file.
 
-The sizes start at a quarter of the memory the machine has for them, and cannot
-be set past what it has: its memory less the couple of gigabytes DJV itself
-takes to run. The **Settings** tool says what that comes to, e.g.
-**8 of 62 GB**. That is not a promise of free memory, since whatever else is
-open has its own share.
-
 The cache sizes are budgets for decoded frames and audio, not a limit on how
 much memory DJV uses. The decoders for playback, a second set for the timeline
 thumbnails, the thumbnail and waveform caches, the GPU, and the application
-itself come on top; together they are roughly a fixed amount rather than a share
-of the cache, and grow with the resolution of the media and the number of
-processor cores. The audio cache fills with as much of the in/out range as fits,
-so a long file uses all of it. System monitors also usually count the shared
-libraries DJV loads, which adds a few hundred megabytes that are not DJV's own.
-The **Diagnostics** tool shows the memory held by images, audio, and the GPU as
-it changes.
+itself use additional memory. The **Diagnostics** tool shows the memory held by
+images, audio, and the GPU as it changes.
 
 ## Layers
 
@@ -223,8 +180,7 @@ Open it with **Tools > Files** (<kbd>F1</kbd>).
 
 Click a file to make it the current file, or drag it to reorder the list. The
 order is what a [playlist](#playlists) saves, and what the next and previous
-file actions step through. When the drag reaches the top or bottom of the panel
-the list scrolls, so a spot that is off the screen can be reached.
+file actions step through.
 
 The list can be driven from the keyboard: the arrow keys browse it,
 <kbd>Return</kbd> sets the current file, and <kbd>Delete</kbd> closes one.
@@ -233,22 +189,3 @@ The list can be driven from the keyboard: the arrow keys browse it,
 
 Reviews — saved sessions with markers and drawn feedback — have a page of their
 own: [Review](reviews.html).
-
-## Moved to File formats
-
-These sections are on the [File formats](formats.html) page now:
-
-- [FFmpeg](formats.html#ffmpeg) {#ffmpeg}
-- [Partial image sequences](formats.html#partial-image-sequences)
-  {#partial-image-sequences}
-- [Frame numbers](formats.html#frame-numbers) {#frame-numbers}
-- [Marking the frames that are not there](formats.html#marking-the-frames-that-are-not-there)
-  {#marking-the-frames-that-are-not-there}
-- [Stating the range](formats.html#stating-the-range) {#stating-the-range}
-- [Image sequences with audio](formats.html#image-sequences-with-audio)
-  {#image-sequences-with-audio}
-- [Timelines](formats.html#timelines) {#timelines}
-- [Media references](formats.html#media-references) {#media-references}
-- [OTIO spatial coordinates](formats.html#otio-spatial-coordinates)
-  {#otio-spatial-coordinates}
-- [USD](formats.html#usd) {#usd}
