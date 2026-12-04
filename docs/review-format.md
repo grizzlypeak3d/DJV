@@ -15,26 +15,21 @@ Every document carries an integer under `djvReview`:
 
 The version is incremented **only** when a document can no longer be read
 correctly by an older DJV. Adding a key, or a whole new section, does not change
-it: a reader ignores what it does not recognize, so those changes are already
-safe.
+it, since a reader ignores what it does not recognize.
 
-A document is written as the lowest version that reads everything in it, so it
-stays open to older versions until it holds something they would get wrong.
-Version 2 is strokes that are shapes or text, which a version 1 reader would
-draw as ink between their points; a document of freehand ink alone is written as
-version 1 whatever wrote it.
+A document is written as the lowest version that reads everything in it. Version
+2 adds strokes that are shapes or text; a document of freehand ink alone is
+written as version 1.
 
 A reader that finds a version higher than the one it knows
-**refuses the document** and says so. It does not read what it can and leave the
-rest: the next save would write that loss back over the author's own file. DJV
-reports this in the **Messages** tool and leaves the current session untouched.
+**refuses the document**, rather than reading part of it. DJV reports this in
+the **Messages** tool and leaves the current session untouched.
 
 A document with no `djvReview` key is read as version 1.
 
 ## What a reader must do
 
-These four rules are what make a review safe to pass between people running
-different versions of DJV.
+These rules let a review pass between different versions of DJV.
 
 **Keep an unknown section.** A top-level section the reader does not know is
 carried through a load/save cycle untouched. Opening a review in an older DJV
@@ -42,8 +37,7 @@ and saving it does not strip what a newer one wrote.
 
 **Read each section on its own.** A section that cannot be read costs that
 section and nothing else. In particular it must never cost the `annotations` and
-`markers`, which exist nowhere but in this file — the rest of a review is a
-convenience that can be rebuilt by hand.
+`markers`.
 
 **Do not overwrite what you could not read.** A section that failed to load is
 written back exactly as it was found, rather than replaced by the defaults the
@@ -68,11 +62,6 @@ It is written back as it was found, after the items that were understood.
 | `annotations` | Drawings, by source and frame. |
 | `markers` | Feedback: comments and named frame ranges, anchored to spans of frames. |
 
-`compare`, `view`, `color` and `ui` delegate to serializers shared with the
-application settings, and those require every key they know. They are therefore
-the sections most likely to fail against a document written by a different
-version — which is why the rules above exist.
-
 ### Files
 
 ```
@@ -91,14 +80,12 @@ version — which is why the rules above exist.
 }
 ```
 
-`id` is what the rest of the document refers to a source by — `compare.aId`,
-`compare.bIds`, `annotations[].sourceId`. Indices are not used anywhere, because
-they do not survive closing or reordering a file.
+`id` is what the rest of the document refers to a source by: `compare.aId`,
+`compare.bIds`, and `annotations[].sourceId`. Indices are not used.
 
-Paths are stored twice. `path` is relative to the `.djvr` and is tried first, so
-a review stays valid when it travels with its media; `pathAbsolute` is the
-fallback for media that lives outside the review's folder. Separate audio uses
-the same pair, `audioPath` and `audioPathAbsolute`.
+Paths are stored twice. `path` is relative to the `.djvr` and is tried first;
+`pathAbsolute` is the fallback for media outside the review's folder. Separate
+audio uses the same pair, `audioPath` and `audioPathAbsolute`.
 **All four are stored with forward slashes**, on every platform, so a document
 moves between them unchanged.
 
@@ -156,14 +143,11 @@ kept verbatim, not drawn as something else. Any stroke with a kind other than
 freehand makes the document version 2.
 
 `space` and `widthSpace` are both `"image"` in version 1: points and widths are
-expressed in the pixels of the source image, so a drawing keeps its position and
-its weight whatever the zoom, the pan or the comparison mode. A reader that
-meets any other value must not draw the item — the coordinates would land
-somewhere else entirely — and must keep it, per the rules above. An absent space
-means `"image"`.
+in the pixels of the source image. A reader that meets any other value must not
+draw the item, and must keep it, per the rules above. An absent space means
+`"image"`.
 
-`points` is a flat `[x, y, x, y, ...]` array, which keeps long strokes compact.
-A trailing odd value is ignored.
+`points` is a flat `[x, y, x, y, ...]` array. A trailing odd value is ignored.
 
 ### Markers
 
@@ -192,17 +176,13 @@ OpenTimelineIO markers.
 ### Attribution
 
 `author` is optional on both markers and annotations, and is empty when it is
-not known. DJV has no accounts: it fills the field from the **Author** setting,
-or where that is empty from the environment — `USERNAME` on Windows, `USER`
-elsewhere — when the item is created. Treat it as a label saying who wrote
-something when a session comes back from someone else, not as an identity, and
-never as a permission.
+not known. DJV fills it from the **Author** setting, or when that is empty from
+the environment (`USERNAME` on Windows, `USER` elsewhere). It is a label, not an
+identity.
 
 Identifiers are 64 random bits plus a counter, so items written independently by
 two people do not collide.
 
 ## What is not stored
 
-Keyboard shortcuts, style, cache size and the audio device are deliberately
-absent: opening a review someone sends you must not reconfigure your
-installation.
+Keyboard shortcuts, style, cache size, and the audio device.

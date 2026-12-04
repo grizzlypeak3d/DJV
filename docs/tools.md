@@ -1,10 +1,9 @@
 # Tools
 
 DJV's features are organized into *tools*. Each tool opens in the panel on the
-right side of the main window. More than one can be open at once: they stack in
-the panel, one under another, with one scroll bar. Tools can be opened from the
-**Tools** menu or the **Tools** tool bar, and each has a default keyboard
-shortcut.
+right side of the main window. More than one can be open at once, stacked in the
+panel. Tools can be opened from the **Tools** menu or the **Tools** tool bar,
+and each has a default keyboard shortcut.
 
 | Tool | Shortcut | Purpose |
 |---|---|---|
@@ -17,7 +16,7 @@ shortcut.
 | **Information** | <kbd>F7</kbd> | View file metadata |
 | **Audio** | <kbd>F8</kbd> | Audio output, volume, and sync |
 | **Review** | <kbd>F9</kbd> | Markers and drawn annotations — see [Review](reviews.html) |
-| **Displays** | <kbd>Shift+F9</kbd> | Where the picture goes: the secondary window, its monitor and color, and the viewport's HDR — see [Secondary window](main-window.html#secondary-window) |
+| **Displays** | <kbd>Shift+F9</kbd> | The secondary window and HDR — see [Secondary window](main-window.html#secondary-window) |
 | **Settings** | <kbd>F10</kbd> | Application settings |
 | **Messages** | <kbd>F11</kbd> | Application messages |
 | **System Log** | <kbd>F12</kbd> | Low-level system log |
@@ -34,19 +33,13 @@ name and directory, video and audio format details (codec, resolution, pixel
 type, sample rate, and so on), and any tags embedded in the file, such as camera
 make and model or creation date.
 
-For an OpenEXR file the **Header** section comes first: the data and display
-windows with their sizes, the channels, the compression, and the tiles. A file
-of several parts, such as render passes, lists each part with its name, and
-marks the one the layer shown is read from; a part's other attributes are in
-**Metadata**, under "Part N/". The information is the current frame's, since
-each frame of a sequence has its own header.
+For OpenEXR files the **Header** section shows the data and display windows, the
+channels, the compression, and the tiles, and lists each part of a multi-part
+file. The information is for the current frame.
 
-For a movie, the **File**, **Video**, and **Audio** sections add what the file
-says of itself and its streams: the container format and bit rate, the codec's
-profile and FourCC, the bit depth, field order, chroma siting, rotation, HDR
-mastering metadata, the audio's channel layout, and each stream's own tags, such
-as its handler and encoder. These are not written into exported files, which
-have their own.
+For movies, the **File**, **Video**, and **Audio** sections show details of the
+container and streams, such as the bit rate, codec profile, bit depth, and HDR
+mastering metadata.
 
 Very long values, such as Cryptomatte manifests, are shortened in the tool;
 **Copy** copies them whole.
@@ -55,10 +48,9 @@ Locations: **Tools** menu, **Tools** toolbar
 
 Open it with **Tools > Information** (<kbd>F7</kbd>).
 
-Use the search box to filter the list to matching entries: each word of the
-search is matched on its own against the names and values, so **name duration**
-shows both rows. The **Copy** button copies the information, filtered the same
-way, to the clipboard.
+The search box filters the list; each word is matched separately, so
+`name duration` shows both rows. The **Copy** button copies the filtered
+information to the clipboard.
 
 ![Information tool](assets/info-tool.svg)
 
@@ -73,16 +65,13 @@ Open it with **Tools > Color Picker** (<kbd>F5</kbd>).
 Pick a pixel with **Ctrl** + left mouse button (the binding can be changed in
 the **Mouse** section of the **Settings** tool). The tool shows a color swatch,
 the sampled RGBA values, the pixel position, and the current mouse binding.
-**Luminance** is the luminance the color stands for, in nits, where that is
-known: for a picture that is PQ encoded, and for any picture in an HDR window.
-Otherwise it is a dash.
+**Luminance** is shown in nits for PQ encoded pictures and in HDR windows.
 
 ![Color picker tool](assets/color-picker-tool.svg)
 
 ## Magnify
 
-The **Magnify** tool shows a magnified view of the area around the picked pixel
-— handy for inspecting fine detail.
+The **Magnify** tool shows a magnified view of the area around the picked pixel.
 
 Locations: **Tools** menu, **Tools** toolbar
 
@@ -114,12 +103,9 @@ an **Auto-scroll** option to keep the newest entries in view.
 
 ## Diagnostics
 
-The **Diagnostics** tool graphs what the application is doing, sampled every few
-seconds: the playback rate, dropped frames, and how full the video and audio
-caches are; the time to draw each frame; the memory held by images, audio, and
-the GPU; and counts of the objects behind them. It is for finding out why
-playback is slow or memory is growing, and what to include when reporting one of
-those.
+The **Diagnostics** tool graphs the playback rate, dropped frames, cache use,
+draw times, and memory use, to help find out why playback is slow or memory is
+growing.
 
 Locations: **Tools > Diagnostics**
 

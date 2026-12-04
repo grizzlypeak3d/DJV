@@ -18,20 +18,19 @@ If the application is misbehaving, try resetting the settings:
 - Or pass the **-resetSettings** flag on the command line
 
 If the window is blank or drawn wrongly after choosing another **Renderer** in
-the **Graphics** section of the **Settings** tool, start DJV with OpenGL, which
-draws whatever is set, and change the setting back:
+the **Graphics** section of the **Settings** tool, start DJV with OpenGL and
+change the setting back:
 
 ```
 djv -renderer OpenGL
 ```
 
-The log and **Help > System Information** say what is drawing, and with which
-graphics device and driver.
+The log and **Help > System Information** show the renderer, graphics device,
+and driver in use.
 
 If playback stutters, try turning **Paced playback** off, or on, in the
-**Graphics** section of the **Settings** tool; it takes effect at once. It is on
-by default on macOS and Windows. The environment variable `FTK_DISPLAY_PACED`,
-`0` or `1`, overrides the setting:
+**Graphics** section of the **Settings** tool. The environment variable
+`FTK_DISPLAY_PACED`, `0` or `1`, overrides the setting:
 
 ```
 FTK_DISPLAY_PACED=0 djv
@@ -51,16 +50,12 @@ extension.
 ## "Open with" on Windows
 
 If choosing DJV in the **Open with** dialog brings the dialog straight back
-instead of opening the file, the entry Windows keeps for DJV is naming a version
-that has been removed. Windows writes that entry itself the first time a file is
-opened with DJV and never revisits it, so it outlives the install it was written
-for. Clearing it lets the entry the installer writes take over:
+instead of opening the file, Windows may have an entry for a version of DJV that
+has been removed. Starting DJV once from the Start menu usually fixes it. If
+not, clear the entry:
 
 ```
 powershell -NoProfile -Command "Remove-Item -Recurse -Force 'HKCU:\Software\Classes\Applications\djv.exe'"
 ```
 
-Then choose DJV from **Open with** again. DJV 3.7.0 and later puts these entries
-right itself each time it starts, including the ones **Always use this app**
-leaves, so starting DJV once from the Start menu is usually enough. The command
-is for when it is not.
+Then choose DJV from **Open with** again.

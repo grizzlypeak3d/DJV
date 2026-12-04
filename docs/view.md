@@ -41,10 +41,9 @@ view: nothing of its own, or one of the tools under **View > Mouse Tool**:
 - **View > Mouse Tool > Frame Shuttle** — Drag left and right to move through
   the frames.
 
-With a tool chosen, the other actions keep their buttons and keys, so the
-modifiers still work beside it; the drawing tools take the button while one is
-in use. The tools are also on the **View** tool bar, and the bindings are in the
-**Mouse** section of the **Settings** tool; see [Settings](settings.html).
+Bindings with modifier keys keep working while a tool is chosen. The tools are
+also on the **View** tool bar, and the bindings are in the **Mouse** section of
+the **Settings** tool; see [Settings](settings.html).
 
 Locations: **View** menu, **View** tool bar, **Settings** tool
 
@@ -86,87 +85,52 @@ Locations: **View** menu, **View** tool
 - **Alpha blend** — How the alpha channel is blended: none, straight, or
   pre-multiplied.
 - **Color buffer** — The view's bit depth. The default, **RGBA F16**, keeps
-  color values above white and below black rather than clamping them, at half
-  the memory of **RGBA F32**; F32 is there for the rare case where half a float
-  is not enough. **RGBA U8** is the fastest and the only one that clamps.
-  Exporting is not affected: it always renders at the highest precision this
-  build has.
-- **Dither** — Dither the picture where the window is eight bit, which hides the
-  banding of gradients drawn with more precision (see [Bit depth](#bit-depth)).
-  Only what is shown changes: the color picker, the magnifier and the exports
-  read the picture before it. Off by default.
+  color values above white and below black. **RGBA U8** is the fastest, and
+  clamps them. Exports are not affected.
+- **Dither** — Dither the picture when the window is eight bit, to hide banding
+  (see [Bit depth](#bit-depth)). Exports are not affected. Off by default.
 
-**High Quality** weighs many more pixels than **Linear**, which reads only four
-whatever the scale. The difference shows most where the scale is largest — a
-thumbnail, or the view zoomed well out — where **Linear** misses most of the
-image and fine detail breaks up into aliasing that crawls during playback.
-
-It costs more than **Linear**, and the two directions cost differently:
-
-- Scaling **down** is bounded, and gets cheaper the further out you zoom,
-  because there are fewer pixels on screen to produce.
-- Scaling **up** is the opposite: the cost follows the size of the view, so it
-  is highest on a large display at a high zoom.
-
-If playback drops frames, this is one of the settings to try at **Linear** —
-along with **Color buffer** — and the HUD's **Time** item reports the frames
-dropped while you compare them.
+**High Quality** looks smoother than **Linear** when the image is scaled well
+down or up, but costs more. If playback drops frames, try **Linear**, or a lower
+**Color buffer**.
 
 ## Bit depth
 
-With the newer renderer (**Metal** or **Vulkan**, chosen under **Graphics** in
-the **Settings** tool) on macOS and Windows, the window is drawn into a sixteen
-bit float surface whether or not the display is showing HDR. A display with a
-ten bit panel then shows an SDR picture with more than eight bits: a smooth
-gradient in a ten or sixteen bit file stays smooth, where an eight bit window
-shows it as steps. On Linux the float surface is the desktop's HDR one and
-nothing else, and with OpenGL the window is always eight bit.
+With Metal or Vulkan on macOS and Windows, the window is drawn with sixteen bit
+float, so a display with a ten bit panel shows smooth gradients even in SDR. On
+Linux this is only the case with HDR, and with OpenGL the window is always eight
+bit.
 
-**Dither** in the [options](#options) is for the eight bit case. It adds a
-pattern of less than one code to the picture before it is shown, which breaks
-the steps up into noise that is hard to see. It is close to the ten bit picture
-but not the same, so it is off by default and is only worth turning on when
-banding shows.
+In an eight bit window, **Dither** in the [options](#options) can hide banding
+in gradients.
 
 ## HDR
 
 DJV can show a PQ encoded picture, such as an HDR10 movie, as HDR on a display
-that is showing HDR. This is experimental: the levels have been looked at on HDR
-displays and have not yet been measured.
+that is showing HDR. HDR support is experimental.
 
-It needs three things:
+It needs:
 
-- The newer renderer: **Metal**, the default on macOS, or **Vulkan** on Linux
-  and Windows, chosen for **Renderer** in the **Graphics** section of the
-  **Settings** tool (start DJV again after changing it). OpenGL cannot show HDR,
-  and the two options below are disabled with it.
-- A display that is showing HDR: turned on in the system's display settings on
-  macOS and Windows, and on Linux in a Wayland session with HDR turned on for
-  the display. An X11 session has no HDR.
+- Metal or Vulkan, chosen for **Renderer** in the **Graphics** section of the
+  **Settings** tool. OpenGL cannot show HDR.
+- A display with HDR turned on in the system's display settings. On Linux this
+  needs a Wayland session.
 - **HDR picture** set to **PQ** in the **Viewport** section of the **Displays**
-  tool (**Tools > Displays**).
+  tool.
 
-With OpenColorIO off, the picture's PQ values are shown as they are. With it on,
-choose a display and view that are PQ, such as **Rec.2100-PQ - Display** with an
-HDR view, so that what OpenColorIO produces is PQ as well. A picture that
-OpenColorIO has brought to an SDR display is an SDR picture, and **HDR picture**
-stays at **SDR** for it. The secondary window, given a display of its own in the
-**Displays** tool, decides for itself: a PQ display there shows the picture as
-HDR whatever **HDR picture** is set to, so an HDR television can sit beside an
-SDR desktop.
+With OpenColorIO on, choose a PQ display and view, such as
+**Rec.2100-PQ - Display**. The secondary window can have a PQ display of its own
+in the **Displays** tool, so an HDR television can be used beside an SDR
+desktop.
 
-The interface and SDR pictures are shown at the display's ordinary white, not
-brighter. **HDR white** is the luminance that white stands for, which decides
-how bright a PQ picture is beside it. It is used on macOS, where the system does
-not say what its white is; Windows says, and on Linux it is 203 nits, which is
-where the desktop puts white for an HDR surface.
+On macOS, **HDR white** sets how bright a PQ picture is compared with the
+interface. Windows provides this itself, and on Linux it is 203 nits.
 
-The [Color picker](tools.html#color-picker) shows the luminance a pixel stands
-for, in nits.
+The [Color picker](tools.html#color-picker) shows the luminance of a pixel in
+nits.
 
-Not supported: HLG pictures, and HDR metadata, which is not used for showing the
-picture nor written by the export; a movie's mastering display and light levels
-are shown in the **Information** tool.
+HLG pictures and HDR metadata are not supported; a movie's mastering metadata is
+shown in the **Information** tool.
 
 ## Aspect ratio
 
@@ -189,7 +153,7 @@ anamorphic movie. Each custom entry has a value, typed as a ratio or a number
 
 The custom entries start as **View > Aspect Ratio > 16:9 DAR**,
 **View > Aspect Ratio > 1.85:1 DAR** and **View > Aspect Ratio > 2.39:1 DAR**,
-the common delivery shapes, and are changed in the **View** tool.
+and are changed in the **View** tool.
 
 Locations: **View** menu, **View** tool
 
@@ -243,28 +207,20 @@ Locations: **View** menu, **View** tool
 ## Frame guide and safe areas
 
 **View > Frame Guide** outlines the frame of another aspect ratio within the
-picture and masks the rest, for checking the framing of a delivery shape: 2.39:1
-in a 16:9 picture, say. **Aspect** takes a ratio or a number, `16:9`, `1.85`, or
-`2.39:1`, and keeps it as typed, so 16:9 is exact rather than 1.78. **Mask**
-sets how dark the picture outside the frame is. The lines stay the same width
-however far the picture is zoomed.
+picture and masks the rest, such as 2.39:1 in a 16:9 picture. **Aspect** takes a
+ratio or a number, `16:9`, `1.85`, or `2.39:1`. **Mask** sets how dark the
+picture outside the frame is.
 
-**View > Safe Areas** outlines the action and title safe areas, as fractions of
-the frame: the frame guide's when it is on, the picture's otherwise.
-
-Neither has a shortcut to start with; one can be given in the
-**Keyboard Shortcuts** section of the **Settings** tool.
+**View > Safe Areas** outlines the action and title safe areas, of the frame
+guide when it is on, and of the picture otherwise.
 
 Locations: **View** menu, **View** tool
 
 ## Data window
 
-**View > Data Window** outlines the pixels an OpenEXR file holds, its data
-window, which a render can make smaller than the picture or reach outside it.
-The outline follows each frame, so a frame whose bounding box is cropped or too
-big shows at once, and for a file of several parts it is the part of the layer
-shown. Its line width and color can be customized. It has no shortcut to start
-with.
+**View > Data Window** outlines the data window of an OpenEXR file, the pixels
+it holds, which can be smaller or larger than the picture. The outline follows
+each frame. Its line width and color can be customized.
 
 Locations: **View** menu, **View** tool
 
@@ -272,17 +228,12 @@ Locations: **View** menu, **View** tool
 
 **View > Clipping Warning** covers pixels outside a range in a warning color:
 red above the range, magenta below it. **Mode** sets what is compared:
-**Any Channel** flags a pixel when any of red, green, and blue is outside the
-range, **All Channels** only when all three are, and **Luminance** compares the
-brightness of the pixel, with the Rec. 709 weights. The range is checked on the
-values as they are displayed, after the color management and the other
-adjustments. The default range of 0 to 1 marks what the display cannot show; set
-it to 0.063 and 0.922 (16 and 235 out of 255) to mark the video legal range. The
-color picker reads the pixel under the warning.
+**Any Channel**, **All Channels**, or **Luminance**. The range is checked on the
+displayed values, after color management. The default range of 0 to 1 marks what
+the display cannot show; set it to 0.063 and 0.922 (16 and 235 out of 255) to
+mark the video legal range.
 
 Locations: **View** menu, **View** tool
-
-A shortcut can be assigned in the **Settings** tool.
 
 ## HUD
 
@@ -296,19 +247,17 @@ Locations: **View** menu, **View** tool
 - **File name** - Name of the current file.
 - **Information** - Video (**V**) and audio (**A**) format of the current file.
 - **Cache** - Video (**V**) and audio (**A**) cache fill (%)
-- **Time** - Current frame, actual playback speed (the rate DJV is achieving,
-  which may differ from the requested rate), number of frames dropped during
-  playback. Where a frame is missing, the frame shown in its place follows in
-  parentheses, as in `00:00:00:04(3)` (see
+- **Time** - Current frame, actual playback speed, and the number of frames
+  dropped during playback. Where a frame is missing, the frame shown in its
+  place follows in parentheses, as in `00:00:00:04(3)` (see
   [File formats](formats.html#missing-frame-indicators)).
 - **View zoom** - Current view zoom.
 - **Color picker** - Color and position of the picked pixel. Shown as **-** when
   the pointer is not over an image.
 - **Render** - Size the image is rendered at, and the pixel aspect ratio when it
-  is not square. This differs from the file's own resolution when an aspect
-  ratio is applied.
+  is not square.
 
 Each item can be placed in any corner of the view, or set to **None** to hide
-it, so that only what is wanted is shown and items do not crowd each other.
+it.
 
 ![HUD options](assets/view-hud-options.svg)

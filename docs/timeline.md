@@ -30,15 +30,12 @@ Locations: **Timeline** menu
 
 ## Scrubbing
 
-Scrubbing while playing pauses playback for as long as the mouse button is held,
-so the picture follows the pointer, and playback resumes from where the drag
-ends. **Timeline > Stop Playback When Scrubbing** stops playback instead, so
-that it stays stopped after the drag.
+Scrubbing while playing pauses playback while the mouse button is held, and
+playback resumes when it is released.
+**Timeline > Stop Playback When Scrubbing** stops playback instead.
 
-Resting the cursor on the timeline shows a preview of the frame under it, drawn
-the way the view would show it, with the frame's time.
-**Timeline > Hover Preview** turns it off. The preview is shown while playback
-is stopped.
+While playback is stopped, resting the cursor on the timeline shows a preview of
+the frame under it. **Timeline > Hover Preview** turns it off.
 
 Locations: **Timeline** menu
 
@@ -51,37 +48,27 @@ The video thumbnails and audio waveforms can be shown and sized independently:
 **Timeline > Video Thumbnails**, **Timeline > Audio Waveforms**, and their sizes
 under **Timeline > Video Thumbnail Size** and
 **Timeline > Audio Waveform Size**. **Timeline > Track Media** (<kbd>C</kbd>)
-turns both on or off at once. Turning them off saves vertical space and improves
-performance; with both off, the timeline is a compact strip with just the
-current frame, in/out range, and cache.
+turns both on or off at once. Turning them off saves space and improves
+performance.
 
 Locations: **Timeline** menu
 
 ## Detecting cuts
 
-Review material is often a whole edit flattened into one movie or one image
-sequence, with no clips to step between. **Timeline > Detect Cuts** finds the
-cuts in the current file from its pictures and adds a marker at each. It asks
-first what the markers are called and their color: by default no name, so each
-shows its frame, and a blue of their own, apart from the green of notes. The
-choice is remembered for next time. **Review > Previous Marker** and
-**Review > Next Marker** (<kbd>Alt+Left</kbd> / <kbd>Alt+Right</kbd>) then step
-from cut to cut, and the markers are saved with the review like any others; see
+**Timeline > Detect Cuts** finds the cuts in the current file and adds a marker
+at each, for a movie or image sequence that is a whole edit. It asks first for
+the markers' name and color, and remembers them for next time.
+**Review > Previous Marker** and **Review > Next Marker** (<kbd>Alt+Left</kbd> /
+<kbd>Alt+Right</kbd>) then step from cut to cut; see
 [Markers](reviews.html#markers).
 
-It reads every frame in the in/out range, so narrowing the range first does one
-part of a long movie on its own. The frames are read separately from playback,
-which carries on, with a progress dialog to cancel it from. A frame that has a
-marker already is left alone, so running it again adds only cuts not marked
-before. A cut it got wrong is deleted like any marker, one it missed is added
-with **Review > Add Marker**, and one a frame out is moved by editing it in the
-**Review** tool and changing its frame.
+It reads every frame in the in/out range, with a progress dialog to cancel it,
+while playback carries on. Frames that already have a marker are skipped, so
+running it again adds only new cuts. Markers it got wrong can be edited or
+deleted like any others.
 
-It finds hard cuts: each frame is compared with the one before it, and a cut is
-a frame that is very different, or much more different than the frames around
-it. A dissolve is not found, and strobing or flashes can add a cut. On a 17
-minute 4K film it found 191 of the edit's 196 cuts, with 6 that were not cuts,
-in about three minutes.
+It finds hard cuts. Dissolves are not found, and flashes or strobing can add
+false cuts.
 
 From a script, `-command 'Timeline/DetectCuts'` (see
 [Automation](automation.html)); from Python, `tl.detectCuts()` in the tlrender
@@ -92,7 +79,7 @@ Locations: **Timeline** menu
 ## Comparing timelines
 
 **Timeline > Compare Timelines** shows the timeline of each file being compared
-under the current file's, which is useful when the files are two cuts of the
-same edit. It is off by default. See [A/B comparison](compare.html).
+under the current file's. It is off by default. See
+[A/B comparison](compare.html).
 
 Locations: **Timeline** menu

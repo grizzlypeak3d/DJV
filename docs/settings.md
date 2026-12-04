@@ -30,20 +30,14 @@ The **Settings** tool is divided into collapsible sections:
 - **Audio** — The size of the buffer the audio device is given. Increase this if
   the audio breaks up during playback.
 - **Keyboard Shortcuts** — All keyboard shortcuts (see below).
-- **Style** — Interface colors, scale, and whether tooltips are shown (see
-  below). **Auto** follows the display; a chosen scale is kept.
-- **Graphics** — What the windows are drawn with: **OpenGL**, or the newer
-  renderer, which is Metal on macOS and Vulkan on Linux and Windows and is what
-  HDR needs. Metal is the default on macOS; on Linux and Windows OpenGL is, and
-  Vulkan is experimental. Where the newer renderer cannot draw, OpenGL does. The
-  renderer takes effect the next time DJV is started, and the section also says
-  what is drawing now. **Paced playback** presents the picture once each refresh
-  of the display while playing and chooses each frame for the refresh it is
-  shown at, which keeps the motion even; it is on by default on macOS, Windows
-  and the iPad, off on Linux, and takes effect at once. Starting with
-  `-renderer OpenGL` draws with OpenGL whatever is set. On macOS, with the newer
-  renderer, frames decoded by the hardware are drawn from the decoder's own
-  buffer rather than copied.
+- **Style** — Interface colors, scale, and whether tooltips are shown. The
+  **Auto** scale follows the display.
+- **Graphics** — The renderer: **OpenGL**, or Metal on macOS and Vulkan on Linux
+  and Windows, which HDR needs. Metal is the default on macOS, and OpenGL on
+  Linux and Windows, where Vulkan is experimental. The renderer takes effect the
+  next time DJV is started. **Paced playback** shows the picture once each
+  refresh of the display while playing, for smoother motion; it is on by default
+  on macOS and Windows.
 - **Time** — Default time units (frames, seconds or timecode), and whether times
   count from the start (see [Time units](playback.html#time-units)).
 - **FFmpeg** — Built-in FFmpeg decoding options, and where to find the external
@@ -62,14 +56,11 @@ Use the button at the bottom of the tool to save the settings manually.
 The **Mouse** section maps mouse buttons (and optional modifier keys) to
 different actions.
 
-**Tool** chooses what the plain left button, or a finger on a touch screen,
-does: pan, compare wipe, pick, or frame shuttle. With a tool set, an action
-bound to the plain left button gives it up and the other bindings stay as they
-are, so the modifier keys keep working beside the tool; **None** leaves the
-bindings as set. The tool is also in the **View** menu and the view tool bar,
-where one button turns the last tool chosen on and off and the arrow beside it
-chooses another. A tool and a [drawing](reviews.html) tool take turns: choosing
-one turns the other off, so a drag never draws and pans at once.
+**Tool** chooses what the left mouse button, or a finger on a touch screen,
+does: pan, compare wipe, pick, or frame shuttle. Bindings with modifier keys
+keep working while a tool is chosen, and **None** uses the bindings alone. The
+tool is also in the **View** menu and the view tool bar. Choosing a tool turns
+off any [drawing](reviews.html) tool, and the other way around.
 
 ## Keyboard shortcuts
 
@@ -77,18 +68,15 @@ one turns the other off, so a drag never draws and pans at once.
 
 Each action can have a primary and a secondary shortcut, in the two columns of
 the table. To set one, click it in the table and press the new key combination;
-to remove it, click it and then the clear button beside it. A shortcut is shown
-in red if it conflicts with another; pressed, it does what the first of them in
-the menus does, and only that. The arrow keys move between the shortcuts and
-<kbd>Return</kbd> edits the current one; <kbd>Return</kbd> again, or
-<kbd>Tab</kbd>, leaves it unchanged. The search box helps find an action by
-name.
+to remove it, click it and then the clear button beside it. A shortcut that
+conflicts with another is shown in red, and only the first of them in the menus
+runs. The arrow keys move between the shortcuts and <kbd>Return</kbd> edits the
+current one. The search box finds an action by name.
 
 > [!NOTE]
 > On macOS some shortcuts use the **Command** key instead of **Ctrl**.
 
 ## Fonts
 
-The interface is drawn with the fonts DJV ships; there is nothing to set. A
-pan-CJK font is included as a fallback, so Chinese, Japanese, and Korean file
-names are rendered without any setting up.
+DJV includes its own fonts, with a fallback for Chinese, Japanese, and Korean,
+so file names in those languages display without any setup.
