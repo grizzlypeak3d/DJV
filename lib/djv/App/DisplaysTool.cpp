@@ -86,12 +86,11 @@ namespace djv
                 std::vector<std::string>({ "SDR", "PQ" }));
             p.hdrTransferComboBox->setHStretch(ftk::Stretch::Expanding);
             p.hdrTransferComboBox->setTooltip(
-                "What the picture is display encoded for. Choose PQ for a PQ "
-                "encoded picture with OpenColorIO off, or with an HDR display "
-                "such as Rec.2100-PQ: on an HDR display the picture is then "
-                "shown as HDR. The secondary window follows this unless it "
-                "has a display of its own. Windows are HDR only with the GPU "
-                "renderer.");
+                "How the picture is encoded, SDR or PQ.\n"
+                "Choose PQ for a PQ movie with OpenColorIO off, or with\n"
+                "a PQ display such as Rec.2100-PQ. On a display showing\n"
+                "HDR, a PQ picture is then shown as HDR.\n"
+                "Needs the Metal or Vulkan renderer.");
             ftk::setScreenshotTag(p.hdrTransferComboBox, "Displays.HDRTransfer");
             p.hdrWhiteEdit = ftk::FloatEdit::create(context);
             p.hdrWhiteEdit->setRange(80.F, 1000.F);
@@ -100,9 +99,9 @@ namespace djv
             p.hdrWhiteEdit->setPrecision(0);
             p.hdrWhiteEdit->setDefault(203.F);
             p.hdrWhiteEdit->setTooltip(
-                "The luminance, in nits, that the window's white stands for "
-                "when a PQ picture is shown, where the system does not say. "
-                "203 is the reference white for HDR.");
+                "How bright the interface's white is beside a PQ\n"
+                "picture, in nits. Used on macOS; Windows sets this\n"
+                "itself, and on Linux it is 203, the HDR reference white.");
             ftk::setScreenshotTag(p.hdrWhiteEdit, "Displays.HDRWhite");
 #if defined(FTK_GPU)
             const bool hdr = ftk::gpu::isEnabled();
@@ -145,9 +144,9 @@ namespace djv
             p.secondaryHDRLabel = ftk::Label::create(context);
             p.secondaryHDRLabel->setHStretch(ftk::Stretch::Expanding);
             p.secondaryHDRLabel->setTooltip(
-                "Whether the window shows the picture as HDR: from its own "
-                "display when it has one, a PQ display being HDR, or else as "
-                "the viewport's HDR picture.");
+                "Whether the window shows the picture as HDR.\n"
+                "With a display of its own, it is HDR for a PQ display;\n"
+                "otherwise it follows the viewport's HDR picture.");
             p.secondaryHDRLabel->setEnabled(hdr);
             ftk::setScreenshotTag(p.secondaryHDRLabel, "Displays.SecondaryHDR");
             auto secondaryHDRLayout = ftk::FormLayout::create(context, secondaryLayout);
