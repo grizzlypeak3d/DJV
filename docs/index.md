@@ -18,10 +18,3 @@ Features include:
 - Available for Linux, macOS, and Windows
 
 ![Main window](assets/index.svg)
-
-Use the navigation on the left to browse the documentation. Every menu item and
-its keys are listed in the [Actions reference](actions.html).
-
-The pages are written in Markdown, and most can be read that way: the same name
-with `.md` in place of `.html`. [llms.txt](llms.txt) lists them for AI agents
-and other tools.

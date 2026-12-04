@@ -300,7 +300,7 @@ Locations: **View** menu, **View** tool
   which may differ from the requested rate), number of frames dropped during
   playback. Where a frame is missing, the frame shown in its place follows in
   parentheses, as in `00:00:00:04(3)` (see
-  [File formats](formats.html#marking-the-frames-that-are-not-there)).
+  [File formats](formats.html#missing-frame-indicators)).
 - **View zoom** - Current view zoom.
 - **Color picker** - Color and position of the picked pixel. Shown as **-** when
   the pointer is not over an image.
