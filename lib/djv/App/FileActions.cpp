@@ -89,9 +89,9 @@ namespace djv
 
             _addCommand(
                 "RecentFiles",
-                "Show the recent files, to search and open from. With "
-                "\"clear\" set to true the recent files, playlists, reviews "
-                "and directories are forgotten instead.",
+                "Show the recent files, to search and open from.",
+                "With \"clear\" set to true the recent files, playlists, "
+                "reviews and directories are forgotten instead.",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -111,8 +111,9 @@ namespace djv
 
             _addCommand(
                 "OpenPlaylist",
-                "Open a playlist into the file list. Takes an optional "
-                "\"fileName\"; without one a file browser is shown.",
+                "Open a playlist into the file list.",
+                "Takes an optional \"fileName\"; without one a file browser is "
+                "shown.",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -131,8 +132,9 @@ namespace djv
 
             _addCommand(
                 "SavePlaylist",
-                "Save the file list as a playlist. Takes an optional "
-                "\"fileName\"; without one a file browser is shown.",
+                "Save the file list as a playlist.",
+                "Takes an optional \"fileName\"; without one a file browser is "
+                "shown.",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -184,8 +186,9 @@ namespace djv
 
             _addCommand(
                 "ExportStill",
-                "Write a still of the current frame, as the viewport shows it, "
-                "into the Export tool's directory in its image format.",
+                "Write a still of the current frame, as the viewport\n"
+                "shows it, into the Export tool's directory in its\n"
+                "image format.",
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -428,7 +431,8 @@ namespace djv
                 "ExportStill",
                 _command("ExportStill"));
             _tooltips["ExportStill"] =
-                "Write a still of the current frame into the Export tool's directory.";
+                "Write a still of the current frame into the\n"
+                "Export tool's directory.";
             _actions["Next"] = ftk::Action::create(
                 "Next",
                 "Next",

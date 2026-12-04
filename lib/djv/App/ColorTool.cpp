@@ -72,8 +72,8 @@ namespace djv
             // same dialog either way.
             p.resetButton = ftk::PushButton::create(context, "Reset");
             p.resetButton->setTooltip(
-                "Reset the color settings to their defaults, choosing which "
-                "sections to reset.");
+                "Reset the color settings to their defaults,\n"
+                "choosing which sections to reset.");
 
             // No scroll area of its own, so the tool stays the height of
             // its sections rather than taking the panel; the panel scrolls.

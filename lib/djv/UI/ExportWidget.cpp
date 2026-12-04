@@ -124,12 +124,13 @@ namespace djv
             // "Source" is the one choice that is not a width, so it is the
             // one that needs saying.
             p.renderSizeComboBox->setTooltip(
-                "\"Source\" is the size of what is being exported with no scaling.\n"
-                "The presets and \"Width\" scale to a width, with the height following\n"
-                "the aspect ratio of what is being exported, rounded to an even\n"
-                "number for movies.\n"
+                "\"Source\" is the size of what is being exported,\n"
+                "with no scaling. The presets and \"Width\" scale to\n"
+                "a width, with the height following the aspect\n"
+                "ratio, rounded to an even number for movies.\n"
                 "\n"
-                "\"Custom\" is a width and height typed in, used as they are.");
+                "\"Custom\" is a width and height typed in, used as\n"
+                "they are.");
             ftk::setScreenshotTag(p.renderSizeComboBox, "Export.RenderSize");
             p.sizeLabel = ftk::Label::create(context);
             p.sizeLabel->setTooltip("The size the export comes out at.");
@@ -137,16 +138,16 @@ namespace djv
             p.widthEdit = ftk::IntEdit::create(context);
             p.widthEdit->setRange(customSizeMin, customSizeMax);
             p.widthEdit->setTooltip(
-                "The width the export comes out at, used as it is. For a "
-                "custom size a movie's codecs need even numbers; the export "
+                "The width the export comes out at, used as it is.\n"
+                "A movie's codecs need even numbers; the export\n"
                 "says if the codec cannot take the size.");
             ftk::setScreenshotTag(p.widthEdit, "Export.Width");
             p.heightEdit = ftk::IntEdit::create(context);
             p.heightEdit->setRange(customSizeMin, customSizeMax);
             p.heightEdit->setTooltip(
-                "The height the export comes out at, used as it is. A movie's "
-                "codecs need even numbers; the export says if the codec "
-                "cannot take the size.");
+                "The height the export comes out at, used as it is.\n"
+                "A movie's codecs need even numbers; the export\n"
+                "says if the codec cannot take the size.");
             ftk::setScreenshotTag(p.heightEdit, "Export.Height");
             p.burnAnnotationsCheckBox = ftk::CheckBox::create(context);
             p.burnAnnotationsCheckBox->setTooltip(

@@ -974,9 +974,9 @@ namespace djv
             p.wheelScaleEdit = ftk::FloatEdit::create(context);
             p.wheelScaleEdit->setRange(.5F, 5.F);
             p.wheelScaleEdit->setTooltip(
-                "How much one wheel click zooms, in the viewport and the "
-                "timeline. The \"-\" and \"=\" keys zoom by a factor of "
-                "two regardless.");
+                "How much one wheel click zooms, in the viewport\n"
+                "and the timeline. The \"-\" and \"=\" keys zoom by\n"
+                "a factor of two regardless.");
             ftk::setScreenshotTag(p.wheelScaleEdit, "Mouse.WheelScale");
 
             p.frameShuttleScaleEdit = ftk::FloatEdit::create(context);
@@ -1246,8 +1246,8 @@ namespace djv
 
             p.authorEdit = ftk::LineEdit::create(context);
             p.authorEdit->setTooltip(
-                "Who the markers and drawings are by. Leave it empty for "
-                "the user name of the account.");
+                "Who the markers and drawings are by. Leave it\n"
+                "empty for the user name of the account.");
 
             p.layout = ftk::FormLayout::create(context);
 
@@ -1464,14 +1464,15 @@ namespace djv
             p.threadsEdit = ftk::IntEdit::create(context);
             p.threadsEdit->setRange(0, 64);
             p.threadsEdit->setTooltip(
-                "Number of threads used for decoding. Set to 0 to choose the thread "
-                "count automatically.");
+                "Number of threads used for decoding. Set to 0\n"
+                "to choose the thread count automatically.");
             ftk::setScreenshotTag(p.threadsEdit, "FFmpeg.Threads");
 
             p.ffmpegEdit = ftk::FileEdit::create(context);
             p.ffmpegEdit->setTooltip(
-                "Location of the ffmpeg command, used for files the built-in "
-                "FFmpeg cannot decode and for exporting movies.");
+                "Location of the ffmpeg command, used for files the\n"
+                "built-in FFmpeg cannot decode and for exporting\n"
+                "movies.");
             ftk::setScreenshotTag(p.ffmpegEdit, "FFmpeg.FFmpegPath");
 
             p.ffprobeEdit = ftk::FileEdit::create(context);
@@ -1606,9 +1607,9 @@ namespace djv
                     found);
                 label->setTooltip(found.empty() ?
                     ftk::Format(
-                        "DJV did not find \"{0}\". A name on its own is "
-                        "looked for on the system path; give the location "
-                        "of the command to use one that is not there.").
+                        "DJV did not find \"{0}\". A name on its own is\n"
+                        "looked for on the system path; to use a command\n"
+                        "that is not there, give its location.").
                         arg(command).str() :
                     ftk::Format("Where DJV found \"{0}\".").
                         arg(command).str());

@@ -43,7 +43,8 @@ namespace djv
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "Color"));
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "Levels"));
                     _checkBoxes[0]->setTooltip(
-                        "The configuration, the color spaces, and the extension assignments.");
+                        "The configuration, the color spaces, and the\n"
+                        "extension assignments.");
                     _checkBoxes[2]->setTooltip(
                         "The color controls, exposure, and soft clip.");
 

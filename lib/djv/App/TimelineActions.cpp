@@ -121,7 +121,8 @@ namespace djv
 
             _addCheckCommand(
                 "Preview",
-                "Show a preview of the frame under the cursor when hovering the timeline.",
+                "Show a preview of the frame under the cursor\n"
+                "when hovering the timeline.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -255,8 +256,8 @@ namespace djv
 
             _addCommand(
                 "DetectCuts",
-                "Find the cuts in the current file, over the in/out range, "
-                "and add a marker at each.",
+                "Find the cuts in the current file, over the in/out\n"
+                "range, and add a marker at each.",
                 "Without arguments a dialog asks the markers' name and color "
                 "first; with them it runs straight away, e.g. "
                 "{ \"Name\": \"Cut\", \"Color\": [1, 1, 0, 1] }, or {} "

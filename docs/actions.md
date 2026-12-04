@@ -17,13 +17,13 @@ arguments a command takes follow its description.
 |---|---|---|---|
 | Open | <kbd>Ctrl/Cmd+O</kbd> | `File/Open` | Open a file. |
 | Open With Audio | <kbd>Ctrl/Cmd+Shift+O</kbd> | `File/OpenAudio` | Open a file with separate audio. |
-| Recent Files | <kbd>Ctrl/Cmd+Shift+R</kbd> | `File/RecentFiles` | Show the recent files. |
+| Recent Files | <kbd>Ctrl/Cmd+Shift+R</kbd> | `File/RecentFiles` | Show the recent files. With "clear" set to true the recent files, playlists, reviews and directories are forgotten instead. |
 | Close | <kbd>Ctrl/Cmd+E</kbd> | `File/Close` | Close the current file. |
 | Close All | <kbd>Ctrl/Cmd+Shift+E</kbd> | `File/CloseAll` | Close all files. |
 | Reload | <kbd>Ctrl/Cmd+R</kbd> | `File/Reload` | Reload the current file. |
 | Export Still | <kbd>Ctrl/Cmd+Shift+S</kbd> | `File/ExportStill` | Write a still of the current frame into the Export tool's directory. |
-| Open Playlist (.otio) |  | `File/OpenPlaylist` | Open a ".otio" file as a list of files. |
-| Save Playlist (.otio) |  | `File/SavePlaylist` | Save the file list as a ".otio" playlist. |
+| Open Playlist (.otio) |  | `File/OpenPlaylist` | Open a ".otio" file as a list of files. Takes an optional "fileName"; without one a file browser is shown. |
+| Save Playlist (.otio) |  | `File/SavePlaylist` | Save the file list as a ".otio" playlist. Takes an optional "fileName"; without one a file browser is shown. |
 | Next | <kbd>Ctrl+Page Down</kbd> | `File/Next` | Change to the next file. |
 | Previous | <kbd>Ctrl+Page Up</kbd> | `File/Prev` | Change to the previous file. |
 | Next Layer | <kbd>Ctrl+=</kbd> | `File/NextLayer` | Change to the next layer. |
@@ -80,7 +80,7 @@ arguments a command takes follow its description.
 | Horizontal |  | `Compare/Horizontal` | Show the A and B files in a horizontal layout. |
 | Vertical |  | `Compare/Vertical` | Show the A and B files in a vertical layout. |
 | Tile | <kbd>Ctrl+T</kbd> | `Compare/Tile` | Show the A and B files in a tiled layout. |
-| Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles. Hidden, the wipe is moved with the mouse binding and set in the Files tool. |
+| Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles. When they are hidden, the wipe is moved with the mouse binding and set in the Files tool. |
 | Store Frame | <kbd>Shift+H</kbd> | `Compare/StoreFrame` | Store the current frame for comparison. |
 | Clear Frame Store | <kbd>Alt+Shift+H</kbd> | `Compare/ClearFrameStore` | Clear the frame store. |
 | B > | | | The list of open files; check the ones to compare with the current file. |

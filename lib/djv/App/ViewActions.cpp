@@ -330,7 +330,8 @@ namespace djv
 
             _addCheckCommand(
                 "ClippingWarning",
-                "Cover pixels outside the display range: red above, magenta below.",
+                "Cover pixels outside the display range:\n"
+                "red above, magenta below.",
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();

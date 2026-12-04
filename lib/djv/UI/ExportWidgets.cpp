@@ -725,8 +725,8 @@ namespace djv
             p.extComboBox = ftk::ComboBox::create(context, p.presetExts);
             p.extComboBox->setHStretch(ftk::Stretch::Expanding);
             p.extComboBox->setTooltip(
-                "The file type to write. Only the ones the preset is "
-                "written to are listed.");
+                "The file type to write. Only the types the\n"
+                "preset can write are listed.");
             ftk::setScreenshotTag(p.extComboBox, "Export.MovieExt");
             p.audioCodecComboBox = ftk::ComboBox::create(context, p.audioCodecs);
             p.audioCodecComboBox->setHStretch(ftk::Stretch::Expanding);
@@ -735,9 +735,10 @@ namespace djv
             p.presetComboBox = ftk::ComboBox::create(context);
             p.presetComboBox->setHStretch(ftk::Stretch::Expanding);
             p.presetComboBox->setTooltip(
-                "What to export. The command line presets use the FFmpeg "
-                "application, with its encoders, and write video only: the "
-                "movie they write has no audio, whatever the file had.");
+                "What to export. The command line presets use the\n"
+                "FFmpeg application and its encoders, and write\n"
+                "video only: the movie has no audio, whatever the\n"
+                "file had.");
             ftk::setScreenshotTag(p.presetComboBox, "Export.MoviePreset");
 
             p.audioNoteLabel = ftk::Label::create(context);
@@ -1053,12 +1054,12 @@ namespace djv
             // audio reads the same way (DJV #885).
             p.audioCodecComboBox->setTooltip(
                 presetSilent ?
-                "This preset's format has no audio; what is exported is "
-                "the picture only." :
+                "This preset's format has no audio; only the\n"
+                "picture is exported." :
                 presetCmd ?
-                "The command line presets write video only; the exported "
-                "movie has no audio. The presets above them, which use the "
-                "encoders built in, write the audio with it." :
+                "The command line presets write video only; the\n"
+                "exported movie has no audio. The presets above\n"
+                "them, with the built-in encoders, write audio too." :
                 (hasAudio ?
                     "How to encode the audio; \"Auto\" leaves it to the "
                     "format." :

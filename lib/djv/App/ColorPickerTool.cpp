@@ -68,9 +68,9 @@ namespace djv
             p.luminanceLabel = ftk::Label::create(context);
             p.luminanceLabel->setFont(ftk::FontType::Mono);
             p.luminanceLabel->setTooltip(
-                "The luminance the color stands for: what a PQ picture's "
-                "code values say, or what an HDR window makes of an SDR "
-                "picture. See HDR picture in the View tool.");
+                "The luminance of the color, in nits.\n"
+                "For a PQ picture it comes from the code values,\n"
+                "and for an SDR picture from the window's white level.");
             ftk::setScreenshotTag(p.luminanceLabel, "ColorPicker.Luminance");
 
             p.pixelLabel = ftk::Label::create(context);

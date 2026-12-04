@@ -287,8 +287,9 @@ namespace djv
             p.totalLabel = ftk::Label::create(context);
             p.totalLabel->setTextRole(ftk::ColorRole::TextDisabled);
             p.totalLabel->setTooltip(
-                "How long the finished exports on the list took, added up. "
-                "Failed and cancelled exports are not counted.");
+                "How long the finished exports on the list took,\n"
+                "added up. Failed and cancelled exports are not\n"
+                "counted.");
             ftk::setScreenshotTag(p.totalLabel, "Export.Queue.Total");
 
             p.clearButton = ftk::ToolButton::create(context, "Clear");

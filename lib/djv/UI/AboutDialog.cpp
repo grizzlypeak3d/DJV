@@ -98,8 +98,8 @@ namespace djv
             {
                 licensesButton->setEnabled(false);
                 licensesButton->setTooltip(
-                    "The licenses are installed with the application, and "
-                    "this build was not installed.");
+                    "The licenses are installed with the application,\n"
+                    "and this build was not installed.");
             }
             licensesButton->setClickedCallback(
                 [url]

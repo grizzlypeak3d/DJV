@@ -420,7 +420,9 @@ namespace djv
             p.textSizeSlider = ftk::IntEditSlider::create(context);
             p.textSizeSlider->setRange(8, 400);
             p.textSizeSlider->setValue(static_cast<int>(std::round(drawModel->getTextSize())));
-            p.textSizeSlider->setTooltip("The height of text, in pixels on an HD picture: twice that on 4K.");
+            p.textSizeSlider->setTooltip(
+                "The height of text, in pixels on an HD picture:\n"
+                "twice that on 4K.");
             sizeLayout->addRow("Text size:", p.textSizeSlider);
 
             p.textBackgroundCheckBox = ftk::CheckBox::create(context, "Text background", drawingWidget);
@@ -1593,9 +1595,10 @@ namespace djv
                         (isSingleFrame(*marker.range) ?
                             "Go to the marker's frame.\n\nDouble click to "
                             "edit the marker." :
-                            "Go to the marker's frames, setting the timeline "
-                            "in/out points to them.\n\nDouble click to edit "
-                            "the marker.") :
+                            "Go to the marker's frames, setting the timeline\n"
+                            "in/out points to them.\n"
+                            "\n"
+                            "Double click to edit the marker.") :
                         "Double click to edit the marker.");
                 }
                 const std::string id = marker.id;
@@ -1722,7 +1725,8 @@ namespace djv
                         p.editStart->setValue(range.start_time());
                         p.editStart->setTooltip(single ?
                             "The marker's frame." :
-                            "The marker's first frame. The marker keeps its length.");
+                            "The marker's first frame.\n"
+                            "The marker keeps its length.");
                         ftk::setScreenshotTag(p.editStart, "Review.MarkerStart");
                         if (!single)
                         {

@@ -117,8 +117,9 @@ namespace djv
 
             p.resolvedLabel = ftk::Label::create(context);
             p.resolvedLabel->setTooltip(
-                "The input color space resolved for the current file, and where it came from.\n"
-                "The clips of a timeline are each resolved from their own media.");
+                "The input color space resolved for the current file,\n"
+                "and where it came from. The clips of a timeline are\n"
+                "each resolved from their own media.");
             ftk::setScreenshotTag(p.resolvedLabel, "Color.OCIO.Resolved");
 
             p.displayComboBox = ftk::ComboBox::create(context);
@@ -174,8 +175,9 @@ namespace djv
             p.extAddButton->setTooltip(
                 "Assign the color space to files with the extension.\n"
                 "\n"
-                "The assignments are used when the input color space is \"Automatic\",\n"
-                "and take precedence over the configuration's file rules.");
+                "The assignments are used when the input color space\n"
+                "is \"Automatic\", and take precedence over the\n"
+                "configuration's file rules.");
 
             p.layout = ftk::VerticalLayout::create(context);
             _setWidget(p.layout);
@@ -566,7 +568,9 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the color controls, exposure, and soft clip are enabled.");
+            p.enabledCheckBox->setTooltip(
+                "Toggle whether the color controls, exposure, and\n"
+                "soft clip are enabled.");
 
             p.sliders["Add"] = ftk::FloatEditSlider::create(context);
             p.sliders["Add"]->setRange(-1.F, 1.F);
@@ -604,8 +608,8 @@ namespace djv
             p.exposureSlider->setDefault(0.F);
             p.exposureSlider->getModel()->setRangeSoft(true);
             p.exposureSlider->setTooltip(
-                "Adjust the exposure in stops. Each stop doubles the "
-                "brightness, and zero leaves the image unchanged.");
+                "Adjust the exposure in stops. Each stop doubles\n"
+                "the brightness, and zero leaves the image unchanged.");
             ftk::setScreenshotTag(p.exposureSlider, "Color.Controls.Exposure");
 
             p.softClipSlider = ftk::FloatEditSlider::create(context);

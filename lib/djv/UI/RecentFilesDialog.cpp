@@ -48,7 +48,7 @@ namespace djv
                         context,
                         ftk::getFileBrowserLayoutLabels());
                     _layoutComboBox->setTooltip(
-                        "How the files are arranged: a list with their "
+                        "How the files are arranged: a list with their\n"
                         "details, or tiles of larger thumbnails.");
                     ftk::setScreenshotTag(_layoutComboBox, "RecentFiles.Layout");
 
@@ -74,7 +74,7 @@ namespace djv
                     _clearOnExitCheckBox = ftk::CheckBox::create(context, "Clear on exit");
                     _clearOnExitCheckBox->setChecked(clearOnExit);
                     _clearOnExitCheckBox->setTooltip(
-                        "Forget the recent files, playlists, reviews and "
+                        "Forget the recent files, playlists, reviews and\n"
                         "directories each time the application exits.");
                     ftk::setScreenshotTag(_clearOnExitCheckBox, "RecentFiles.ClearOnExit");
 

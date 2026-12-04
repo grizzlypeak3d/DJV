@@ -1478,7 +1478,8 @@ namespace djv
             p.modeComboBox->setTooltip(
                 "What is compared with the range.\n"
                 "\n"
-                "* Any Channel: flags a pixel when any of red, green, and blue is outside it.\n"
+                "* Any Channel: flags a pixel when any of red,\n"
+                "  green, and blue is outside it.\n"
                 "* All Channels: flags it only when all three are.\n"
                 "* Luminance: compares the brightness of the pixel.");
             ftk::setScreenshotTag(p.modeComboBox, "View.ClippingWarning.Mode");

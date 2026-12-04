@@ -9,10 +9,33 @@
 
 #include <ftk/Core/Format.h>
 
+#include <sstream>
+
 namespace djv
 {
     namespace app
     {
+        namespace
+        {
+            // A command's doc is one line: the line breaks of a tooltip
+            // would split it in the command list.
+            std::string oneLine(const std::string& value)
+            {
+                std::istringstream ss(value);
+                std::string out;
+                std::string word;
+                while (ss >> word)
+                {
+                    if (!out.empty())
+                    {
+                        out += ' ';
+                    }
+                    out += word;
+                }
+                return out;
+            }
+        }
+
         struct IActions::Private
         {
             std::shared_ptr<models::SettingsModel> settingsModel;
@@ -76,7 +99,7 @@ namespace djv
             const std::string commandName = ftk::Format("{0}/{1}").arg(_name).arg(name);
             p.commandsModel->add(
                 commandName,
-                arguments.empty() ? doc : doc + " " + arguments,
+                oneLine(arguments.empty() ? doc : doc + " " + arguments),
                 func);
             p.commands.push_back(commandName);
             _tooltips[name] = doc;
@@ -102,7 +125,7 @@ namespace djv
         {
             FTK_P();
             const std::string commandName = ftk::Format("{0}/{1}").arg(_name).arg(name);
-            std::string commandDoc = arguments.empty() ? doc : doc + " " + arguments;
+            std::string commandDoc = oneLine(arguments.empty() ? doc : doc + " " + arguments);
             if (!commandDoc.empty() && '.' == commandDoc.back())
             {
                 commandDoc.pop_back();

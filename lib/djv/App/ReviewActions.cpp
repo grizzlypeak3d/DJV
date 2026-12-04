@@ -198,7 +198,8 @@ namespace djv
 
             _addCheckCommand(
                 "Constrain",
-                "Hold shapes square or round, and lines to multiples of 45 degrees.",
+                "Hold shapes square or round, and lines to\n"
+                "multiples of 45 degrees.",
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -290,8 +291,8 @@ namespace djv
             // survive the marker unification.
             _addCommand(
                 "AddNote",
-                "Open the review tool and add a marker about the current "
-                "frame, edited in place.",
+                "Open the review tool and add a marker about the\n"
+                "current frame, edited in place.",
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -302,8 +303,8 @@ namespace djv
 
             _addCommand(
                 "AddRange",
-                "Open the review tool and add a marker for the timeline "
-                "in/out points, edited in place.",
+                "Open the review tool and add a marker for the\n"
+                "timeline in/out points, edited in place.",
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
