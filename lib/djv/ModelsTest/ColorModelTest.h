@@ -24,6 +24,7 @@ namespace djv
             void _labels();
             void _fitToConfig();
             void _ocioIndexes();
+            void _defaults();
         };
     }
 }
