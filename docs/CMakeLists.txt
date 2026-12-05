@@ -203,6 +203,17 @@ if(DJV_PYTHON AND Python3_Interpreter_FOUND)
         COMMENT "Documentation Python API reference check")
     add_dependencies(djvDocsPythonStubsCheck _djv_stub)
     set_target_properties(djvDocsPythonStubsCheck PROPERTIES FOLDER docs)
+    # The feather-tk and tlRender stubs too, where they are built here: the
+    # reference reads all three, and DJV's stub does not depend on theirs, so
+    # building only these targets left the other two as they were, out of
+    # date after a binding changed. In a build against installed packages
+    # the stubs are the packages', and there are no targets.
+    foreach(stub _tlrender_stub _feather_tk_stub)
+        if(TARGET ${stub})
+            add_dependencies(djvDocsPythonStubs ${stub})
+            add_dependencies(djvDocsPythonStubsCheck ${stub})
+        endif()
+    endforeach()
 endif()
 
 add_custom_target(djvDocsNavCheck
