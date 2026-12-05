@@ -28,13 +28,13 @@ from tlrender._tlrender import ui as ui
 
 VERSION_MAJOR: int = 0
 
-VERSION_MINOR: int = 29
+VERSION_MINOR: int = 31
 
 VERSION_PATCH: int = 0
 
 VERSION_DEV: str = '-dev'
 
-VERSION_FULL: str = '0.29.0-dev'
+VERSION_FULL: str = '0.31.0-dev'
 
 class AudioType(enum.Enum):
     """Audio data types."""
@@ -880,7 +880,16 @@ class ReadSystem(feather_tk._feather_tk.ISystem):
         """Get the list of plugins."""
 
     def addPlugin(self, plugin: IReadPlugin) -> None:
-        """Add a plugin."""
+        """Add a plugin, after the others."""
+
+    def insertPlugin(self, index: int, plugin: IReadPlugin) -> None:
+        """Insert a plugin before the one at the index, or after the others for
+        an index past the end. A file goes to the first plugin that claims its
+        extension, and to the next one when that one throws, so a plugin
+        inserted first can take some of an extension's files and leave the rest
+        to the plugin that had them: a camera format in .mxf, say, with every
+        other .mxf still read by FFmpeg.
+        """
 
     def removePlugin(self, plugin: IReadPlugin) -> None:
         """Remove a plugin."""

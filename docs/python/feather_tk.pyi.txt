@@ -4680,13 +4680,13 @@ def ceil(arg: V2F, /) -> V2F:
 
 VERSION_MAJOR: int = 0
 
-VERSION_MINOR: int = 21
+VERSION_MINOR: int = 23
 
 VERSION_PATCH: int = 0
 
 VERSION_DEV: str = '-dev'
 
-VERSION_FULL: str = '0.21.0-dev'
+VERSION_FULL: str = '0.23.0-dev'
 
 def uiInit(context: Context) -> None:
     """Initialize the library."""
@@ -12476,6 +12476,9 @@ class ToolButton(IButton):
     def secondaryText(self, arg: str, /) -> None: ...
 
 class Tooltip(IPopup):
-    """Tooltip."""
+    """Tooltip. The text is wrapped to about 70 characters (see
+    Label::setWrap()), so it can be written as paragraphs; a line break in it
+    is kept.
+    """
     def __init__(self, context: Context, text: str, pos: V2I, window: IWidget) -> None:
         """Create a new tooltip."""
