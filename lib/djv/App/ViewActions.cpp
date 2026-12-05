@@ -3,6 +3,8 @@
 
 #include <djv/App/ViewActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 #include <djv/UI/Viewport.h>
@@ -39,7 +41,7 @@ namespace djv
                 const std::string number = pixel ?
                     std::string(ftk::Format("{0}").arg(static_cast<float>(value.value), 2)) :
                     tl::getLabel(value.value);
-                return ftk::Format("Set the aspect ratio to {0} {1}.").
+                return ftk::Format(ui::tooltip("View/AspectRatioEntry")).
                     arg(number).
                     arg(pixel ? "pixel aspect ratio (PAR)" : "display aspect ratio (DAR)");
             }
@@ -71,7 +73,7 @@ namespace djv
             // Register the commands.
             _addCheckCommand(
                 "Frame",
-                "Frame the view to fit the image.",
+                ui::tooltip("View/Frame"),
                 [mainWindowWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -83,7 +85,7 @@ namespace djv
 
             _addCommand(
                 "ZoomReset",
-                "Reset the view zoom to 1:1.",
+                ui::tooltip("View/ZoomReset"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -94,7 +96,7 @@ namespace djv
 
             _addCommand(
                 "ZoomIn",
-                "Zoom the view in.",
+                ui::tooltip("View/ZoomIn"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -105,7 +107,7 @@ namespace djv
 
             _addCommand(
                 "ZoomOut",
-                "Zoom the view out.",
+                ui::tooltip("View/ZoomOut"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -116,7 +118,7 @@ namespace djv
 
             _addCommand(
                 "Center",
-                "Center the view.",
+                ui::tooltip("View/Center"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -127,7 +129,7 @@ namespace djv
 
             _addCheckCommand(
                 "Red",
-                "Show the red channel.",
+                ui::tooltip("View/Red"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -143,7 +145,7 @@ namespace djv
 
             _addCheckCommand(
                 "Green",
-                "Show the green channel.",
+                ui::tooltip("View/Green"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -159,7 +161,7 @@ namespace djv
 
             _addCheckCommand(
                 "Blue",
-                "Show the blue channel.",
+                ui::tooltip("View/Blue"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -175,7 +177,7 @@ namespace djv
 
             _addCheckCommand(
                 "Alpha",
-                "Show the alpha channel.",
+                ui::tooltip("View/Alpha"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -191,7 +193,7 @@ namespace djv
 
             _addCheckCommand(
                 "Negative",
-                "Show the image as a negative.",
+                ui::tooltip("View/Negative"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -205,7 +207,7 @@ namespace djv
 
             _addCheckCommand(
                 "MirrorHorizontal",
-                "Mirror the image horizontally.",
+                ui::tooltip("View/MirrorHorizontal"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -219,7 +221,7 @@ namespace djv
 
             _addCheckCommand(
                 "MirrorVertical",
-                "Mirror the image vertically.",
+                ui::tooltip("View/MirrorVertical"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -233,7 +235,7 @@ namespace djv
 
             _addCommand(
                 "AspectRatio_0",
-                "Set the aspect ratio to the default.",
+                ui::tooltip("View/AspectRatio_0"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -246,7 +248,7 @@ namespace djv
 
             _addCheckCommand(
                 "Outline",
-                "Toggle the outline.",
+                ui::tooltip("View/Outline"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -260,7 +262,7 @@ namespace djv
 
             _addCheckCommand(
                 "Grid",
-                "Toggle the grid.",
+                ui::tooltip("View/Grid"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -274,7 +276,7 @@ namespace djv
 
             _addCheckCommand(
                 "CenterMarker",
-                "Toggle the center marker.",
+                ui::tooltip("View/CenterMarker"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -288,7 +290,7 @@ namespace djv
 
             _addCheckCommand(
                 "FrameGuide",
-                "Toggle the frame guide.",
+                ui::tooltip("View/FrameGuide"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -302,7 +304,7 @@ namespace djv
 
             _addCheckCommand(
                 "SafeAreas",
-                "Toggle the action and title safe areas.",
+                ui::tooltip("View/SafeAreas"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -316,7 +318,7 @@ namespace djv
 
             _addCheckCommand(
                 "DataWindow",
-                "Toggle the data window outline from OpenEXR files.",
+                ui::tooltip("View/DataWindow"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -330,8 +332,7 @@ namespace djv
 
             _addCheckCommand(
                 "ClippingWarning",
-                "Cover pixels outside the display range:\n"
-                "red above, magenta below.",
+                ui::tooltip("View/ClippingWarning"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -345,7 +346,7 @@ namespace djv
 
             _addCheckCommand(
                 "HUD",
-                "Toggle the HUD / information display.",
+                ui::tooltip("View/HUD"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -364,7 +365,7 @@ namespace djv
                     ftk::Format("AspectRatio_{0}").arg(i),
                     // The entry's number rather than its value, which can be
                     // changed: the tooltip says the value (see below).
-                    ftk::Format("Set the aspect ratio to custom entry {0}.").arg(i),
+                    ftk::Format(ui::tooltip("View/AspectRatioCustom")).arg(i),
                     [appWeak, i](const nlohmann::json&)
                     {
                         if (auto app = appWeak.lock())
@@ -391,7 +392,7 @@ namespace djv
                 const auto tool = static_cast<models::MouseTool>(i);
                 _addCheckCommand(
                     ftk::Format("MouseTool_{0}").arg(i),
-                    ftk::Format("Set the mouse tool: {0}.").arg(models::to_string(tool)),
+                    ftk::Format(ui::tooltip("View/MouseToolCommand")).arg(models::to_string(tool)),
                     [appWeak, tool](const nlohmann::json& args)
                     {
                         const bool value = args.at("value").get<bool>();
@@ -491,7 +492,7 @@ namespace djv
                         ftk::Action::create(text, _checkCommand(name)) :
                         ftk::Action::create(text, icons[i], _checkCommand(name));
                     _actions[name]->setTooltip(ftk::Format(
-                        "Mouse tool: {0}. What the left mouse button or a finger does.").arg(text));
+                        ui::tooltip("View/MouseTool")).arg(text));
                 }
             }
 

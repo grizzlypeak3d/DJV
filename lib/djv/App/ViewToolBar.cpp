@@ -2,6 +2,8 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/App/ViewToolBar.h>
+
+#include <djv/UI/Tooltips.h>
 #include <djv/Models/SettingsModel.h>
 #include <ftk/UI/Divider.h>
 #include <ftk/Core/Format.h>
@@ -57,7 +59,7 @@ namespace djv
             p.zoomEdit->setDefault(1.0);
             p.zoomEdit->setPrecision(2);
             p.zoomEdit->setBorderRole(ftk::ColorRole::None);
-            p.zoomEdit->setTooltip("View zoom");
+            p.zoomEdit->setTooltip(ui::tooltip("View/Zoom"));
             addWidget(p.zoomEdit);
 
             addAction(actions["ZoomReset"]);
@@ -74,7 +76,7 @@ namespace djv
                 mouseToolActions.push_back(actions[ftk::Format("MouseTool_{0}").arg(i)]);
             }
             p.mouseToolButton = ftk::ChoiceToolButton::create(context, mouseToolActions);
-            p.mouseToolButton->getMenuButton()->setTooltip("Choose the mouse tool");
+            p.mouseToolButton->getMenuButton()->setTooltip(ui::tooltip("View/MouseToolMenu"));
             ftk::setScreenshotTag(p.mouseToolButton->getButton(), "View.MouseTool");
             ftk::setScreenshotTag(p.mouseToolButton->getMenuButton(), "View.MouseToolMenu");
             addWidget(p.mouseToolButton);

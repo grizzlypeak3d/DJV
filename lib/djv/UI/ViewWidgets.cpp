@@ -3,6 +3,8 @@
 
 #include <djv/UI/ViewWidgets.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/ViewportModel.h>
 
 #include <ftk/UI/Bellows.h>
@@ -136,12 +138,7 @@ namespace djv
             ftk::setScreenshotTag(p.colorBufferComboBox, "View.Options.ColorBuffer");
 
             p.ditherCheckBox = ftk::CheckBox::create(context);
-            p.ditherCheckBox->setTooltip(
-                "Dither the picture when the window is 8-bit, which can help\n"
-                "with banding.\n"
-                "\n"
-                "Only applies to the final display; not the color picker,\n"
-                "magnifier, or exports.");
+            p.ditherCheckBox->setTooltip(tooltip("View/Dither"));
             ftk::setScreenshotTag(p.ditherCheckBox, "View.Options.Dither");
 
             p.layout = ftk::FormLayout::create(context);
@@ -328,11 +325,7 @@ namespace djv
             FTK_ASSERT(typeLabels.size() == static_cast<size_t>(tl::AspectRatioType::Count));
             p.typeComboBox = ftk::ComboBox::create(context, typeLabels);
             p.typeComboBox->setHStretch(ftk::Stretch::Expanding);
-            p.typeComboBox->setTooltip(
-                "Pixel aspect ratio: the shape of a pixel, applied to the\n"
-                "stored resolution. Also called the lens squeeze factor.\n"
-                "\n"
-                "Display aspect ratio: the finished shape of the image.");
+            p.typeComboBox->setTooltip(tooltip("View/AspectRatioType"));
 
             p.layout = ftk::HorizontalLayout::create(context);
             _setWidget(p.layout);
@@ -702,7 +695,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the outline is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/Outline"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.Outline.Enabled");
 
             p.lineWidthSlider = ftk::IntEditSlider::create(context);
@@ -805,7 +798,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the grid is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/Grid"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.Grid.Enabled");
 
             p.cellModeComboBox = ftk::ComboBox::create(context, tl::getGridCellModeLabels());
@@ -1000,7 +993,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the center marker is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/CenterMarker"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.CenterMarker.Enabled");
 
             p.sizeEdit = ftk::IntEditSlider::create(context);
@@ -1109,7 +1102,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the data window outline is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/DataWindow"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.DataWindow.Enabled");
 
             p.lineWidthEdit = ftk::IntEditSlider::create(context);
@@ -1207,19 +1200,17 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the frame guide is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/FrameGuide"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.FrameGuide.Enabled");
 
             p.aspectEdit = createRatioEdit(context);
             p.aspectEdit->setHStretch(ftk::Stretch::Expanding);
-            p.aspectEdit->setTooltip(
-                "The frame's aspect ratio, as a ratio or a number:\n"
-                "16:9, 1.85, or 2.39:1 say.");
+            p.aspectEdit->setTooltip(tooltip("View/FrameGuideAspect"));
             ftk::setScreenshotTag(p.aspectEdit, "View.FrameGuide.Aspect");
             p.maskEdit = ftk::FloatEditSlider::create(context);
             p.maskEdit->setRange(0.F, 1.F);
             p.maskEdit->setDefault(.85F);
-            p.maskEdit->setTooltip("How dark the picture outside the frame is.");
+            p.maskEdit->setTooltip(tooltip("View/FrameGuideMask"));
             ftk::setScreenshotTag(p.maskEdit, "View.FrameGuide.Mask");
 
             p.lineWidthEdit = ftk::IntEditSlider::create(context);
@@ -1344,18 +1335,18 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the action and title safe areas are shown.");
+            p.enabledCheckBox->setTooltip(tooltip("View/SafeAreas"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.SafeAreas.Enabled");
 
             p.actionEdit = ftk::FloatEditSlider::create(context);
             p.actionEdit->setRange(.5F, 1.F);
             p.actionEdit->setDefault(.93F);
-            p.actionEdit->setTooltip("The action safe area, a fraction of the frame.");
+            p.actionEdit->setTooltip(tooltip("View/SafeAreaAction"));
             ftk::setScreenshotTag(p.actionEdit, "View.SafeAreas.Action");
             p.titleEdit = ftk::FloatEditSlider::create(context);
             p.titleEdit->setRange(.5F, 1.F);
             p.titleEdit->setDefault(.9F);
-            p.titleEdit->setTooltip("The title safe area, a fraction of the frame.");
+            p.titleEdit->setTooltip(tooltip("View/SafeAreaTitle"));
             ftk::setScreenshotTag(p.titleEdit, "View.SafeAreas.Title");
 
             p.lineWidthEdit = ftk::IntEditSlider::create(context);
@@ -1470,29 +1461,23 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the clipping warning is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/ClippingWarning"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.ClippingWarning.Enabled");
 
             p.modeComboBox = ftk::ComboBox::create(context, tl::getClippingWarningModeLabels());
             p.modeComboBox->setHStretch(ftk::Stretch::Expanding);
-            p.modeComboBox->setTooltip(
-                "What is compared with the range.\n"
-                "\n"
-                "* Any Channel: flags a pixel when any of red,\n"
-                "  green, and blue is outside it.\n"
-                "* All Channels: flags it only when all three are.\n"
-                "* Luminance: compares the brightness of the pixel.");
+            p.modeComboBox->setTooltip(tooltip("View/ClippingWarningMode"));
             ftk::setScreenshotTag(p.modeComboBox, "View.ClippingWarning.Mode");
 
             p.sliders["Low"] = ftk::FloatEditSlider::create(context);
             p.sliders["Low"]->setDefault(0.F);
             p.sliders["Low"]->getModel()->setRangeSoft(true);
-            p.sliders["Low"]->setTooltip("Pixels below this are covered in magenta.");
+            p.sliders["Low"]->setTooltip(tooltip("View/ClippingWarningLow"));
             ftk::setScreenshotTag(p.sliders["Low"], "View.ClippingWarning.Low");
             p.sliders["High"] = ftk::FloatEditSlider::create(context);
             p.sliders["High"]->setDefault(1.F);
             p.sliders["High"]->getModel()->setRangeSoft(true);
-            p.sliders["High"]->setTooltip("Pixels above this are covered in red.");
+            p.sliders["High"]->setTooltip(tooltip("View/ClippingWarningHigh"));
             ftk::setScreenshotTag(p.sliders["High"], "View.ClippingWarning.High");
 
             p.layout = ftk::FormLayout::create(context);
@@ -1602,7 +1587,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the HUD is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("View/HUD"));
             ftk::setScreenshotTag(p.enabledCheckBox, "View.HUD.Enabled");
 
             const auto enums = models::getHUDItemEnums();

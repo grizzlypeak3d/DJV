@@ -17,6 +17,7 @@ set(HEADERS
     StatusIndicator.h
     StatusIndicatorPopup.h
     TimelinePreview.h
+    Tooltips.h
     SysInfoDialog.h
     ExportQueueWidget.h
     ExportWidget.h
@@ -49,6 +50,7 @@ set(SOURCE
     StatusIndicator.cpp
     StatusIndicatorPopup.cpp
     TimelinePreview.cpp
+    Tooltips.cpp
     StyleWidget.cpp
     SysInfoDialog.cpp
     ExportQueueWidget.cpp
@@ -62,6 +64,14 @@ set(SOURCE
     ViewportBinding.cpp)
 
 add_library(djvUI ${HEADERS} ${HEADERS_PRIVATE} ${SOURCE})
+# The tooltips, from the Markdown files in docs/tooltips, checked against
+# the tooltip("...") names in DJV's sources.
+include(DJVTooltips)
+djv_tooltips(djvUI
+    DIRECTORY ${PROJECT_SOURCE_DIR}/docs/tooltips
+    SOURCES ${PROJECT_SOURCE_DIR}/lib/djv ${PROJECT_SOURCE_DIR}/bin
+    NAMESPACE djv::ui
+    FUNCTION getDJVTooltips)
 # Private when building, so this library's own API is dllexport here and
 # dllimport to everything else. Public when static, which a consumer does
 # have to know: the API then carries no declspec at all.
