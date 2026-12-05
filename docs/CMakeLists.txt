@@ -22,6 +22,8 @@ install(
         PATTERN "*.pyi.txt"
         PATTERN "*.css"
         PATTERN "*.svg"
+        # Compiled in; not part of the installed documentation.
+        PATTERN "tooltips" EXCLUDE
         PATTERN "*.png"
         PATTERN "__pycache__" EXCLUDE)
 
