@@ -47,6 +47,18 @@ shows the declared name followed by "(not in the configuration)". Choose the
 **Input** color space in the **Color** tool, or assign one to the file's
 extension.
 
+## Smart App Control and DJV 3.8.0
+
+With Smart App Control on, installing or uninstalling DJV 3.8.0 can show
+messages that `UserInfo.dll`, `System.dll` or `InstallOptions.dll` were
+blocked; DJV still installs and runs. Uninstalling can leave DJV in the list
+of installed apps, with an uninstaller that fails. To remove the entry, run
+this in PowerShell as an administrator:
+
+```
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\DJV 3.8.0', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DJV 3.8.0'
+```
+
 ## "Open with" on Windows
 
 If choosing DJV in the **Open with** dialog brings the dialog straight back

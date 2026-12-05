@@ -40,6 +40,7 @@
 <h1>Troubleshooting</h1>
 <div class="toc">
 <ul>
+<li><a href="#smart-app-control-and-djv-380">Smart App Control and DJV 3.8.0</a></li>
 <li><a href="#open-with-on-windows">"Open with" on Windows</a></li>
 </ul>
 </div>
@@ -55,6 +56,9 @@
 <pre><code>FTK_DISPLAY_PACED=0 djv</code></pre>
 <p>On older Macs with AMD graphics, such as the 2013 Mac Pro, playback with Metal can flash or hitch; choosing <strong>OpenGL</strong> for the <strong>Renderer</strong> in the <strong>Graphics</strong> section of the <strong>Settings</strong> tool may play more smoothly. The renderer takes effect the next time DJV is started.</p>
 <p>If an image is shown without color management while OCIO is on, the file may declare a color space that the configuration does not have. The <strong>Color</strong> tool shows the declared name followed by "(not in the configuration)". Choose the <strong>Input</strong> color space in the <strong>Color</strong> tool, or assign one to the file's extension.</p>
+<h2 id="smart-app-control-and-djv-380">Smart App Control and DJV 3.8.0</h2>
+<p>With Smart App Control on, installing or uninstalling DJV 3.8.0 can show messages that <code>UserInfo.dll</code>, <code>System.dll</code> or <code>InstallOptions.dll</code> were blocked; DJV still installs and runs. Uninstalling can leave DJV in the list of installed apps, with an uninstaller that fails. To remove the entry, run this in PowerShell as an administrator:</p>
+<pre><code>Remove-Item -Recurse -Force -ErrorAction SilentlyContinue 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\DJV 3.8.0', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DJV 3.8.0'</code></pre>
 <h2 id="open-with-on-windows">"Open with" on Windows</h2>
 <p>If choosing DJV in the <strong>Open with</strong> dialog brings the dialog straight back instead of opening the file, Windows may have an entry for a version of DJV that has been removed. Starting DJV once from the Start menu usually fixes it. If not, clear the entry:</p>
 <pre><code>powershell -NoProfile -Command "Remove-Item -Recurse -Force 'HKCU:\Software\Classes\Applications\djv.exe'"</code></pre>
