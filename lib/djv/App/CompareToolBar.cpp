@@ -3,6 +3,8 @@
 
 #include <djv/App/CompareToolBar.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <tlRender/Timeline/CompareOptions.h>
 
 #include <ftk/UI/ChoiceToolButton.h>
@@ -40,7 +42,7 @@ namespace djv
                 modes.push_back(tmp[labels[i]]);
             }
             auto button = ftk::ChoiceToolButton::create(context, modes);
-            button->getMenuButton()->setTooltip("Choose the compare mode");
+            button->getMenuButton()->setTooltip(ui::tooltip("Compare/Mode"));
             ftk::setScreenshotTag(button->getButton(), "Compare.Mode");
             ftk::setScreenshotTag(button->getMenuButton(), "Compare.ModeMenu");
             addWidget(button);

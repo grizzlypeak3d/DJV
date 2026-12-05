@@ -3,6 +3,8 @@
 
 #include <djv/App/TimelineActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif // __APPLE__
@@ -37,7 +39,7 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCheckCommand(
                 "Minimize",
-                "Minimize the timeline.",
+                ui::tooltip("Timeline/Minimize"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -51,7 +53,7 @@ namespace djv
 
             _addCheckCommand(
                 "FrameView",
-                "Frame the timeline view.",
+                ui::tooltip("Timeline/FrameView"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -65,7 +67,7 @@ namespace djv
 
             _addCheckCommand(
                 "ScrollBars",
-                "Toggle the scroll bars.",
+                ui::tooltip("Timeline/ScrollBars"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -79,7 +81,7 @@ namespace djv
 
             _addCheckCommand(
                 "CompareTimelines",
-                "Show the timeline of each file being compared.",
+                ui::tooltip("Timeline/CompareTimelines"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -93,7 +95,7 @@ namespace djv
 
             _addCheckCommand(
                 "AutoScroll",
-                "Automatically scroll the timeline to the current frame.",
+                ui::tooltip("Timeline/AutoScroll"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -107,7 +109,7 @@ namespace djv
 
             _addCheckCommand(
                 "StopOnScrub",
-                "Stop playback when scrubbing the timeline.",
+                ui::tooltip("Timeline/StopOnScrub"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -121,8 +123,7 @@ namespace djv
 
             _addCheckCommand(
                 "Preview",
-                "Show a preview of the frame under the cursor\n"
-                "when hovering the timeline.",
+                ui::tooltip("Timeline/Preview"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -136,7 +137,7 @@ namespace djv
 
             _addCheckCommand(
                 "Thumbnails",
-                "Toggle the timeline video thumbnails.",
+                ui::tooltip("Timeline/Thumbnails"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -150,7 +151,7 @@ namespace djv
 
             _addCheckCommand(
                 "Waveforms",
-                "Toggle the timeline audio waveforms.",
+                ui::tooltip("Timeline/Waveforms"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -164,7 +165,7 @@ namespace djv
 
             _addCheckCommand(
                 "TrackMedia",
-                "Toggle the timeline video thumbnails and audio waveforms.",
+                ui::tooltip("Timeline/TrackMedia"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -178,7 +179,7 @@ namespace djv
 
             _addCommand(
                 "ThumbnailSizeSmall",
-                "Small timeline thumbnails.",
+                ui::tooltip("Timeline/ThumbnailSizeSmall"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -191,7 +192,7 @@ namespace djv
 
             _addCommand(
                 "ThumbnailSizeMedium",
-                "Medium timeline thumbnails.",
+                ui::tooltip("Timeline/ThumbnailSizeMedium"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -204,7 +205,7 @@ namespace djv
 
             _addCommand(
                 "ThumbnailSizeLarge",
-                "Large timeline thumbnails.",
+                ui::tooltip("Timeline/ThumbnailSizeLarge"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -217,7 +218,7 @@ namespace djv
 
             _addCommand(
                 "WaveformSizeSmall",
-                "Small timeline audio waveforms.",
+                ui::tooltip("Timeline/WaveformSizeSmall"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -230,7 +231,7 @@ namespace djv
 
             _addCommand(
                 "WaveformSizeMedium",
-                "Medium timeline audio waveforms.",
+                ui::tooltip("Timeline/WaveformSizeMedium"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -243,7 +244,7 @@ namespace djv
 
             _addCommand(
                 "WaveformSizeLarge",
-                "Large timeline audio waveforms.",
+                ui::tooltip("Timeline/WaveformSizeLarge"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -256,8 +257,7 @@ namespace djv
 
             _addCommand(
                 "DetectCuts",
-                "Find the cuts in the current file, over the in/out\n"
-                "range, and add a marker at each.",
+                ui::tooltip("Timeline/DetectCuts"),
                 "Without arguments a dialog asks the markers' name and color "
                 "first; with them it runs straight away, e.g. "
                 "{ \"Name\": \"Cut\", \"Color\": [1, 1, 0, 1] }, or {} "
@@ -274,8 +274,7 @@ namespace djv
             auto mainWindowWeak = std::weak_ptr<MainWindow>(mainWindow);
             _addCommand(
                 "Zoom",
-                "Zoom the timeline, in pixels per second, keeping the current "
-                "frame in place; e.g., { \"value\": 100 }.",
+                ui::tooltip("Timeline/Zoom"),
                 [mainWindowWeak](const nlohmann::json& args)
                 {
                     const double value = args.at("value").get<double>();

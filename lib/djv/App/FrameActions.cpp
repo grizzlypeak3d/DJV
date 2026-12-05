@@ -3,6 +3,8 @@
 
 #include <djv/App/FrameActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 
@@ -28,7 +30,7 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCommand(
                 "Start",
-                "Go to the start frame.",
+                ui::tooltip("Frame/Start"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -42,7 +44,7 @@ namespace djv
 
             _addCommand(
                 "End",
-                "Go to the end frame.",
+                ui::tooltip("Frame/End"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -56,7 +58,7 @@ namespace djv
 
             _addCommand(
                 "Prev",
-                "Go to the previous frame.",
+                ui::tooltip("Frame/Prev"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -70,7 +72,7 @@ namespace djv
 
             _addCommand(
                 "PrevX10",
-                "Go to the previous frame X10.",
+                ui::tooltip("Frame/PrevX10"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -84,7 +86,7 @@ namespace djv
 
             _addCommand(
                 "PrevX100",
-                "Go to the previous frame X100.",
+                ui::tooltip("Frame/PrevX100"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -98,7 +100,7 @@ namespace djv
 
             _addCommand(
                 "Next",
-                "Go to the next frame.",
+                ui::tooltip("Frame/Next"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -112,7 +114,7 @@ namespace djv
 
             _addCommand(
                 "NextX10",
-                "Go to the next frame X10.",
+                ui::tooltip("Frame/NextX10"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -126,7 +128,7 @@ namespace djv
 
             _addCommand(
                 "NextX100",
-                "Go to the next frame X100.",
+                ui::tooltip("Frame/NextX100"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -141,7 +143,7 @@ namespace djv
             auto mainWindowWeak = std::weak_ptr<MainWindow>(mainWindow);
             _addCommand(
                 "FocusCurrent",
-                "Set the keyboard focus to the current frame editor.",
+                ui::tooltip("Frame/FocusCurrent"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())

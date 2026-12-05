@@ -3,6 +3,8 @@
 
 #include <djv/App/ColorTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/UI/ColorWidgets.h>
 
@@ -72,8 +74,7 @@ namespace djv
             // same dialog either way.
             p.resetButton = ftk::PushButton::create(context, "Reset");
             p.resetButton->setTooltip(
-                "Reset the color settings to their defaults,\n"
-                "choosing which sections to reset.");
+                ui::tooltip("Color/ResetButton"));
 
             // No scroll area of its own, so the tool stays the height of
             // its sections rather than taking the panel; the panel scrolls.

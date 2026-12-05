@@ -3,6 +3,8 @@
 
 #include <djv/UI/SettingsWidgets.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/DrawUtil.h>
 #include <ftk/UI/Label.h>
 #include <ftk/UI/RowLayout.h>
@@ -67,7 +69,7 @@ namespace djv
             p.clearButton = ftk::ToolButton::create(context, shared_from_this());
             p.clearButton->setIcon("ClearSmall");
             p.clearButton->setAcceptsKeyFocus(false);
-            p.clearButton->setTooltip("Clear the shortcut");
+            p.clearButton->setTooltip(tooltip("Settings/ShortcutClear"));
 
             _widgetUpdate();
 
@@ -316,7 +318,7 @@ namespace djv
             p.settings = settings;
 
             p.searchBox = ftk::SearchBox::create(context);
-            p.searchBox->setTooltip("Search the shortcuts");
+            p.searchBox->setTooltip(tooltip("Settings/ShortcutsSearch"));
             ftk::setScreenshotTag(p.searchBox, "Shortcuts.Search");
 
             // The shortcuts are a table of text, with an editor put over a
@@ -329,8 +331,7 @@ namespace djv
             p.table->setColumnLines(true);
             p.table->setRowLines(true);
             p.table->setTooltip(
-                "Click a shortcut to change it. Each action has a\n"
-                "primary and a secondary shortcut.");
+                tooltip("Settings/Shortcuts"));
             ftk::setScreenshotTag(p.table, "Shortcuts.Table");
 
             p.layout = ftk::VerticalLayout::create(context);

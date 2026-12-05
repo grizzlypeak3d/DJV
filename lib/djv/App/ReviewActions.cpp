@@ -3,6 +3,8 @@
 
 #include <djv/App/ReviewActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 #include <djv/Models/AnnotationsModel.h>
@@ -51,7 +53,7 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCommand(
                 "Open",
-                "Open a review, replacing the current session.",
+                ui::tooltip("Review/Open"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -62,7 +64,7 @@ namespace djv
 
             _addCommand(
                 "Save",
-                "Save the current session as a review.",
+                ui::tooltip("Review/Save"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -73,7 +75,7 @@ namespace djv
 
             _addCommand(
                 "SaveAs",
-                "Save the current session as a new review.",
+                ui::tooltip("Review/SaveAs"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -84,7 +86,7 @@ namespace djv
 
             _addCommand(
                 "Import",
-                "Import an OTIO timeline as a review.",
+                ui::tooltip("Review/Import"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -95,7 +97,7 @@ namespace djv
 
             _addCommand(
                 "Export",
-                "Write the review's markers to an OTIO file.",
+                ui::tooltip("Review/Export"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -106,7 +108,7 @@ namespace djv
 
             _addCommand(
                 "Close",
-                "Close the review and reset to the startup state.",
+                ui::tooltip("Review/Close"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -120,7 +122,7 @@ namespace djv
             // the same as the review tool's own buttons.
             _addCheckCommand(
                 "Draw",
-                "Draw strokes on the frame.",
+                ui::tooltip("Review/Draw"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -187,7 +189,7 @@ namespace djv
 
             _addCheckCommand(
                 "OnionSkin",
-                "Show the drawings on the frames before and after, faded.",
+                ui::tooltip("Review/OnionSkin"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -198,8 +200,7 @@ namespace djv
 
             _addCheckCommand(
                 "Constrain",
-                "Hold shapes square or round, and lines to\n"
-                "multiples of 45 degrees.",
+                ui::tooltip("Review/Constrain"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -210,7 +211,7 @@ namespace djv
 
             _addCheckCommand(
                 "TextBackground",
-                "Draw text on a background, so it reads over any picture.",
+                ui::tooltip("Review/TextBackground"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -221,7 +222,7 @@ namespace djv
 
             _addCheckCommand(
                 "Erase",
-                "Erase the strokes you touch.",
+                ui::tooltip("Review/Erase"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -242,7 +243,7 @@ namespace djv
 
             _addCommand(
                 "Undo",
-                "Undo drawing.",
+                ui::tooltip("Review/Undo"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -253,7 +254,7 @@ namespace djv
 
             _addCommand(
                 "Redo",
-                "Redo drawing.",
+                ui::tooltip("Review/Redo"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -264,7 +265,7 @@ namespace djv
 
             _addCommand(
                 "ClearDrawing",
-                "Remove every stroke on the current frame.",
+                ui::tooltip("Review/ClearDrawing"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -291,8 +292,7 @@ namespace djv
             // survive the marker unification.
             _addCommand(
                 "AddNote",
-                "Open the review tool and add a marker about the\n"
-                "current frame, edited in place.",
+                ui::tooltip("Review/AddNote"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -303,8 +303,7 @@ namespace djv
 
             _addCommand(
                 "AddRange",
-                "Open the review tool and add a marker for the\n"
-                "timeline in/out points, edited in place.",
+                ui::tooltip("Review/AddRange"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -318,7 +317,7 @@ namespace djv
             // them by hand over a long timeline is the slow part.
             _addCommand(
                 "PrevFrame",
-                "Go to the previous frame with a marker or an annotation.",
+                ui::tooltip("Review/PrevFrame"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -329,7 +328,7 @@ namespace djv
 
             _addCommand(
                 "NextFrame",
-                "Go to the next frame with a marker or an annotation.",
+                ui::tooltip("Review/NextFrame"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -433,42 +432,32 @@ namespace djv
             // buttons bind to them, and the shortcut suffix follows the
             // bindings.
             _tooltips["Draw"] =
-                "Draw strokes.";
+                ui::tooltip("Review/DrawMenu");
             _tooltips["Line"] =
-                "Draw lines.\n"
-                "\n"
-                "Shift: a line at a multiple of forty-five degrees.";
+                ui::tooltip("Review/LineMenu");
             _tooltips["Arrow"] =
-                "Draw arrows.\n"
-                "\n"
-                "Shift: an arrow at a multiple of forty-five degrees.";
+                ui::tooltip("Review/ArrowMenu");
             _tooltips["Rectangle"] =
-                "Draw rectangles.\n"
-                "\n"
-                "Shift: constrain to a square.";
+                ui::tooltip("Review/RectangleMenu");
             _tooltips["Ellipse"] =
-                "Draw ellipses.\n"
-                "\n"
-                "Shift: constrain to a circle.";
+                ui::tooltip("Review/EllipseMenu");
             _tooltips["Text"] =
-                "Add text.";
+                ui::tooltip("Review/TextMenu");
             _tooltips["Erase"] =
-                "Erase annotations.";
+                ui::tooltip("Review/EraseMenu");
             _tooltips["Select"] =
-                "Select an annotation to manipulate.";
+                ui::tooltip("Review/SelectMenu");
             _tooltips["OnionSkin"] =
-                "Show annotations on the frames before and after.";
+                ui::tooltip("Review/OnionSkinMenu");
             _tooltips["Constrain"] =
-                "Hold rectangles square, ellipses round, and lines and arrows\n"
-                "to multiples of 45 degrees. Holding Shift while drawing does\n"
-                "the same.";
+                ui::tooltip("Review/ConstrainMenu");
             _tooltips["TextBackground"] =
-                "Draw the text with a background.";
-            _tooltips["ClearDrawing"] = "Remove every stroke on this frame.";
+                ui::tooltip("Review/TextBackgroundMenu");
+            _tooltips["ClearDrawing"] = ui::tooltip("Review/ClearDrawingMenu");
             _tooltips["AddNote"] =
-                "Add a marker for the current frame.";
+                ui::tooltip("Review/AddNoteMenu");
             _tooltips["AddRange"] =
-                "Add a marker for the timeline in/out points.";
+                ui::tooltip("Review/AddRangeMenu");
 
             // Register the shortcuts.
             _addShortcut("Open", "Open review");

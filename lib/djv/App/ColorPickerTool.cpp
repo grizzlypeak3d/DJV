@@ -3,6 +3,8 @@
 
 #include <djv/App/ColorPickerTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 #include <djv/UI/Viewport.h>
@@ -68,9 +70,7 @@ namespace djv
             p.luminanceLabel = ftk::Label::create(context);
             p.luminanceLabel->setFont(ftk::FontType::Mono);
             p.luminanceLabel->setTooltip(
-                "The luminance of the color, in nits.\n"
-                "For a PQ picture it comes from the code values,\n"
-                "and for an SDR picture from the window's white level.");
+                ui::tooltip("Tools/ColorPickerLuminance"));
             ftk::setScreenshotTag(p.luminanceLabel, "ColorPicker.Luminance");
 
             p.pixelLabel = ftk::Label::create(context);

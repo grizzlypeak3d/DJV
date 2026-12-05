@@ -3,6 +3,8 @@
 
 #include <djv/UI/ExportWidgets.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/TimeUnitsModel.h>
 
 #include <tlRender/Timeline/Player.h>
@@ -97,22 +99,13 @@ namespace djv
 
             std::string getFileNameTooltip(models::ExportFileType fileType)
             {
-                std::string out = "The output file name.";
                 switch (fileType)
                 {
-                case models::ExportFileType::Image:
-                    out +=
-                        "\n"
-                        "Frame numbers are specified with # characters (e.g., render.####.tif).\n"
-                        "Numbers are unchanged (e.g., shot_v001.jpg).";
-                    break;
-                case models::ExportFileType::Seq:
-                    out +=
-                        "\nFrame numbers are specified with # characters (e.g., render.####.tif).";
-                    break;
+                case models::ExportFileType::Image: return tooltip("Export/ImageFileName");
+                case models::ExportFileType::Seq: return tooltip("Export/SequenceFileName");
                 default: break;
                 }
-                return out;
+                return tooltip("Export/MovieFileName");
             }
         }
 
@@ -291,7 +284,7 @@ namespace djv
             p.exportButton = ftk::PushButton::create(context, "Export Image");
             ftk::setScreenshotTag(p.exportButton, "Export.ImageExport");
             p.exportButton->setTooltip(
-                "Add an export of the current frame to the queue.");
+                tooltip("Export/ImageExport"));
 
             p.layout = ftk::VerticalLayout::create(context);
 
@@ -493,8 +486,7 @@ namespace djv
             p.exportButton = ftk::PushButton::create(context, "Export Sequence");
             ftk::setScreenshotTag(p.exportButton, "Export.SeqExport");
             p.exportButton->setTooltip(
-                "Add an export of the in/out range as an image sequence\n"
-                "to the queue.");
+                tooltip("Export/SequenceExport"));
 
             p.layout = ftk::VerticalLayout::create(context);
 
@@ -725,8 +717,7 @@ namespace djv
             p.extComboBox = ftk::ComboBox::create(context, p.presetExts);
             p.extComboBox->setHStretch(ftk::Stretch::Expanding);
             p.extComboBox->setTooltip(
-                "The file type to write. Only the types the\n"
-                "preset can write are listed.");
+                tooltip("Export/MovieFileType"));
             ftk::setScreenshotTag(p.extComboBox, "Export.MovieExt");
             p.audioCodecComboBox = ftk::ComboBox::create(context, p.audioCodecs);
             p.audioCodecComboBox->setHStretch(ftk::Stretch::Expanding);
@@ -735,10 +726,7 @@ namespace djv
             p.presetComboBox = ftk::ComboBox::create(context);
             p.presetComboBox->setHStretch(ftk::Stretch::Expanding);
             p.presetComboBox->setTooltip(
-                "What to export. The command line presets use the\n"
-                "FFmpeg application and its encoders, and write\n"
-                "video only: the movie has no audio, whatever the\n"
-                "file had.");
+                tooltip("Export/MoviePreset"));
             ftk::setScreenshotTag(p.presetComboBox, "Export.MoviePreset");
 
             p.audioNoteLabel = ftk::Label::create(context);
@@ -758,7 +746,7 @@ namespace djv
             p.exportButton = ftk::PushButton::create(context, "Export Movie");
             ftk::setScreenshotTag(p.exportButton, "Export.MovieExport");
             p.exportButton->setTooltip(
-                "Add an export of the in/out range as a movie to the queue.");
+                tooltip("Export/MovieExport"));
 
             p.layout = ftk::VerticalLayout::create(context);
 
@@ -1054,16 +1042,12 @@ namespace djv
             // audio reads the same way (DJV #885).
             p.audioCodecComboBox->setTooltip(
                 presetSilent ?
-                "This preset's format has no audio; only the\n"
-                "picture is exported." :
+                tooltip("Export/AudioCodecSilent") :
                 presetCmd ?
-                "The command line presets write video only; the\n"
-                "exported movie has no audio. The presets above\n"
-                "them, with the built-in encoders, write audio too." :
+                tooltip("Export/AudioCodecCommandLine") :
                 (hasAudio ?
-                    "How to encode the audio; \"Auto\" leaves it to the "
-                    "format." :
-                    "The file being exported has no audio."));
+                    tooltip("Export/AudioCodec") :
+                    tooltip("Export/AudioCodecNoAudio")));
 
             // Said in the tool rather than only in the tooltip of the
             // control that is greyed out: audio that the file has and the

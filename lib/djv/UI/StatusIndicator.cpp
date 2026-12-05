@@ -3,6 +3,8 @@
 
 #include <djv/UI/StatusIndicator.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/AudioModel.h>
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/FilesModel.h>
@@ -558,7 +560,7 @@ namespace djv
                 }
                 tooltip += "\n";
             }
-            tooltip += "\nClick to show the options and go to their controls.";
+            tooltip += "\n" + ui::tooltip("Window/StatusIndicatorClick");
             p.button->setLetters(letters, lit);
             p.button->setTooltip(tooltip);
             if (p.popup)

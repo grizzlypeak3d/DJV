@@ -3,6 +3,8 @@
 
 #include <djv/UI/StatusIndicatorPopup.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/Divider.h>
 #include <ftk/UI/GridLayout.h>
 #include <ftk/UI/Label.h>
@@ -86,7 +88,7 @@ namespace djv
                     const std::string id = item.id;
                     auto button = ftk::ToolButton::create(context, item.label, layout);
                     button->setHStretch(ftk::Stretch::Expanding);
-                    button->setTooltip("Show the controls for this option.");
+                    button->setTooltip(tooltip("Window/StatusIndicatorButton"));
                     button->setClickedCallback(
                         [this, id]
                         {

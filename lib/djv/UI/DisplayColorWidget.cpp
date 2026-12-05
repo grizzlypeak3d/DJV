@@ -3,6 +3,8 @@
 
 #include <djv/UI/DisplayColorWidget.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/ComboBox.h>
 #include <ftk/UI/FormLayout.h>
 #include <ftk/UI/Label.h>
@@ -40,20 +42,15 @@ namespace djv
             p.displayComboBox = ftk::ComboBox::create(context);
             p.displayComboBox->setHStretch(ftk::Stretch::Expanding);
             p.displayComboBox->setTooltip(ftk::Format(
-                "The OpenColorIO display for {0}. \"Same as viewport\"\n"
-                "follows the viewport; choose another to color {1}\n"
-                "on its own, for example a PQ display for an HDR monitor\n"
-                "while the viewport stays sRGB.").
-                arg(what).arg(what));
+                tooltip("View/DisplayColorDisplay")).arg(what).arg(what));
             p.viewComboBox = ftk::ComboBox::create(context);
             p.viewComboBox->setHStretch(ftk::Stretch::Expanding);
             p.viewComboBox->setTooltip(ftk::Format(
-                "The OpenColorIO view of {0}'s display.").arg(what));
+                tooltip("View/DisplayColorView")).arg(what));
 
             p.resolvedLabel = ftk::Label::create(context);
             p.resolvedLabel->setTooltip(ftk::Format(
-                "The input color space {0} renders from,\n"
-                "and where it came from.").arg(what));
+                tooltip("View/DisplayColorResolved")).arg(what));
 
             std::string note = ftk::Format(
                 "OpenColorIO is off, so {0} follows the viewport unmanaged. "

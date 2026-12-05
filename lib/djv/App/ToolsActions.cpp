@@ -3,6 +3,8 @@
 
 #include <djv/App/ToolsActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/AnnotationsModel.h>
 #include <djv/Models/SettingsModel.h>
@@ -38,7 +40,7 @@ namespace djv
                 // Register the command.
                 _addCheckCommand(
                     tool.name,
-                    ftk::Format("Toggle the {0} tool.").arg(tool.name),
+                    ftk::Format(ui::tooltip("Tools/Toggle")).arg(tool.name),
                     [appWeak, tool](const nlohmann::json& args)
                     {
                         const bool value = args.at("value").get<bool>();

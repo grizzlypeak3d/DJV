@@ -3,6 +3,8 @@
 
 #include <djv/App/ColorActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/ViewportModel.h>
@@ -101,7 +103,7 @@ namespace djv
             // Giving any of them turns OCIO on unless "value" says not.
             _addCheckCommand(
                 "OCIO",
-                "Toggle whether OCIO is enabled.",
+                ui::tooltip("Color/OCIO"),
                 "Also takes \"config\" (\"Built In\", \"Environment Variable\", "
                 "or \"File\"), \"fileName\", \"input\", \"display\", \"view\", "
                 "and \"look\".",
@@ -148,7 +150,7 @@ namespace djv
 
             _addCheckCommand(
                 "LUT",
-                "Toggle whether the LUT is enabled.",
+                ui::tooltip("Color/LUT"),
                 "Also takes \"fileName\" and \"order\" (\"Post-Config\" or "
                 "\"Pre-Config\").",
                 [appWeak](const nlohmann::json& args)
@@ -177,7 +179,7 @@ namespace djv
 
             _addCheckCommand(
                 "Enabled",
-                "Toggle all of the color settings.",
+                ui::tooltip("Color/Enabled"),
                 [this, appWeak](const nlohmann::json& args)
                 {
                     FTK_P();
@@ -208,7 +210,7 @@ namespace djv
 
             _addCommand(
                 "Reset",
-                "Reset the color settings to their defaults.",
+                ui::tooltip("Color/Reset"),
                 "Takes \"ocio\", \"lut\", \"color\", and \"levels\" to leave a "
                 "section as it is with false; e.g., { \"lut\": false }.",
                 [this, appWeak](const nlohmann::json& args)

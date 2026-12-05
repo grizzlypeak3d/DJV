@@ -153,3 +153,44 @@ Pixels above this are covered in red.
 ## View/HUD
 
 Toggle the HUD / information display.
+
+## View/HDRPicture
+
+How the picture is encoded, SDR or PQ. Choose PQ for a PQ movie with
+OpenColorIO off, or with a PQ display such as Rec.2100-PQ. On a display
+showing HDR, a PQ picture is then shown as HDR. Needs the Metal or Vulkan
+renderer.
+
+## View/HDRWhite
+
+How bright the interface's white is beside a PQ picture, in nits. Used on
+macOS; Windows sets this itself, and on Linux it is 203, the HDR reference
+white.
+
+## View/SecondaryWindow
+
+Open the secondary window: a second view of the picture.
+
+## View/SecondaryMonitor
+
+Show the secondary window as a normal window or full screen on a second
+monitor. Pressing Escape in the secondary window exits full screen.
+
+## View/SecondaryHDR
+
+Whether the window shows the picture as HDR. With a display of its own, it is
+HDR for a PQ display; otherwise it follows the viewport's HDR picture.
+
+## View/DisplayColorDisplay
+
+The OpenColorIO display for {0}. "Same as viewport" follows the viewport;
+choose another to color {1} on its own, for example a PQ display for an HDR
+monitor while the viewport stays sRGB.
+
+## View/DisplayColorView
+
+The OpenColorIO view of {0}'s display.
+
+## View/DisplayColorResolved
+
+The input color space {0} renders from, and where it came from.

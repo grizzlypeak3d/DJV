@@ -3,6 +3,8 @@
 
 #include <djv/App/CompareActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/FilesModel.h>
 #include <djv/Models/TimeUnitsModel.h>
@@ -36,7 +38,7 @@ namespace djv
             // Register the commands.
             _addCommand(
                 "Next",
-                "Go to the next B file.",
+                ui::tooltip("Compare/Next"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -47,7 +49,7 @@ namespace djv
 
             _addCommand(
                 "Prev",
-                "Go to the previous B file.",
+                ui::tooltip("Compare/Prev"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -58,7 +60,7 @@ namespace djv
 
             _addCheckCommand(
                 "B",
-                "Show the B file.",
+                ui::tooltip("Compare/B"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when the command is run by name rather than by
@@ -79,9 +81,7 @@ namespace djv
 
             _addCheckCommand(
                 "Wipe",
-                "Wipe between the A and B files. Drag the dot to\n"
-                "move the wipe and the ring to turn it; hold Shift\n"
-                "while turning to turn it in steps of 45 degrees.",
+                ui::tooltip("Compare/Wipe"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -100,7 +100,7 @@ namespace djv
 
             _addCheckCommand(
                 "Butterfly",
-                "Show the same half of the A and B files, one of them mirrored.",
+                ui::tooltip("Compare/Butterfly"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -119,7 +119,7 @@ namespace djv
 
             _addCheckCommand(
                 "Overlay",
-                "Overlay the A and B files.",
+                ui::tooltip("Compare/Overlay"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -138,7 +138,7 @@ namespace djv
 
             _addCheckCommand(
                 "Difference",
-                "Show the difference between the A and B files.",
+                ui::tooltip("Compare/Difference"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -157,7 +157,7 @@ namespace djv
 
             _addCheckCommand(
                 "Horizontal",
-                "Show the A and B files in a horizontal layout.",
+                ui::tooltip("Compare/Horizontal"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -176,7 +176,7 @@ namespace djv
 
             _addCheckCommand(
                 "Vertical",
-                "Show the A and B files in a vertical layout.",
+                ui::tooltip("Compare/Vertical"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -195,7 +195,7 @@ namespace djv
 
             _addCheckCommand(
                 "Tile",
-                "Show the A and B files in a tiled layout.",
+                ui::tooltip("Compare/Tile"),
                 [appWeak](const nlohmann::json& args)
                 {
                     // Absent when run by name; see the "B" command above.
@@ -214,9 +214,7 @@ namespace djv
 
             _addCheckCommand(
                 "WipeHandles",
-                "Show the wipe's handles. When they are hidden,\n"
-                "the wipe is moved with the mouse binding and\n"
-                "set in the Files tool.",
+                ui::tooltip("Compare/WipeHandles"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -230,7 +228,7 @@ namespace djv
 
             _addCommand(
                 "Relative",
-                "Compare files using relative time.",
+                ui::tooltip("Compare/Relative"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -241,7 +239,7 @@ namespace djv
 
             _addCommand(
                 "Absolute",
-                "Compare files using absolute time.",
+                ui::tooltip("Compare/Absolute"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -256,7 +254,7 @@ namespace djv
             // the same clip (#627).
             _addCommand(
                 "StoreFrame",
-                "Store the current frame for comparison.",
+                ui::tooltip("Compare/StoreFrame"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -286,7 +284,7 @@ namespace djv
 
             _addCommand(
                 "ClearFrameStore",
-                "Clear the frame store.",
+                ui::tooltip("Compare/ClearFrameStore"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())

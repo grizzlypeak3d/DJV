@@ -3,6 +3,8 @@
 
 #include <djv/UI/AboutDialog.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/AppInfoModel.h>
 
 #include <ftk/UI/Divider.h>
@@ -98,8 +100,7 @@ namespace djv
             {
                 licensesButton->setEnabled(false);
                 licensesButton->setTooltip(
-                    "The licenses are installed with the application,\n"
-                    "and this build was not installed.");
+                    tooltip("Help/AboutLicenses"));
             }
             licensesButton->setClickedCallback(
                 [url]

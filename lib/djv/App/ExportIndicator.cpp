@@ -3,6 +3,8 @@
 
 #include <djv/App/ExportIndicator.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/ExportQueue.h>
 #include <djv/Models/SettingsModel.h>
@@ -339,7 +341,7 @@ namespace djv
             {
                 tooltip = _getSummary();
             }
-            setTooltip(tooltip + "\n\nClick to show or hide the export tool.");
+            setTooltip(tooltip + "\n\n" + ui::tooltip("Export/IndicatorClick"));
         }
 
         std::string ExportIndicator::_getSummary() const

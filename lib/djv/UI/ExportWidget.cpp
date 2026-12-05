@@ -3,6 +3,8 @@
 
 #include <djv/UI/ExportWidget.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/ExportQueue.h>
 
 #include <djv/Models/AnnotationsModel.h>
@@ -124,35 +126,24 @@ namespace djv
             // "Source" is the one choice that is not a width, so it is the
             // one that needs saying.
             p.renderSizeComboBox->setTooltip(
-                "\"Source\" is the size of what is being exported,\n"
-                "with no scaling. The presets and \"Width\" scale to\n"
-                "a width, with the height following the aspect\n"
-                "ratio, rounded to an even number for movies.\n"
-                "\n"
-                "\"Custom\" is a width and height typed in, used as\n"
-                "they are.");
+                tooltip("Export/RenderSize"));
             ftk::setScreenshotTag(p.renderSizeComboBox, "Export.RenderSize");
             p.sizeLabel = ftk::Label::create(context);
-            p.sizeLabel->setTooltip("The size the export comes out at.");
+            p.sizeLabel->setTooltip(tooltip("Export/Size"));
             ftk::setScreenshotTag(p.sizeLabel, "Export.Size");
             p.widthEdit = ftk::IntEdit::create(context);
             p.widthEdit->setRange(customSizeMin, customSizeMax);
             p.widthEdit->setTooltip(
-                "The width the export comes out at, used as it is.\n"
-                "A movie's codecs need even numbers; the export\n"
-                "says if the codec cannot take the size.");
+                tooltip("Export/Width"));
             ftk::setScreenshotTag(p.widthEdit, "Export.Width");
             p.heightEdit = ftk::IntEdit::create(context);
             p.heightEdit->setRange(customSizeMin, customSizeMax);
             p.heightEdit->setTooltip(
-                "The height the export comes out at, used as it is.\n"
-                "A movie's codecs need even numbers; the export\n"
-                "says if the codec cannot take the size.");
+                tooltip("Export/Height"));
             ftk::setScreenshotTag(p.heightEdit, "Export.Height");
             p.burnAnnotationsCheckBox = ftk::CheckBox::create(context);
             p.burnAnnotationsCheckBox->setTooltip(
-                "Write the drawings into the picture, on the frames they "
-                "are on.");
+                tooltip("Export/BurnDrawings"));
             ftk::setScreenshotTag(p.burnAnnotationsCheckBox, "Export.BurnAnnotations");
 
             // What kind of export, as tabs across the top: everything

@@ -3,6 +3,8 @@
 
 #include <djv/UI/MagnifyWidget.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/UI/ViewportBinding.h>
 
 #include <djv/Models/ColorModel.h>
@@ -107,7 +109,7 @@ namespace djv
 
             p.viewPosAndZoomCheckBox = ftk::CheckBox::create(context);
             p.viewPosAndZoomCheckBox->setHStretch(ftk::Stretch::Expanding);
-            p.viewPosAndZoomCheckBox->setTooltip("Track the view position and zoom.");
+            p.viewPosAndZoomCheckBox->setTooltip(tooltip("Tools/MagnifyTrackView"));
             ftk::setScreenshotTag(p.viewPosAndZoomCheckBox, "Magnify.ViewPosAndZoom");
 
             p.mouseLabel = ftk::Label::create(context);

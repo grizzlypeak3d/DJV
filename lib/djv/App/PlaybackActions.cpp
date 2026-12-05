@@ -3,6 +3,8 @@
 
 #include <djv/App/PlaybackActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 
 #include <tlRender/UI/TimelineWidget.h>
@@ -31,7 +33,7 @@ namespace djv
             // Register the commands.
             _addCommand(
                 "Stop",
-                "Stop playback.",
+                ui::tooltip("Playback/Stop"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -43,7 +45,7 @@ namespace djv
 
             _addCommand(
                 "Forward",
-                "Start forward playback.",
+                ui::tooltip("Playback/Forward"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -55,7 +57,7 @@ namespace djv
 
             _addCommand(
                 "Reverse",
-                "Start reverse playback.",
+                ui::tooltip("Playback/Reverse"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -67,7 +69,7 @@ namespace djv
 
             _addCommand(
                 "Toggle",
-                "Toggle playback.",
+                ui::tooltip("Playback/Toggle"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -79,7 +81,7 @@ namespace djv
 
             _addCommand(
                 "JumpBack1s",
-                "Jump back 1 second.",
+                ui::tooltip("Playback/JumpBack1s"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -91,7 +93,7 @@ namespace djv
 
             _addCommand(
                 "JumpBack10s",
-                "Jump back 10 seconds.",
+                ui::tooltip("Playback/JumpBack10s"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -103,7 +105,7 @@ namespace djv
 
             _addCommand(
                 "JumpForward1s",
-                "Jump forward 1 second.",
+                ui::tooltip("Playback/JumpForward1s"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -115,7 +117,7 @@ namespace djv
 
             _addCommand(
                 "JumpForward10s",
-                "Jump forward 10 seconds.",
+                ui::tooltip("Playback/JumpForward10s"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -127,7 +129,7 @@ namespace djv
 
             _addCommand(
                 "Loop",
-                "Loop playback continuously.",
+                ui::tooltip("Playback/Loop"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -139,7 +141,7 @@ namespace djv
 
             _addCommand(
                 "Once",
-                "Playback once and stop.",
+                ui::tooltip("Playback/Once"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -151,7 +153,7 @@ namespace djv
 
             _addCommand(
                 "PingPong",
-                "Playback forward and reverse continuously.",
+                ui::tooltip("Playback/PingPong"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -164,8 +166,7 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCheckCommand(
                 "PlayEveryFrame",
-                "Play every frame even when playback cannot keep up\n"
-                "with the speed. Audio is muted when enabled.",
+                ui::tooltip("Playback/PlayEveryFrame"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -180,7 +181,7 @@ namespace djv
 
             _addCommand(
                 "SetInPoint",
-                "Set the playback in point to the current frame.",
+                ui::tooltip("Playback/SetInPoint"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -192,7 +193,7 @@ namespace djv
 
             _addCommand(
                 "ResetInPoint",
-                "Reset the playback in point.",
+                ui::tooltip("Playback/ResetInPoint"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -204,7 +205,7 @@ namespace djv
 
             _addCommand(
                 "SetOutPoint",
-                "Set the playback out point to the current frame.",
+                ui::tooltip("Playback/SetOutPoint"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -216,7 +217,7 @@ namespace djv
 
             _addCommand(
                 "ResetOutPoint",
-                "Reset the playback out point.",
+                ui::tooltip("Playback/ResetOutPoint"),
                 [this](const nlohmann::json&)
                 {
                     FTK_P();
@@ -229,8 +230,7 @@ namespace djv
             // Commands without menu actions, for scripting and automation.
             _addCommand(
                 "Seek",
-                "Seek to a frame, relative to the timeline start; "
-                "e.g., { \"frame\": 100 }.",
+                ui::tooltip("Playback/Seek"),
                 [this](const nlohmann::json& args)
                 {
                     FTK_P();
@@ -245,8 +245,7 @@ namespace djv
 
             _addCommand(
                 "InOutRange",
-                "Set the playback in/out range from inclusive frames relative "
-                "to the timeline start; e.g., { \"in\": 10, \"out\": 50 }.",
+                ui::tooltip("Playback/InOutRange"),
                 [this](const nlohmann::json& args)
                 {
                     FTK_P();

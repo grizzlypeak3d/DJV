@@ -3,6 +3,8 @@
 
 #include <djv/UI/RecentFilesDialog.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/CheckBox.h>
 #include <ftk/UI/ComboBox.h>
 #include <ftk/UI/Divider.h>
@@ -39,7 +41,7 @@ namespace djv
 
                     _searchBox = ftk::SearchBox::create(context);
                     _searchBox->setTooltip(
-                        "Search the recent files, by name or directory.");
+                        tooltip("File/RecentFilesSearch"));
                     ftk::setScreenshotTag(_searchBox, "RecentFiles.Search");
 
                     // The file browser's own option, so the two change
@@ -48,8 +50,7 @@ namespace djv
                         context,
                         ftk::getFileBrowserLayoutLabels());
                     _layoutComboBox->setTooltip(
-                        "How the files are arranged: a list with their\n"
-                        "details, or tiles of larger thumbnails.");
+                        tooltip("File/RecentFilesLayout"));
                     ftk::setScreenshotTag(_layoutComboBox, "RecentFiles.Layout");
 
                     _view = ftk::FileBrowserView::create(
@@ -68,14 +69,12 @@ namespace djv
 
                     _clearButton = ftk::PushButton::create(context, "Clear");
                     _clearButton->setTooltip(
-                        "Forget the recent files, playlists, reviews and "
-                        "directories.");
+                        tooltip("File/RecentFilesClear"));
                     ftk::setScreenshotTag(_clearButton, "RecentFiles.Clear");
                     _clearOnExitCheckBox = ftk::CheckBox::create(context, "Clear on exit");
                     _clearOnExitCheckBox->setChecked(clearOnExit);
                     _clearOnExitCheckBox->setTooltip(
-                        "Forget the recent files, playlists, reviews and\n"
-                        "directories each time the application exits.");
+                        tooltip("File/RecentFilesClearOnExit"));
                     ftk::setScreenshotTag(_clearOnExitCheckBox, "RecentFiles.ClearOnExit");
 
                     _openButton = ftk::PushButton::create(context, "Open");

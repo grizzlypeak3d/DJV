@@ -3,6 +3,8 @@
 
 #include <djv/App/BottomToolBar.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/AudioActions.h>
 #include <djv/App/ExportIndicator.h>
@@ -123,7 +125,7 @@ namespace djv
             ftk::setScreenshotTag(p.loopWidget, "Playback.Loop");
 
             p.playbackShuttle = ftk::ShuttleWidget::create(context);
-            p.playbackShuttle->setTooltip("Playback shuttle. Click and drag to change playback speed.");
+            p.playbackShuttle->setTooltip(ui::tooltip("Window/PlaybackShuttle"));
             ftk::setScreenshotTag(p.playbackShuttle, "Playback.PlaybackShuttle");
 
             actions = frameActions->getActions();
@@ -139,26 +141,26 @@ namespace djv
             p.buttons["NextReview"] = ftk::ToolButton::create(context, actions["NextFrame"]);
 
             p.frameShuttle = ftk::ShuttleWidget::create(context);
-            p.frameShuttle->setTooltip("Frame shuttle. Click and drag to change the current frame.");
+            p.frameShuttle->setTooltip(ui::tooltip("Window/FrameShuttle"));
             ftk::setScreenshotTag(p.frameShuttle, "Playback.FrameShuttle");
 
             auto timeUnitsModel = app->getTimeUnitsModel();
             p.currentTimeEdit = tl::ui::TimeEdit::create(context, timeUnitsModel);
-            p.currentTimeEdit->setTooltip("Current time.");
+            p.currentTimeEdit->setTooltip(ui::tooltip("Window/CurrentTime"));
             ftk::setScreenshotTag(p.currentTimeEdit, "Playback.CurrentFrame");
 
             p.durationLabel = tl::ui::TimeLabel::create(context, timeUnitsModel);
             p.durationLabel->setMarginRole(ftk::SizeRole::MarginSmall);
-            p.durationLabel->setTooltip("Duration of the timeline or the in/out range if set.");
+            p.durationLabel->setTooltip(ui::tooltip("Window/Duration"));
             ftk::setScreenshotTag(p.durationLabel, "Playback.Duration");
 
             p.timeUnitsWidget = tl::ui::TimeUnitsWidget::create(context, timeUnitsModel);
-            p.timeUnitsWidget->setTooltip("Time units.");
+            p.timeUnitsWidget->setTooltip(ui::tooltip("Window/TimeUnits"));
             ftk::setScreenshotTag(p.timeUnitsWidget, "Playback.TimeUnits");
 
             p.speedButton = ftk::ToolButton::create(context);
             p.speedButton->setPopupIcon(true);
-            p.speedButton->setTooltip("Playback speed.");
+            p.speedButton->setTooltip(ui::tooltip("Window/Speed"));
             ftk::setScreenshotTag(p.speedButton, "Playback.Speed");
 
             // The volume is the button's text rather than a label beside it:
@@ -168,7 +170,7 @@ namespace djv
             p.audioButton->setIcon("Volume");
             p.audioButton->setFont(ftk::FontType::Mono);
             p.audioButton->setPopupIcon(true);
-            p.audioButton->setTooltip("Audio volume and controls.");
+            p.audioButton->setTooltip(ui::tooltip("Window/AudioButton"));
 
             p.exportIndicator = ExportIndicator::create(context, app);
             ftk::setScreenshotTag(p.exportIndicator, "Status.Export");

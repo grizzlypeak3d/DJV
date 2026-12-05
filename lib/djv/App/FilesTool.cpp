@@ -3,6 +3,8 @@
 
 #include <djv/App/FilesTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/UI/FrameRangePopup.h>
 
 #include <djv/Models/FilesModel.h>
@@ -173,7 +175,7 @@ namespace djv
             p.wipeHandlesCheckBox = ftk::CheckBox::create(context);
             p.wipeHandlesCheckBox->setHStretch(ftk::Stretch::Expanding);
             p.wipeHandlesCheckBox->setTooltip(
-                "Show the dot that moves the wipe and the ring that turns it.");
+                ui::tooltip("Files/WipeHandles"));
             ftk::setScreenshotTag(p.wipeHandlesCheckBox, "Files.WipeHandles");
 
             p.overlaySlider = ftk::FloatEditSlider::create(context);
@@ -186,21 +188,20 @@ namespace djv
             p.differenceGainSlider->setDefault(1.F);
             p.differenceGainSlider->getModel()->setRangeSoft(true);
             p.differenceGainSlider->setTooltip(
-                "Multiply the difference so that small changes can be seen.");
+                ui::tooltip("Files/DifferenceGain"));
 
             p.compareTimeComboBox = ftk::ComboBox::create(
                 context,
                 models::getCompareTimeLabels());
             p.compareTimeComboBox->setTooltip(
-                "Which frame of each file is shown together: the same frame\n"
-                "counted from the start of each, or the same timecode.");
+                ui::tooltip("Files/CompareTime"));
             p.compareTimeComboBox->setHStretch(ftk::Stretch::Expanding);
             ftk::setScreenshotTag(p.compareTimeComboBox, "Files.CompareTime");
 
             p.sameSizeCheckBox = ftk::CheckBox::create(context);
             p.sameSizeCheckBox->setHStretch(ftk::Stretch::Expanding);
             p.sameSizeCheckBox->setTooltip(
-                "Draw the B files at the same size as the A file.");
+                ui::tooltip("Files/SameSize"));
 
             // The stored frame (Compare > Store Frame), by name, and a button
             // to clear it: the status bar says what is shown, and
@@ -213,7 +214,7 @@ namespace djv
             ftk::setScreenshotTag(p.frameStoreLabel, "Files.FrameStore");
             p.frameStoreClearButton = ftk::ToolButton::create(context, p.frameStoreLayout);
             p.frameStoreClearButton->setIcon("Clear");
-            p.frameStoreClearButton->setTooltip("Clear the frame store.");
+            p.frameStoreClearButton->setTooltip(ui::tooltip("Files/FrameStoreClear"));
 
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::None);
@@ -603,7 +604,7 @@ namespace djv
                         widget.button->setAcceptsKeyFocus(false);
                         widget.button->setChecked(item == a);
                         widget.button->setTooltip(
-                            item->path.get() + "\n\nSet the A file.");
+                            item->path.get() + "\n\n" + ui::tooltip("Files/SetA"));
                         ftk::setScreenshotTag(
                             widget.button,
                             item == a ? "Files.CurrentFile" : "");
@@ -711,7 +712,7 @@ namespace djv
                         widget.layerComboBox->setItems(item->videoLayers);
                         widget.layerComboBox->setCurrentIndex(item->videoLayer);
                         widget.layerComboBox->setVAlign(ftk::VAlign::Center);
-                        widget.layerComboBox->setTooltip("Set the current layer.");
+                        widget.layerComboBox->setTooltip(ui::tooltip("Files/Layer"));
                         // Layer names can be long -- and are, in a multi part
                         // EXR. The menu still shows them whole.
                         // Kept from the end: layer names share a prefix and
@@ -737,7 +738,7 @@ namespace djv
                         widget.mediaReferenceComboBox->setItems(mediaReferenceItems(*item));
                         widget.mediaReferenceComboBox->setCurrentIndex(mediaReferenceIndex(*item));
                         widget.mediaReferenceComboBox->setVAlign(ftk::VAlign::Center);
-                        widget.mediaReferenceComboBox->setTooltip("Set the media reference.");
+                        widget.mediaReferenceComboBox->setTooltip(ui::tooltip("Files/MediaReference"));
                         widget.mediaReferenceComboBox->setElide(12, ftk::ElideMode::Right);
                         widget.mediaReferenceComboBox->setVisible(!item->mediaReferenceKeys.empty());
                         widget.mediaReferenceComboBox->setIndexCallback(
@@ -785,7 +786,7 @@ namespace djv
                                 controlsLayout);
                             widget.rangeButton->setVAlign(ftk::VAlign::Center);
                             widget.rangeButton->setTooltip(
-                                "The frame range of the sequence.");
+                                ui::tooltip("Files/Range"));
 
                             auto buttonWeak =
                                 std::weak_ptr<ftk::ToolButton>(widget.rangeButton);
@@ -812,7 +813,7 @@ namespace djv
                             widget.bButton,
                             i != b.end() ? "Files.BFile" : "");
                         widget.bButton->setVAlign(ftk::VAlign::Center);
-                        widget.bButton->setTooltip("Set the B file(s).");
+                        widget.bButton->setTooltip(ui::tooltip("Files/B"));
                         p.bButtonGroup->addButton(widget.bButton);
 
                         // Breathing room after the "B": the row's edge is

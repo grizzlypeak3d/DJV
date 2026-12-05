@@ -3,6 +3,8 @@
 
 #include <djv/App/AudioTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/AudioModel.h>
 #include <djv/Models/FilesModel.h>
@@ -59,7 +61,7 @@ namespace djv
             FTK_P();
 
             p.deviceComboBox = ftk::ComboBox::create(context);
-            p.deviceComboBox->setTooltip("Audio output device");
+            p.deviceComboBox->setTooltip(ui::tooltip("Audio/Device"));
             ftk::setScreenshotTag(p.deviceComboBox, "Audio.Device");
 
             p.volumeSlider = ftk::IntEditSlider::create(context);
@@ -72,7 +74,7 @@ namespace djv
             ftk::setScreenshotTag(p.muteCheckBox, "Audio.Mute");
 
             p.channelComboBox = ftk::ComboBox::create(context);
-            p.channelComboBox->setTooltip("Audio channel to play");
+            p.channelComboBox->setTooltip(ui::tooltip("Audio/Channel"));
             ftk::setScreenshotTag(p.channelComboBox, "Audio.Channel");
 
             p.syncOffsetSlider = ftk::DoubleEditSlider::create(context);

@@ -3,6 +3,8 @@
 
 #include <djv/UI/DetectCutsDialog.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/ColorSwatch.h>
 #include <ftk/UI/Divider.h>
 #include <ftk/UI/FormLayout.h>
@@ -54,7 +56,7 @@ namespace djv
             p.nameEdit = ftk::LineEdit::create(context);
             p.nameEdit->setText(options.name);
             p.nameEdit->setPlaceholder("None");
-            p.nameEdit->setTooltip("The markers' name. Without one, a marker shows its frame.");
+            p.nameEdit->setTooltip(tooltip("Timeline/DetectCutsName"));
             ftk::setScreenshotTag(p.nameEdit, "DetectCuts.Name");
             p.colorSwatch = ftk::ColorSwatch::create(context);
             p.colorSwatch->setColor(options.color);
@@ -62,7 +64,7 @@ namespace djv
             // A swatch, as the drawing color's, not a bar across the row.
             p.colorSwatch->setSizeRole(ftk::SizeRole::MarginLarge);
             p.colorSwatch->setHAlign(ftk::HAlign::Left);
-            p.colorSwatch->setTooltip("The markers' color.");
+            p.colorSwatch->setTooltip(tooltip("Timeline/DetectCutsColor"));
             ftk::setScreenshotTag(p.colorSwatch, "DetectCuts.Color");
             auto formLayout = ftk::FormLayout::create(context, contents);
             formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);

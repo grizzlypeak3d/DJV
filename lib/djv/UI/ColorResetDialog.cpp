@@ -3,6 +3,8 @@
 
 #include <djv/UI/ColorResetDialog.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/CheckBox.h>
 
 #include <array>
@@ -43,10 +45,9 @@ namespace djv
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "Color"));
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "Levels"));
                     _checkBoxes[0]->setTooltip(
-                        "The configuration, the color spaces, and the\n"
-                        "extension assignments.");
+                        tooltip("Color/ResetButton2"));
                     _checkBoxes[2]->setTooltip(
-                        "The color controls, exposure, and soft clip.");
+                        tooltip("Color/ResetButton22"));
 
                     _resetButton = ftk::PushButton::create(context, "Reset");
                     _cancelButton = ftk::PushButton::create(context, "Cancel");
@@ -74,7 +75,7 @@ namespace djv
                         _checkBoxes[i]->setEnabled(setGroups[i]);
                         if (!setGroups[i])
                         {
-                            _checkBoxes[i]->setTooltip("Already at its defaults.");
+                            _checkBoxes[i]->setTooltip(tooltip("Color/ResetButton222"));
                         }
                         _checkBoxes[i]->setParent(vLayout);
                     }

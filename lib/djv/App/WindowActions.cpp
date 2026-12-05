@@ -3,6 +3,8 @@
 
 #include <djv/App/WindowActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 
@@ -32,7 +34,7 @@ namespace djv
             // Register the commands.
             _addCheckCommand(
                 "FullScreen",
-                "Toggle the window full screen.",
+                ui::tooltip("Window/FullScreen"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -44,7 +46,7 @@ namespace djv
 
             _addCheckCommand(
                 "PresentMode",
-                "Toggle presentation mode.",
+                ui::tooltip("Window/PresentMode"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -56,7 +58,7 @@ namespace djv
 
             _addCheckCommand(
                 "FloatOnTop",
-                "Toggle the window floating on top.",
+                ui::tooltip("Window/FloatOnTop"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -68,7 +70,7 @@ namespace djv
 
             _addCheckCommand(
                 "Secondary",
-                "Toggle the secondary window.",
+                ui::tooltip("Window/Secondary"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -80,7 +82,7 @@ namespace djv
 
             _addCheckCommand(
                 "FileToolBar",
-                "Toggle the file tool bar.",
+                ui::tooltip("Window/FileToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -94,7 +96,7 @@ namespace djv
 
             _addCheckCommand(
                 "CompareToolBar",
-                "Toggle the compare tool bar.",
+                ui::tooltip("Window/CompareToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -108,7 +110,7 @@ namespace djv
 
             _addCheckCommand(
                 "WindowToolBar",
-                "Toggle the window tool bar.",
+                ui::tooltip("Window/WindowToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -122,7 +124,7 @@ namespace djv
 
             _addCheckCommand(
                 "ViewToolBar",
-                "Toggle the view tool bar.",
+                ui::tooltip("Window/ViewToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -136,7 +138,7 @@ namespace djv
 
             _addCheckCommand(
                 "ToolsToolBar",
-                "Toggle the tools tool bar.",
+                ui::tooltip("Window/ToolsToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -150,7 +152,7 @@ namespace djv
 
             _addCheckCommand(
                 "TabBar",
-                "Toggle the tab bar.",
+                ui::tooltip("Window/TabBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -164,7 +166,7 @@ namespace djv
 
             _addCheckCommand(
                 "Timeline",
-                "Toggle the timeline.",
+                ui::tooltip("Window/Timeline"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -178,7 +180,7 @@ namespace djv
 
             _addCheckCommand(
                 "BottomToolBar",
-                "Toggle the bottom tool bar.",
+                ui::tooltip("Window/BottomToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -192,7 +194,7 @@ namespace djv
 
             _addCheckCommand(
                 "StatusToolBar",
-                "Toggle the status tool bar.",
+                ui::tooltip("Window/StatusToolBar"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();
@@ -206,7 +208,7 @@ namespace djv
 
             _addCheckCommand(
                 "Tools",
-                "Toggle the tools panel.",
+                ui::tooltip("Window/Tools"),
                 [appWeak](const nlohmann::json& args)
                 {
                     const bool value = args.at("value").get<bool>();

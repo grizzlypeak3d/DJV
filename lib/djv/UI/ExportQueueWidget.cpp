@@ -3,6 +3,8 @@
 
 #include <djv/UI/ExportQueueWidget.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/ExportQueue.h>
 
 #include <ftk/UI/DrawUtil.h>
@@ -116,7 +118,7 @@ namespace djv
                     _progressBar = ProgressBar::create(context);
                     _openButton = ftk::ToolButton::create(context);
                     _openButton->setIcon("FileOpen");
-                    _openButton->setTooltip("Open the exported file.");
+                    _openButton->setTooltip(tooltip("Export/QueueOpen"));
                     _openButton->setVisible(false);
                     ftk::setScreenshotTag(_openButton, "Export.Queue.Open");
                     // Stop while the export is queued or running, a cross
@@ -198,8 +200,8 @@ namespace djv
                             const bool done = models::isDone(value.status);
                             _button->setIcon(done ? "CloseSmall" : "StopSmall");
                             _button->setTooltip(done ?
-                                "Remove the export from the list." :
-                                "Cancel the export.");
+                                tooltip("Export/QueueRemove") :
+                                tooltip("Export/QueueCancel"));
                         });
                 }
 
@@ -287,13 +289,11 @@ namespace djv
             p.totalLabel = ftk::Label::create(context);
             p.totalLabel->setTextRole(ftk::ColorRole::TextDisabled);
             p.totalLabel->setTooltip(
-                "How long the finished exports on the list took,\n"
-                "added up. Failed and cancelled exports are not\n"
-                "counted.");
+                tooltip("Export/QueueTotal"));
             ftk::setScreenshotTag(p.totalLabel, "Export.Queue.Total");
 
             p.clearButton = ftk::ToolButton::create(context, "Clear");
-            p.clearButton->setTooltip("Remove the exports that have stopped from the list.");
+            p.clearButton->setTooltip(tooltip("Export/QueueClear"));
             ftk::setScreenshotTag(p.clearButton, "Export.Queue.Clear");
 
             // No title: the cards under the export button say what they

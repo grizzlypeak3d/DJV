@@ -3,6 +3,8 @@
 
 #include <djv/App/SettingsTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/UI/SettingsWidgets.h>
 
@@ -168,10 +170,10 @@ namespace djv
 
 
             p.saveButton = ftk::PushButton::create(context, "Save");
-            p.saveButton->setTooltip("Save the settings. Settings are also saved on exit.");
+            p.saveButton->setTooltip(ui::tooltip("Settings/Save"));
 
             p.resetButton = ftk::PushButton::create(context, "Reset");
-            p.resetButton->setTooltip("Restore settings to default values.");
+            p.resetButton->setTooltip(ui::tooltip("Settings/Reset"));
             ftk::setScreenshotTag(p.resetButton, "Settings.Reset");
 
             p.layout = ftk::VerticalLayout::create(context);

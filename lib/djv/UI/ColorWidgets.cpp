@@ -3,6 +3,8 @@
 
 #include <djv/UI/ColorWidgets.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/SettingsKeys.h>
 #include <djv/Models/ViewportModel.h>
@@ -99,7 +101,7 @@ namespace djv
             p.ocioModel = models::OCIOModel::create(context);
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether OCIO is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("Color/OCIO"));
             ftk::setScreenshotTag(p.enabledCheckBox, "Color.OCIO.Enabled");
 
             p.configComboBox = ftk::ComboBox::create(context, tl::getOCIOConfigLabels());
@@ -117,9 +119,7 @@ namespace djv
 
             p.resolvedLabel = ftk::Label::create(context);
             p.resolvedLabel->setTooltip(
-                "The input color space resolved for the current file,\n"
-                "and where it came from. The clips of a timeline are\n"
-                "each resolved from their own media.");
+                tooltip("Color/Resolved"));
             ftk::setScreenshotTag(p.resolvedLabel, "Color.OCIO.Resolved");
 
             p.displayComboBox = ftk::ComboBox::create(context);
@@ -161,23 +161,19 @@ namespace djv
             }
             p.extAddExtComboBox->setHStretch(ftk::Stretch::Expanding);
             p.extAddExtComboBox->setTooltip(
-                "File name extension to assign a color space to.");
+                tooltip("Color/Extension"));
             ftk::setScreenshotTag(p.extAddExtComboBox, "Color.OCIO.ExtAdd");
 
             p.extAddColorSpaceComboBox = ftk::ComboBox::create(context);
             p.extAddColorSpaceComboBox->setHStretch(ftk::Stretch::Expanding);
             p.extAddColorSpaceComboBox->setTooltip(
-                "Color space to assign to the extension.");
+                tooltip("Color/ExtensionColorSpace"));
 
             p.extAddButton = ftk::ToolButton::create(context);
             p.extAddButton->setIcon("AddSmall");
             ftk::setScreenshotTag(p.extAddButton, "Color.OCIO.ExtAddButton");
             p.extAddButton->setTooltip(
-                "Assign the color space to files with the extension.\n"
-                "\n"
-                "The assignments are used when the input color space\n"
-                "is \"Automatic\", and take precedence over the\n"
-                "configuration's file rules.");
+                tooltip("Color/ExtensionAdd"));
 
             p.layout = ftk::VerticalLayout::create(context);
             _setWidget(p.layout);
@@ -403,7 +399,7 @@ namespace djv
 
                     auto removeButton = ftk::ToolButton::create(context, hLayout);
                     removeButton->setIcon("CloseSmall");
-                    removeButton->setTooltip("Remove the assignment.");
+                    removeButton->setTooltip(tooltip("Color/ExtensionRemove"));
                     removeButton->setClickedCallback(
                         [this, ext]
                         {
@@ -441,7 +437,7 @@ namespace djv
             FTK_P();
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether the LUT is enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("Color/LUT"));
             ftk::setScreenshotTag(p.enabledCheckBox, "Color.LUT.Enabled");
 
             p.fileEdit = ftk::FileEdit::create(context);
@@ -454,17 +450,13 @@ namespace djv
                     arg(lutFormatNames[i]).
                     arg(lutFormatExts[i]));
             }
-            p.fileEdit->setTooltip(ftk::Format("Supported LUT formats:\n{0}").arg(ftk::join(s, '\n')));
+            p.fileEdit->setTooltip(ftk::Format(tooltip("Color/LUTFile")).arg(ftk::join(s, '\n')));
             ftk::setScreenshotTag(p.fileEdit, "Color.LUT.File");
 
             p.directionComboBox = ftk::ComboBox::create(context, tl::getLUTDirectionLabels());
             p.directionComboBox->setHStretch(ftk::Stretch::Expanding);
             p.directionComboBox->setTooltip(
-                "The direction the LUT is applied in.\n"
-                "\n"
-                "Forward is the direction the file itself reads. An ICC monitor\n"
-                "profile reads from the monitor's code values, so correcting the\n"
-                "display with one takes Inverse.");
+                tooltip("Color/LUTDirection"));
             ftk::setScreenshotTag(p.directionComboBox, "Color.LUT.Direction");
 
             p.orderComboBox = ftk::ComboBox::create(context, tl::getLUTOrderLabels());
@@ -569,8 +561,7 @@ namespace djv
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
             p.enabledCheckBox->setTooltip(
-                "Toggle whether the color controls, exposure, and\n"
-                "soft clip are enabled.");
+                tooltip("Color/ColorEnabled"));
 
             p.sliders["Add"] = ftk::FloatEditSlider::create(context);
             p.sliders["Add"]->setRange(-1.F, 1.F);
@@ -608,14 +599,13 @@ namespace djv
             p.exposureSlider->setDefault(0.F);
             p.exposureSlider->getModel()->setRangeSoft(true);
             p.exposureSlider->setTooltip(
-                "Adjust the exposure in stops. Each stop doubles\n"
-                "the brightness, and zero leaves the image unchanged.");
+                tooltip("Color/Exposure"));
             ftk::setScreenshotTag(p.exposureSlider, "Color.Controls.Exposure");
 
             p.softClipSlider = ftk::FloatEditSlider::create(context);
             p.softClipSlider->setDefault(0.F);
             p.softClipSlider->setTooltip(
-                "Roll off values approaching white instead of clipping them.");
+                tooltip("Color/SoftClip"));
             ftk::setScreenshotTag(p.softClipSlider, "Color.Controls.SoftClip");
 
             p.layout = ftk::FormLayout::create(context);
@@ -809,7 +799,7 @@ namespace djv
             p.settings = settings;
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip("Toggle whether levels are enabled.");
+            p.enabledCheckBox->setTooltip(tooltip("Color/Levels"));
             ftk::setScreenshotTag(p.enabledCheckBox, "Color.Levels.Enabled");
 
             // The in and out sliders get soft ranges so that values

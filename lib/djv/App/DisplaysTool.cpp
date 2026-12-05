@@ -3,6 +3,8 @@
 
 #include <djv/App/DisplaysTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 
 #include <djv/Models/ColorModel.h>
@@ -86,11 +88,7 @@ namespace djv
                 std::vector<std::string>({ "SDR", "PQ" }));
             p.hdrTransferComboBox->setHStretch(ftk::Stretch::Expanding);
             p.hdrTransferComboBox->setTooltip(
-                "How the picture is encoded, SDR or PQ.\n"
-                "Choose PQ for a PQ movie with OpenColorIO off, or with\n"
-                "a PQ display such as Rec.2100-PQ. On a display showing\n"
-                "HDR, a PQ picture is then shown as HDR.\n"
-                "Needs the Metal or Vulkan renderer.");
+                ui::tooltip("View/HDRPicture"));
             ftk::setScreenshotTag(p.hdrTransferComboBox, "Displays.HDRTransfer");
             p.hdrWhiteEdit = ftk::FloatEdit::create(context);
             p.hdrWhiteEdit->setRange(80.F, 1000.F);
@@ -99,9 +97,7 @@ namespace djv
             p.hdrWhiteEdit->setPrecision(0);
             p.hdrWhiteEdit->setDefault(203.F);
             p.hdrWhiteEdit->setTooltip(
-                "How bright the interface's white is beside a PQ\n"
-                "picture, in nits. Used on macOS; Windows sets this\n"
-                "itself, and on Linux it is 203, the HDR reference white.");
+                ui::tooltip("View/HDRWhite"));
             ftk::setScreenshotTag(p.hdrWhiteEdit, "Displays.HDRWhite");
 #if defined(FTK_GPU)
             const bool hdr = ftk::gpu::isEnabled();
@@ -120,13 +116,11 @@ namespace djv
             // is, and a monitor to fill, and a color of its own.
             p.secondaryCheckBox = ftk::CheckBox::create(context);
             p.secondaryCheckBox->setTooltip(
-                "Open the secondary window: a second view of the picture.");
+                ui::tooltip("View/SecondaryWindow"));
             p.monitorComboBox = ftk::ComboBox::create(context);
             p.monitorComboBox->setHStretch(ftk::Stretch::Expanding);
             p.monitorComboBox->setTooltip(
-                "Show the secondary window as a normal window or full screen\n"
-                "on a second monitor. Pressing Escape in the secondary window\n"
-                "exits full screen.");
+                ui::tooltip("View/SecondaryMonitor"));
             p.secondaryColorWidget = ui::DisplayColorWidget::create(context, "the window");
             ftk::setScreenshotTag(p.secondaryCheckBox, "Displays.Secondary");
             ftk::setScreenshotTag(p.monitorComboBox, "Displays.Monitor");
@@ -144,9 +138,7 @@ namespace djv
             p.secondaryHDRLabel = ftk::Label::create(context);
             p.secondaryHDRLabel->setHStretch(ftk::Stretch::Expanding);
             p.secondaryHDRLabel->setTooltip(
-                "Whether the window shows the picture as HDR.\n"
-                "With a display of its own, it is HDR for a PQ display;\n"
-                "otherwise it follows the viewport's HDR picture.");
+                ui::tooltip("View/SecondaryHDR"));
             p.secondaryHDRLabel->setEnabled(hdr);
             ftk::setScreenshotTag(p.secondaryHDRLabel, "Displays.SecondaryHDR");
             auto secondaryHDRLayout = ftk::FormLayout::create(context, secondaryLayout);

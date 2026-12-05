@@ -3,6 +3,8 @@
 
 #include <djv/App/HelpActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 
@@ -35,7 +37,7 @@ namespace djv
             // Register the commands.
             _addCommand(
                 "Documentation",
-                "Open the documentation in a web browser.",
+                ui::tooltip("Help/Documentation"),
                 [docsURL](const nlohmann::json&)
                 {
                     if (docsURL.empty())
@@ -57,7 +59,7 @@ namespace djv
                 studioURL += "?utm_source=djv-app&utm_medium=help-menu&utm_campaign=djv-studio";
                 _addCommand(
                     "Studio",
-                    "Open the DJV Studio web site in a web browser.",
+                    ui::tooltip("Help/Studio"),
                     [studioURL](const nlohmann::json&)
                     {
                         try
@@ -71,7 +73,7 @@ namespace djv
 
             _addCommand(
                 "About",
-                "Show the about dialog.",
+                ui::tooltip("Help/About"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -82,7 +84,7 @@ namespace djv
 
             _addCommand(
                 "SysInfo",
-                "Show the system information dialog.",
+                ui::tooltip("Help/SysInfo"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -93,7 +95,7 @@ namespace djv
 
             _addCommand(
                 "Tour",
-                "Show a tour of the user interface.",
+                ui::tooltip("Help/Tour"),
                 [mainWindowWeak](const nlohmann::json&)
                 {
                     if (auto mainWindow = mainWindowWeak.lock())
@@ -119,10 +121,7 @@ namespace djv
                 // the item, not the build it was made from.
                 _actions["Documentation"]->setEnabled(false);
                 _tooltips["Documentation"] =
-                    "Open the documentation in a web browser.\n"
-                    "\n"
-                    "Not available: the documentation is only included with\n"
-                    "installed builds.";
+                    ui::tooltip("Help/DocumentationMenu");
             }
             if (!studioURL.empty())
             {
@@ -137,8 +136,7 @@ namespace djv
                 // the shortcuts update does not put the command's plainer
                 // wording back over it.
                 _tooltips["Studio"] =
-                    "Open the web site for DJV Studio,\n"
-                    "the commercial version of DJV.";
+                    ui::tooltip("Help/StudioMenu");
             }
             _actions["About"] = ftk::Action::create(
                 "About",

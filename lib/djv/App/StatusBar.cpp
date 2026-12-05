@@ -3,6 +3,8 @@
 
 #include <djv/App/StatusBar.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/Models/SettingsModel.h>
 #include <djv/Models/ToolsModel.h>
@@ -64,9 +66,7 @@ namespace djv
             p.messagesLabel->setHStretch(ftk::Stretch::Expanding);
             p.messagesLabel->setClipText(true);
             p.messagesLabel->setTooltip(
-                "Display messages.\n"
-                "\n"
-                "Click to show or hide the messages tool.");
+                ui::tooltip("Window/Messages"));
 
             p.infoLabel = ftk::Label::create(context);
             p.infoLabel->setMarginRole(ftk::SizeRole::MarginSmall, ftk::SizeRole::MarginInside);
@@ -308,11 +308,8 @@ namespace djv
         {
             FTK_P();
             const std::string tooltipFormat =
-                "{0}\n"
-                "\n"
-                "Click to show or hide the information tool.";
-            const std::string tooltipDefault =
-                "Display information about the current file.";
+                "{0}\n\n" + ui::tooltip("Window/InformationClick");
+            const std::string tooltipDefault = ui::tooltip("Window/Information");
 
             std::vector<std::string> s;
             s.push_back(ftk::elide(path.getFileName()));

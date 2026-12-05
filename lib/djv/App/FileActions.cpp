@@ -3,6 +3,8 @@
 
 #include <djv/App/FileActions.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <ftk/UI/DialogSystem.h>
 
 #include <djv/App/App.h>
@@ -67,7 +69,7 @@ namespace djv
             auto appWeak = std::weak_ptr<App>(app);
             _addCommand(
                 "Open",
-                "Open a file.",
+                ui::tooltip("File/Open"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -78,7 +80,7 @@ namespace djv
 
             _addCommand(
                 "OpenAudio",
-                "Open a file with separate audio.",
+                ui::tooltip("File/OpenAudio"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -89,7 +91,7 @@ namespace djv
 
             _addCommand(
                 "RecentFiles",
-                "Show the recent files, to search and open from.",
+                ui::tooltip("File/RecentFiles"),
                 "With \"clear\" set to true the recent files, playlists, "
                 "reviews and directories are forgotten instead.",
                 [appWeak](const nlohmann::json& args)
@@ -111,7 +113,7 @@ namespace djv
 
             _addCommand(
                 "OpenPlaylist",
-                "Open a playlist into the file list.",
+                ui::tooltip("File/OpenPlaylist"),
                 "Takes an optional \"fileName\"; without one a file browser is "
                 "shown.",
                 [appWeak](const nlohmann::json& args)
@@ -132,7 +134,7 @@ namespace djv
 
             _addCommand(
                 "SavePlaylist",
-                "Save the file list as a playlist.",
+                ui::tooltip("File/SavePlaylist"),
                 "Takes an optional \"fileName\"; without one a file browser is "
                 "shown.",
                 [appWeak](const nlohmann::json& args)
@@ -153,7 +155,7 @@ namespace djv
 
             _addCommand(
                 "Close",
-                "Close the current file.",
+                ui::tooltip("File/Close"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -164,7 +166,7 @@ namespace djv
 
             _addCommand(
                 "CloseAll",
-                "Close all files.",
+                ui::tooltip("File/CloseAll"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -175,7 +177,7 @@ namespace djv
 
             _addCommand(
                 "Reload",
-                "Reload the current file.",
+                ui::tooltip("File/Reload"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -186,9 +188,7 @@ namespace djv
 
             _addCommand(
                 "ExportStill",
-                "Write a still of the current frame, as the viewport\n"
-                "shows it, into the Export tool's directory in its\n"
-                "image format.",
+                ui::tooltip("File/ExportStill"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -241,7 +241,7 @@ namespace djv
 
             _addCommand(
                 "Next",
-                "Change to the next file.",
+                ui::tooltip("File/Next"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -252,7 +252,7 @@ namespace djv
 
             _addCommand(
                 "Prev",
-                "Change to the previous file.",
+                ui::tooltip("File/Prev"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -263,7 +263,7 @@ namespace djv
 
             _addCommand(
                 "NextMediaReference",
-                "Change to the next media reference.",
+                ui::tooltip("File/NextMediaReference"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -276,10 +276,7 @@ namespace djv
             // timeline happens to use.
             _addCommand(
                 "MediaReference",
-                "Set a file's media reference by name, e.g., { \"key\": \"Proxy\" }; "
-                "\"As Authored\" or an empty key is the references the clips were "
-                "authored with. It is the \"A\" file's unless \"file\" gives the "
-                "index of another in the file list.",
+                ui::tooltip("File/MediaReference"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -321,9 +318,7 @@ namespace djv
 
             _addCommand(
                 "Layer",
-                "Set a file's layer by name or index, e.g., { \"layer\": \"diffuse\" }. "
-                "It is the \"A\" file's unless \"file\" gives the index of another "
-                "in the file list.",
+                ui::tooltip("File/Layer"),
                 [appWeak](const nlohmann::json& args)
                 {
                     if (auto app = appWeak.lock())
@@ -352,7 +347,7 @@ namespace djv
 
             _addCommand(
                 "NextLayer",
-                "Change to the next layer.",
+                ui::tooltip("File/NextLayer"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -363,7 +358,7 @@ namespace djv
 
             _addCommand(
                 "PrevLayer",
-                "Change to the previous layer.",
+                ui::tooltip("File/PrevLayer"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -374,7 +369,7 @@ namespace djv
 
             _addCommand(
                 "Exit",
-                "Exit the application.",
+                ui::tooltip("File/Exit"),
                 [appWeak](const nlohmann::json&)
                 {
                     if (auto app = appWeak.lock())
@@ -398,7 +393,7 @@ namespace djv
                 "Recent Files",
                 _command("RecentFiles"));
             _tooltips["RecentFiles"] =
-                "Show the recent files.";
+                ui::tooltip("File/RecentFilesMenu");
             // The file types are in the labels for someone handed a file who
             // does not know which item opens it (#930).
             _actions["OpenPlaylist"] = ftk::Action::create(
@@ -408,12 +403,12 @@ namespace djv
             // shortcuts update does not put the command's plainer wording
             // back over it.
             _tooltips["OpenPlaylist"] =
-                "Open a \".otio\" file as a list of files.";
+                ui::tooltip("File/OpenPlaylistMenu");
             _actions["SavePlaylist"] = ftk::Action::create(
                 "Save Playlist (.otio)",
                 _command("SavePlaylist"));
             _tooltips["SavePlaylist"] =
-                "Save the file list as a \".otio\" playlist.";
+                ui::tooltip("File/SavePlaylistMenu");
             _actions["Close"] = ftk::Action::create(
                 "Close",
                 "FileClose",
@@ -431,8 +426,7 @@ namespace djv
                 "ExportStill",
                 _command("ExportStill"));
             _tooltips["ExportStill"] =
-                "Write a still of the current frame into the\n"
-                "Export tool's directory.";
+                ui::tooltip("File/ExportStillMenu");
             _actions["Next"] = ftk::Action::create(
                 "Next",
                 "Next",

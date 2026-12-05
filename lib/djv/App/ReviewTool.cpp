@@ -3,6 +3,8 @@
 
 #include <djv/App/ReviewTool.h>
 
+#include <djv/UI/Tooltips.h>
+
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
 #include <djv/App/ReviewActions.h>
@@ -313,7 +315,7 @@ namespace djv
             p.deleteButton = ftk::ToolButton::create(context);
             p.deleteButton->setIcon("Remove");
             p.deleteButton->setTooltip(
-                "Delete the selected or active marker.");
+                ui::tooltip("Review/DeleteMarker"));
             p.deleteButton->setEnabled(false);
             // The delete takes the key focus like any button. Taking it
             // puts down the row focus, and the target falls back to the
@@ -353,7 +355,7 @@ namespace djv
             // set the row height, and a filled swatch reads as a rectangle.
             p.colorSwatch->setVAlign(ftk::VAlign::Center);
             p.colorSwatch->setColor(drawModel->getColor());
-            p.colorSwatch->setTooltip("The stroke colour.");
+            p.colorSwatch->setTooltip(ui::tooltip("Review/StrokeColor"));
 
             // Grouped by space, like the main tool bars: the draw tools, the
             // history, and the clear.
@@ -415,14 +417,13 @@ namespace djv
             p.sizeSlider = ftk::IntEditSlider::create(context);
             p.sizeSlider->setRange(1, 50);
             p.sizeSlider->setValue(static_cast<int>(std::round(drawModel->getSize())));
-            p.sizeSlider->setTooltip("The stroke width, in pixels on an HD picture: twice that on 4K.");
+            p.sizeSlider->setTooltip(ui::tooltip("Review/StrokeWidth"));
             sizeLayout->addRow("Width:", p.sizeSlider);
             p.textSizeSlider = ftk::IntEditSlider::create(context);
             p.textSizeSlider->setRange(8, 400);
             p.textSizeSlider->setValue(static_cast<int>(std::round(drawModel->getTextSize())));
             p.textSizeSlider->setTooltip(
-                "The height of text, in pixels on an HD picture:\n"
-                "twice that on 4K.");
+                ui::tooltip("Review/TextSize"));
             sizeLayout->addRow("Text size:", p.textSizeSlider);
 
             p.textBackgroundCheckBox = ftk::CheckBox::create(context, "Text background", drawingWidget);
@@ -439,16 +440,14 @@ namespace djv
             p.onionSkinFramesEdit->setRange(1, models::onionSkinFramesMax);
             p.onionSkinFramesEdit->setValue(drawModel->getOnionSkinFrames());
             p.onionSkinFramesEdit->setTooltip(
-                "How many frames on either side the onion skin shows, the\n"
-                "nearest strongest.");
+                ui::tooltip("Review/OnionSkinFrames"));
             p.onionSkinModeComboBox = ftk::ComboBox::create(
                 context,
                 models::getOnionSkinModeLabels(),
                 onionSkinLayout);
             p.onionSkinModeComboBox->setCurrentIndex(static_cast<int>(drawModel->getOnionSkinMode()));
             p.onionSkinModeComboBox->setTooltip(
-                "Frames: the frames before and after.\n"
-                "Drawings: the nearest frames with drawings.");
+                ui::tooltip("Review/OnionSkinMode"));
             p.constrainCheckBox = ftk::CheckBox::create(context, "Constrain shapes", drawingWidget);
             p.constrainCheckBox->setChecked(drawModel->isConstrain());
             ftk::setScreenshotTag(p.constrainCheckBox, "Review.Constrain");
@@ -1593,13 +1592,9 @@ namespace djv
                 {
                     button->setTooltip(hasRange ?
                         (isSingleFrame(*marker.range) ?
-                            "Go to the marker's frame.\n\nDouble click to "
-                            "edit the marker." :
-                            "Go to the marker's frames, setting the timeline\n"
-                            "in/out points to them.\n"
-                            "\n"
-                            "Double click to edit the marker.") :
-                        "Double click to edit the marker.");
+                            ui::tooltip("Review/MarkerFrame") :
+                            ui::tooltip("Review/MarkerFrames")) :
+                        ui::tooltip("Review/MarkerEdit"));
                 }
                 const std::string id = marker.id;
                 button->setClickedCallback(
@@ -1648,7 +1643,7 @@ namespace djv
                     // tab order. After setEditable, which opts in.
                     swatch->setAcceptsKeyFocus(false);
                     swatch->setVAlign(ftk::VAlign::Center);
-                    swatch->setTooltip("The marker's color.");
+                    swatch->setTooltip(ui::tooltip("Review/MarkerColor"));
                     swatch->setCallback(
                         [weak, id](const ftk::Color4F& value)
                         {
@@ -1724,16 +1719,15 @@ namespace djv
                             context, app->getTimeUnitsModel(), timeLayout);
                         p.editStart->setValue(range.start_time());
                         p.editStart->setTooltip(single ?
-                            "The marker's frame." :
-                            "The marker's first frame.\n"
-                            "The marker keeps its length.");
+                            ui::tooltip("Review/MarkerStartFrame") :
+                            ui::tooltip("Review/MarkerStart"));
                         ftk::setScreenshotTag(p.editStart, "Review.MarkerStart");
                         if (!single)
                         {
                             p.editEnd = tl::ui::TimeEdit::create(
                                 context, app->getTimeUnitsModel(), timeLayout);
                             p.editEnd->setValue(range.end_time_inclusive());
-                            p.editEnd->setTooltip("The marker's last frame.");
+                            p.editEnd->setTooltip(ui::tooltip("Review/MarkerEnd"));
                             ftk::setScreenshotTag(p.editEnd, "Review.MarkerEnd");
                         }
                         for (const auto& edit : { p.editStart, p.editEnd })
@@ -1779,7 +1773,7 @@ namespace djv
                     p.editName->setFont(ftk::FontType::Bold);
                     p.editName->setPlaceholder("Name");
                     p.editName->setHStretch(ftk::Stretch::Expanding);
-                    p.editName->setTooltip("The marker's name.");
+                    p.editName->setTooltip(ui::tooltip("Review/MarkerName"));
                     ftk::setScreenshotTag(p.editName, "Review.MarkerName");
                     p.editName->setCallback(
                         [weak, id](const std::string& value)
