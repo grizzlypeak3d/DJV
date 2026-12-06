@@ -2,6 +2,7 @@
 
 Changes:
 * Library updates:
+    - FFmpeg 9.1
     - OpenColorIO 2.6.0
     - OpenEXR 3.5.5
     - OpenImageIO 3.2.3
