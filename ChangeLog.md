@@ -9,6 +9,17 @@ Changes:
     - OpenJPH 0.33.0
     - yaml-cpp 0.9.0
     - pystring 1.2.0
+    - SDL 3.4.22
+    - FreeType 2.15.0
+    - zlib 1.4
+    - libjpeg-turbo 3.2.1
+    - LibRaw 0.22.3
+    - aom 3.15.3
+    - SVT-AV1 4.3.1
+    - OpenAPV 1.1.3.0
+    - minizip-ng 4.2.2
+    - lunasvg 3.5.0
+    - Native File Dialog Extended 1.4.1
 
 ## 3.8.1
 
