@@ -6,6 +6,8 @@
 
 #include <ftk/UI/Settings.h>
 
+#include <ftk/Core/String.h>
+
 #include <algorithm>
 
 namespace djv

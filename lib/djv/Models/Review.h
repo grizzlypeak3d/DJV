@@ -5,7 +5,6 @@
 
 #include <djv/Models/Export.h>
 
-#include <djv/Models/SettingsModel.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <tlRender/Timeline/ColorOptions.h>

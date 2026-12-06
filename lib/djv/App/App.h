@@ -12,6 +12,9 @@
 #include <ftk/UI/App.h>
 #include <ftk/Core/ObservableList.h>
 
+// Whole, not forward declared: detectCuts() has a json default argument.
+#include <nlohmann/json.hpp>
+
 #include <filesystem>
 #include <functional>
 #include <optional>

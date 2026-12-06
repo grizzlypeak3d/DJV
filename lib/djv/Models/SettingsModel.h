@@ -27,7 +27,7 @@
 #include <ftk/UI/FileBrowser.h>
 #include <ftk/Core/Observable.h>
 
-#include <nlohmann/json.hpp>
+#include <nlohmann/json_fwd.hpp>
 
 namespace ftk
 {

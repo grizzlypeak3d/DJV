@@ -34,6 +34,8 @@
 
 #include <opentimelineio/version.h>
 
+#include <exception>
+
 namespace djv
 {
     namespace ui
