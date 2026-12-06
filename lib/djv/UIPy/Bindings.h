@@ -29,6 +29,7 @@ namespace djv
         void statusIndicator(nanobind::module_&);
         void sysInfoDialog(nanobind::module_&);
         void magnifyWidget(nanobind::module_&);
+        void scopeWidget(nanobind::module_&);
         void exportWidget(nanobind::module_&);
 
         void uiBind(nanobind::module_&);

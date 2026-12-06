@@ -785,6 +785,31 @@ class ObservableOptionalColor4F(IObservableOptionalColor4F):
     def get(self) -> feather_tk._feather_tk.Color4F | None:
         """Get the value."""
 
+class ImageObserver:
+    """Value observer."""
+    def __init__(self, observable: IObservableImage, callback: Callable[[feather_tk._feather_tk.Image], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
+
+class IObservableImage:
+    """Base class for observable values."""
+    def get(self) -> feather_tk._feather_tk.Image:
+        """Get the value."""
+
+    def getObserversCount(self) -> int:
+        """Get the number of observers."""
+
+class ObservableImage(IObservableImage):
+    """Observable value."""
+    def __init__(self, value: feather_tk._feather_tk.Image | None) -> None: ...
+
+    def setAlways(self, value: feather_tk._feather_tk.Image | None) -> None:
+        """Set the value."""
+
+    def setIfChanged(self, value: feather_tk._feather_tk.Image | None) -> bool:
+        """Set the value only if it has changed."""
+
+    def get(self) -> feather_tk._feather_tk.Image:
+        """Get the value."""
+
 class Viewport(feather_tk._feather_tk.IWidget):
     """
     Draws a Player's current frames, a comparison included, with the OCIO, LUT, image and display options applied, and lets the mouse pan, zoom and wipe. Give it a player and it redraws whenever the player presents a frame. For the same picture without a window, as an image, see OffscreenRender.
@@ -1049,6 +1074,21 @@ class Viewport(feather_tk._feather_tk.IWidget):
     def observeColorSample(self) -> IObservableOptionalColor4F:
         """Observe the color sample. Unset when the position is not over an
         image.
+        """
+
+    @property
+    def scopeSize(self) -> feather_tk._feather_tk.Size2I:
+        """
+        The size of the picture kept for scopes, or a size that is not valid, the default, for none: the whole picture as the viewport draws it, whatever the view, read back for each frame.
+        """
+
+    @scopeSize.setter
+    def scopeSize(self, arg: feather_tk._feather_tk.Size2I, /) -> None: ...
+
+    @property
+    def observeScopePicture(self) -> IObservableImage:
+        """Observe the picture kept for scopes: RGBA_U8 when that is the color
+        buffer and RGBA_F32 otherwise. See drawWaveform().
         """
 
     def pick(self, imagePos: feather_tk._feather_tk.V2I) -> None:

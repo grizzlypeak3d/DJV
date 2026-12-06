@@ -205,6 +205,24 @@ def getLabel(arg: ImageSeqAudio, /) -> str:
     """
 
 @overload
+def getLabel(arg: Scope, /) -> str:
+    """Get an audio information label.
+
+    Get a label.
+
+    Get a grid label.
+    """
+
+@overload
+def getLabel(arg: ScopeScale, /) -> str:
+    """Get an audio information label.
+
+    Get a label.
+
+    Get a grid label.
+    """
+
+@overload
 def getLabel(arg: Playback, /) -> str:
     """Get an audio information label.
 
@@ -298,6 +316,14 @@ def to_string(arg: TimeUnits, /) -> str:
 
 @overload
 def to_string(arg: ImageSeqAudio, /) -> str:
+    """Convert to a string."""
+
+@overload
+def to_string(arg: Scope, /) -> str:
+    """Convert to a string."""
+
+@overload
+def to_string(arg: ScopeScale, /) -> str:
     """Convert to a string."""
 
 @overload
@@ -416,6 +442,20 @@ def from_string(arg0: str, arg1: TimeUnits, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: ImageSeqAudio, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: Scope, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: ScopeScale, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
     this only says whether the string is valid.
@@ -3273,6 +3313,119 @@ def scoreFrames(timeline: Timeline, range: opentimelineio.opentime.TimeRange, op
 def detectCuts(timeline: Timeline, range: opentimelineio.opentime.TimeRange, options: DetectCutsOptions = ...) -> list[opentimelineio.opentime.RationalTime]:
     """
     The times of the frames that are cut to, over a range: the cuts in an edit flattened to one movie or image sequence. Hard cuts only. Reads every frame; give it a timeline of its own.
+    """
+
+class Scope(enum.Enum):
+    """Scopes."""
+    Waveform = 0
+    """The luma down each column, with Rec. 709 weights"""
+
+    RGBWaveform = 1
+    """The red, green and blue channels over one another"""
+
+    RGBParade = 2
+    """The red, green and blue channels side by side"""
+
+    Vectorscope = 3
+    """The chroma, Cb across and Cr up, Rec. 709"""
+
+    Histogram = 4
+    """How many pixels have each value, for each channel"""
+
+def getScopeEnums() -> list[Scope]:
+    """Get every value of Scope."""
+
+class ScopeScale(enum.Enum):
+    """What a scope's values are read as."""
+    Percent = 0
+    """The picture's values as they are, zero to one, labelled 0 to 100."""
+
+    Nits = 1
+    """For a picture encoded for an HDR display, SMPTE ST 2084 (PQ) with Rec.
+    2020 primaries: the values are still drawn as they are, which spaces them
+    as the eye sees them, and labelled with the luminance they stand for, in
+    nits. The waveform's luma is the luminance, with Rec. 2020's weights on the
+    light itself, and the vectorscope's chroma is Rec. 2020's.
+    """
+
+def getScopeScaleEnums() -> list[ScopeScale]:
+    """Get every value of ScopeScale."""
+
+def getScopeScaleMax(scale: ScopeScale) -> float:
+    """
+    The value a scale gives the picture's one: 100, 10000 nits, or the highest code value.
+    """
+
+def drawScope(picture: feather_tk._feather_tk.Image, size: feather_tk._feather_tk.Size2I, scope: Scope, scale: ScopeScale = ScopeScale.Percent) -> feather_tk._feather_tk.Image:
+    """
+    Draw a scope of a picture, an RGBA_U8 or RGBA_F32 image in the values to measure: an RGBA_U8 image of the size, the top row first, brighter where more pixels are. None for a picture of another type.
+    """
+
+class ScopeMark:
+    """A value to mark on a scope, in what the scale is labelled in."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def value(self) -> float: ...
+
+    @value.setter
+    def value(self, arg: float, /) -> None: ...
+
+    @property
+    def label(self) -> str: ...
+
+    @label.setter
+    def label(self, arg: str, /) -> None: ...
+
+    def __eq__(self, arg: ScopeMark, /) -> bool: ...
+
+class ScopeGraticule:
+    """
+    What is drawn over a scope to read it by: lines and labels, from zero to one across and down the scope.
+    """
+
+    def __init__(self) -> None: ...
+
+    @property
+    def lines(self) -> list[tuple[feather_tk._feather_tk.V2F, feather_tk._feather_tk.V2F]]:
+        """Lines, from zero to one across and down the scope."""
+
+    @lines.setter
+    def lines(self, arg: Sequence[tuple[feather_tk._feather_tk.V2F, feather_tk._feather_tk.V2F]], /) -> None: ...
+
+    @property
+    def labels(self) -> list[tuple[feather_tk._feather_tk.V2F, str]]:
+        """Labels and where they are."""
+
+    @labels.setter
+    def labels(self, arg: Sequence[tuple[feather_tk._feather_tk.V2F, str]], /) -> None: ...
+
+    @property
+    def markLines(self) -> list[tuple[feather_tk._feather_tk.V2F, feather_tk._feather_tk.V2F]]:
+        """The lines and labels of the marks, apart from the scale's so that
+        they can be told from it.
+        """
+
+    @markLines.setter
+    def markLines(self, arg: Sequence[tuple[feather_tk._feather_tk.V2F, feather_tk._feather_tk.V2F]], /) -> None: ...
+
+    @property
+    def markLabels(self) -> list[tuple[feather_tk._feather_tk.V2F, str]]: ...
+
+    @markLabels.setter
+    def markLabels(self, arg: Sequence[tuple[feather_tk._feather_tk.V2F, str]], /) -> None: ...
+
+    @property
+    def square(self) -> bool:
+        """Whether the scope is drawn square, as the vectorscope is."""
+
+    @square.setter
+    def square(self, arg: bool, /) -> None: ...
+
+def getScopeGraticule(scope: Scope, scale: ScopeScale = ScopeScale.Percent, marks: Sequence[ScopeMark] = []) -> ScopeGraticule:
+    """
+    The graticule of a scope, with a line for each mark that is on the scale.
     """
 
 class PlayerCacheOptions:

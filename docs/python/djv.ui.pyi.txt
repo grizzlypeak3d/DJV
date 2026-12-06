@@ -282,6 +282,34 @@ class MagnifyWidget(feather_tk._feather_tk.IContainer):
     def setPlayer(self, player: tlrender._tlrender.Player) -> None:
         """Set the player."""
 
+class ScopeWidget(feather_tk._feather_tk.IWidget):
+    """A scope of a picture, with its graticule."""
+
+    def __init__(self, context: feather_tk._feather_tk.Context, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
+
+    @property
+    def scope(self) -> tlrender._tlrender.Scope:
+        """Get the scope."""
+
+    @scope.setter
+    def scope(self, arg: tlrender._tlrender.Scope, /) -> None: ...
+
+    @property
+    def scale(self) -> tlrender._tlrender.ScopeScale:
+        """Get what the values are read as."""
+
+    @scale.setter
+    def scale(self, arg: tlrender._tlrender.ScopeScale, /) -> None: ...
+
+    def setMarks(self, marks: Sequence[tlrender._tlrender.ScopeMark]) -> None:
+        """Set values to mark on the scope, in what the scale is labelled in.
+        """
+
+    def setPicture(self, picture: feather_tk._feather_tk.Image) -> None:
+        """
+        Set the picture the scope is of; see tl.ui.Viewport.observeScopePicture.
+        """
+
 class ExportWidget(feather_tk._feather_tk.IContainer):
     """Export widget."""
     def __init__(self, context: feather_tk._feather_tk.Context, filesModel: djv._djv.models.FilesModel, colorModel: djv._djv.models.ColorModel, viewportModel: djv._djv.models.ViewportModel, settingsModel: djv._djv.models.SettingsModel, timeUnitsModel: djv._djv.models.TimeUnitsModel, annotationsModel: djv._djv.models.AnnotationsModel, exportQueue: djv._djv.models.ExportQueue, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...

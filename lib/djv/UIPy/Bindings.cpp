@@ -32,6 +32,7 @@ namespace djv
             statusIndicator(mUI);
             sysInfoDialog(mUI);
             magnifyWidget(mUI);
+            scopeWidget(mUI);
             exportWidget(mUI);
         }
     }

@@ -11,6 +11,7 @@ set(SOURCE
     Init.cpp
     InfoWidget.cpp
     MagnifyWidget.cpp
+    ScopeWidget.cpp
     SeparateAudioDialog.cpp
     SettingsWidgets.cpp
     SpeedPopup.cpp
