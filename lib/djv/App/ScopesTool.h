@@ -8,9 +8,16 @@
 
 namespace djv
 {
+    namespace ui
+    {
+        class ScopeWidget;
+    }
+
     namespace app
     {
-        //! Scopes tool.
+        //! Scopes tool: a scope of the picture in the viewport. An
+        //! application with scales or sources of its own adds their
+        //! controls with addRow() and sets them on the scope widget.
         class DJV_APP_API_TYPE ScopesTool : public IToolWidget
         {
             FTK_NON_COPYABLE(ScopesTool);
@@ -32,6 +39,14 @@ namespace djv
                 const std::shared_ptr<App>&,
                 const std::shared_ptr<MainWindow>&,
                 const std::shared_ptr<IWidget>& parent = nullptr);
+
+            //! Get the widget that draws the scope.
+            DJV_APP_API const std::shared_ptr<ui::ScopeWidget>& getScopeWidget() const;
+
+            //! Add a row after the built in ones: a label and a control.
+            DJV_APP_API void addRow(
+                const std::string& label,
+                const std::shared_ptr<ftk::IWidget>&);
 
         private:
             FTK_PRIVATE();

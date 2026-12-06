@@ -35,6 +35,7 @@ namespace djv
 
             std::shared_ptr<ui::ScopeWidget> widget;
             std::shared_ptr<ftk::ComboBox> comboBox;
+            std::shared_ptr<ftk::FormLayout> formLayout;
 
             std::shared_ptr<ftk::Observer<std::shared_ptr<ftk::Image> > > pictureObserver;
         };
@@ -75,10 +76,10 @@ namespace djv
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::None);
             p.widget->setParent(layout);
-            auto formLayout = ftk::FormLayout::create(context, layout);
-            formLayout->setMarginRole(ftk::SizeRole::Margin);
-            formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            formLayout->addRow("Scope:", p.comboBox);
+            p.formLayout = ftk::FormLayout::create(context, layout);
+            p.formLayout->setMarginRole(ftk::SizeRole::Margin);
+            p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.formLayout->addRow("Scope:", p.comboBox);
             setVStretch(ftk::Stretch::Expanding);
             layout->setHStretch(ftk::Stretch::Expanding);
             layout->setVStretch(ftk::Stretch::Expanding);
@@ -116,6 +117,18 @@ namespace djv
             {
                 viewport->setScopeSize(ftk::Size2I());
             }
+        }
+
+        const std::shared_ptr<ui::ScopeWidget>& ScopesTool::getScopeWidget() const
+        {
+            return _p->widget;
+        }
+
+        void ScopesTool::addRow(
+            const std::string& label,
+            const std::shared_ptr<ftk::IWidget>& widget)
+        {
+            _p->formLayout->addRow(label, widget);
         }
 
         std::shared_ptr<ScopesTool> ScopesTool::create(

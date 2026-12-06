@@ -38,6 +38,16 @@ namespace djv
             //! Set the scope.
             DJV_UI_API void setScope(tl::Scope);
 
+            //! Get what the values are read as.
+            DJV_UI_API tl::ScopeScale getScale() const;
+
+            //! Set what the values are read as. Percent is the default.
+            DJV_UI_API void setScale(tl::ScopeScale);
+
+            //! Set values to mark on the scope, in what the scale is
+            //! labelled in.
+            DJV_UI_API void setMarks(const std::vector<tl::ScopeMark>&);
+
             //! Set the picture the scope is of; see
             //! tl::ui::Viewport::observeScopePicture().
             DJV_UI_API void setPicture(const std::shared_ptr<ftk::Image>&);
