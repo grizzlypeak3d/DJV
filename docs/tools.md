@@ -13,6 +13,7 @@ and each has a default keyboard shortcut.
 | **Color** | <kbd>F4</kbd> | OpenColorIO, LUTs, and color adjustments |
 | **Color Picker** | <kbd>F5</kbd> | Sample pixel color values |
 | **Magnify** | <kbd>F6</kbd> | Magnify a region of the view |
+| **Scopes** | <kbd>Shift+F6</kbd> | Waveform, RGB parade, vectorscope, and histogram |
 | **Information** | <kbd>F7</kbd> | View file metadata |
 | **Audio** | <kbd>F8</kbd> | Audio output, volume, and sync |
 | **Review** | <kbd>F9</kbd> | Markers and drawn annotations — see [Review](reviews.html) |
@@ -86,6 +87,37 @@ set from **2X** up to **128X**.
 > To inspect exact pixel boundaries, combine the magnifier with the grid: set
 > **Magnify** to **Nearest** in the **View** tool, enable the grid, and set the
 > grid size to `1` (see [View](view.html)).
+
+## Scopes
+
+The **Scopes** tool measures the picture in the view: a waveform, an RGB
+waveform, an RGB parade, a vectorscope, or a histogram, chosen with **Scope**.
+
+Locations: **Tools** menu, **Tools** toolbar
+
+Open it with **Tools > Scopes** (<kbd>Shift+F6</kbd>).
+
+The scope is of the whole picture as it is drawn in the view, whatever the zoom:
+after the color management, the LUT, and the adjustments in the **Color** tool,
+and with a comparison, both pictures as they are arranged.
+
+- **Waveform**: each column of the scope is the luma of that column of the
+  picture, from `0` at the bottom to `100` at the top, brighter where more
+  pixels have the value.
+- **RGB Waveform**: the same for the red, green, and blue channels, drawn over
+  one another. Where the three agree the trace is white.
+- **RGB Parade**: the three channels side by side.
+- **Vectorscope**: each pixel at its chroma, with neutral colors in the middle
+  and more saturated ones further out. The boxes mark red, magenta, blue,
+  cyan, green, and yellow at 75%, and the circle passes through the furthest.
+- **Histogram**: how many pixels have each value, from `0` at the left to `100`
+  at the right, for each channel. The tallest bar between the ends fills the
+  height.
+
+Values below `0` or above `100` are drawn at the ends. Luma and chroma use the
+Rec. 709 weights.
+
+![Scopes tool](assets/scopes-tool.svg)
 
 ## Messages and system log
 

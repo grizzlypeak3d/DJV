@@ -82,6 +82,7 @@ namespace djv
             constexpr const char* informationBellows = "/Information/Bellows";
             constexpr const char* magnifyLevel = "/Magnify/Level";
             constexpr const char* magnifyViewPosAndZoom = "/Magnify/ViewPosAndZoom";
+            constexpr const char* scopesScope = "/Scopes/Scope";
             constexpr const char* timeUnits = "/TimeUnits";
             //! Beside "/TimeUnits", not under it: that one is a value.
             constexpr const char* timeUnitsStartAtZero = "/TimeUnitsStartAtZero";

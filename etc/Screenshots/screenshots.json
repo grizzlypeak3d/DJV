@@ -1173,6 +1173,36 @@
       ]
     },
     {
+      "id": "scopes-tool",
+      "window": {
+        "w": 900,
+        "h": 600,
+        "splitter2": 0.6
+      },
+      "crop": "MainWindow.Tools",
+      "setup": [
+        {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "frame": 88
+        },
+        {
+          "tool": "Scopes"
+        }
+      ],
+      "annotate": [
+        {
+          "id": "Scopes.View",
+          "caption": "The scope"
+        },
+        {
+          "id": "Scopes.Scope",
+          "caption": "Which scope"
+        }
+      ]
+    },
+    {
       "id": "export-tool",
       "window": {
         "w": 900,

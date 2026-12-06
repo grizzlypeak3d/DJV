@@ -945,6 +945,27 @@
         { "click": "Tour.Next" },
         { "expect": "Tour.Title", "visible": false }
       ]
+    },
+    {
+      "id": "scopes",
+      "strict": true,
+      "window": { "w": 1000, "h": 600 },
+      "setup": [
+        { "open": "etc/SampleData/ColorPattern.png" },
+        { "tool": "Scopes" },
+        { "expect": "Scopes.View", "visible": true },
+        { "expect": "Scopes.Scope", "text": "Waveform" },
+        { "click": "Scopes.Scope" },
+        { "key": "Down" },
+        { "key": "Down" },
+        { "key": "Down" },
+        { "key": "Return" },
+        { "expect": "Scopes.Scope", "text": "Vectorscope" },
+        { "command": "View/ZoomIn" },
+        { "command": "View/ZoomIn" },
+        { "command": "View/ZoomIn" },
+        { "expect": "Scopes.Scope", "text": "Vectorscope" }
+      ]
     }
   ]
 }

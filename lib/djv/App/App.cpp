@@ -27,6 +27,7 @@
 #include <djv/App/MainWindow.h>
 #include <djv/App/MessagesTool.h>
 #include <djv/App/ReviewTool.h>
+#include <djv/App/ScopesTool.h>
 #include <djv/App/SecondaryWindow.h>
 #include <djv/App/SettingsTool.h>
 #include <djv/App/SysLogTool.h>
@@ -1561,6 +1562,7 @@ namespace djv
             p.toolWidgetFactory->addTool("Magnify", &MagnifyTool::create);
             p.toolWidgetFactory->addTool("Messages", &MessagesTool::create);
             p.toolWidgetFactory->addTool("Review", &ReviewTool::create);
+            p.toolWidgetFactory->addTool("Scopes", &ScopesTool::create);
             p.toolWidgetFactory->addTool("Settings", &SettingsTool::create);
             p.toolWidgetFactory->addTool("System Log", &SysLogTool::create);
             p.toolWidgetFactory->addTool("View", &ViewTool::create);

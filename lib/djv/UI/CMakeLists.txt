@@ -24,6 +24,7 @@ set(HEADERS
     ExportWidgets.h
     InfoWidget.h
     MagnifyWidget.h
+    ScopeWidget.h
     ViewWidgets.h
     WipeDraw.h
     Viewport.h
@@ -58,6 +59,7 @@ set(SOURCE
     ExportWidgets.cpp
     InfoWidget.cpp
     MagnifyWidget.cpp
+    ScopeWidget.cpp
     ViewWidgets.cpp
     WipeDraw.cpp
     Viewport.cpp

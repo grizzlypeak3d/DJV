@@ -225,6 +225,7 @@ arguments a command takes follow its description.
 | Color | <kbd>F4</kbd> | `Tools/Color` | Toggle the Color tool. |
 | Color Picker | <kbd>F5</kbd> | `Tools/Color Picker` | Toggle the Color Picker tool. |
 | Magnify | <kbd>F6</kbd> | `Tools/Magnify` | Toggle the Magnify tool. |
+| Scopes | <kbd>Shift+F6</kbd> | `Tools/Scopes` | Toggle the Scopes tool. |
 | Information | <kbd>F7</kbd> | `Tools/Information` | Toggle the Information tool. |
 | Audio | <kbd>F8</kbd> | `Tools/Audio` | Toggle the Audio tool. |
 | Review | <kbd>F9</kbd> | `Tools/Review` | Toggle the Review tool. |

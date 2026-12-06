@@ -1,6 +1,8 @@
 ## 3.9.0
 
 Changes:
+* Add a Scopes tool: waveform, RGB waveform, RGB parade, vectorscope, and
+  histogram.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

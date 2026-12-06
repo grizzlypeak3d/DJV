@@ -40,6 +40,7 @@ set(HEADERS
     ReviewActions.h
     ReviewMenu.h
     ReviewTool.h
+    ScopesTool.h
     SecondaryWindow.h
     SettingsTool.h
     StatusBar.h
@@ -107,6 +108,7 @@ set(SOURCE
     ReviewActions.cpp
     ReviewMenu.cpp
     ReviewTool.cpp
+    ScopesTool.cpp
     SecondaryWindow.cpp
     SettingsTool.cpp
     ShellAssociations.cpp
