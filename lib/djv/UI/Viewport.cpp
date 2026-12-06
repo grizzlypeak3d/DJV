@@ -1832,16 +1832,21 @@ namespace djv
             {
                 // Drawn or typed: a new stroke, or the selected text written
                 // again in its place.
-                live = models::LiveStroke{ active[p.strokeSource]->id, *p.strokeTime, p.stroke };
-                if (p.textEditingSelection && p.selection.has_value())
-                {
-                    live->replaces = p.selection->index;
-                }
+                live = models::LiveStroke{
+                    active[p.strokeSource]->id,
+                    *p.strokeTime,
+                    p.stroke,
+                    p.textEditingSelection && p.selection.has_value() ?
+                        std::optional<size_t>(p.selection->index) :
+                        std::nullopt };
             }
             else if (p.selection.has_value() && p.moving.has_value())
             {
-                live = models::LiveStroke{ p.selection->sourceId, p.selection->time, *p.moving };
-                live->replaces = p.selection->index;
+                live = models::LiveStroke{
+                    p.selection->sourceId,
+                    p.selection->time,
+                    *p.moving,
+                    p.selection->index };
             }
             if (live.has_value() || p.liveStrokeOwner)
             {

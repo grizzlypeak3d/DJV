@@ -63,7 +63,7 @@ namespace djv
                 [&changes](const std::optional<models::LiveStroke>&) { ++changes; });
             changes = 0;
 
-            models::LiveStroke live{ "srcA", frame(100), makeStroke(0.F, 0.F, 10.F, 10.F) };
+            models::LiveStroke live{ "srcA", frame(100), makeStroke(0.F, 0.F, 10.F, 10.F), std::nullopt };
             model->setLiveStroke(live);
             FTK_CHECK(1 == changes);
             FTK_CHECK(model->getLiveStroke() == live);
