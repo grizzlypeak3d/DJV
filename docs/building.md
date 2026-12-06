@@ -17,6 +17,10 @@ set(TLRENDER_USD ON CACHE BOOL "")
 
 For the number of build jobs, export `CMAKE_BUILD_PARALLEL_LEVEL`.
 
+Precompiled headers are on by default: the standard library headers are
+compiled once per library rather than once per file. To build without them,
+set `ftk_PCH` to `OFF` in `local.cmake`, or export `FTK_PCH=OFF`.
+
 ## Linux
 
 Requirements: Git, CMake 3.31, and pkg-config.

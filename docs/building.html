@@ -57,6 +57,7 @@ set(TLRENDER_FFMPEG_MINIMAL OFF CACHE BOOL "")
 # requires Python 3.
 set(TLRENDER_USD ON CACHE BOOL "")</code></pre>
 <p>For the number of build jobs, export <code>CMAKE_BUILD_PARALLEL_LEVEL</code>.</p>
+<p>Precompiled headers are on by default: the standard library headers are compiled once per library rather than once per file. To build without them, set <code>ftk_PCH</code> to <code>OFF</code> in <code>local.cmake</code>, or export <code>FTK_PCH=OFF</code>.</p>
 <h2 id="linux">Linux</h2>
 <p>Requirements: Git, CMake 3.31, and pkg-config.</p>
 <h3 id="debian-and-ubuntu">Debian and Ubuntu</h3>
