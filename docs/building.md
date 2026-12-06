@@ -224,11 +224,18 @@ git -C DJV submodule update --init --recursive
 
 Then run the super build script again.
 
+When a dependency changes, for example a new version of FFmpeg, take it out of
+the build, with what is built on it and the files it installed, and build
+again:
+
+```
+python3 DJV/deps/tlRender/etc/SuperBuild/clean.py FFmpeg
+```
+
 A clean build is needed only in some cases:
 
-- When a dependency changes, for example a new version of FFmpeg, or when the
-  compiler is updated: remove `ftk-Release`, `tl-Release`, `build-Release`, and
-  `install-Release`, and build again.
+- When the compiler is updated: remove `ftk-Release`, `tl-Release`,
+  `build-Release`, and `install-Release`, and build again.
 - When an option in `etc/Config/local.cmake` changes: the same, since the
   options apply to the dependencies as well as to DJV.
 - When a build that was working fails to link, or the application misbehaves

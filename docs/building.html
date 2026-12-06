@@ -127,8 +127,10 @@ build-Release\bin\djv\Release\djv DJV\etc\SampleData\BART_2021-02-07.0000.jpg</c
 <pre><code>git -C DJV pull
 git -C DJV submodule update --init --recursive</code></pre>
 <p>Then run the super build script again.</p>
+<p>When a dependency changes, for example a new version of FFmpeg, take it out of the build, with what is built on it and the files it installed, and build again:</p>
+<pre><code>python3 DJV/deps/tlRender/etc/SuperBuild/clean.py FFmpeg</code></pre>
 <p>A clean build is needed only in some cases:</p>
-<ul><li>When a dependency changes, for example a new version of FFmpeg, or when the compiler is updated: remove <code>ftk-Release</code>, <code>tl-Release</code>, <code>build-Release</code>, and <code>install-Release</code>, and build again.</li><li>When an option in <code>etc/Config/local.cmake</code> changes: the same, since the options apply to the dependencies as well as to DJV.</li><li>When a build that was working fails to link, or the application misbehaves after an update: remove <code>build-Release</code> and build again. feather-tk, tlRender, and DJV are all built there, so this takes much less time than the dependencies.</li></ul>
+<ul><li>When the compiler is updated: remove <code>ftk-Release</code>, <code>tl-Release</code>, <code>build-Release</code>, and <code>install-Release</code>, and build again.</li><li>When an option in <code>etc/Config/local.cmake</code> changes: the same, since the options apply to the dependencies as well as to DJV.</li><li>When a build that was working fails to link, or the application misbehaves after an update: remove <code>build-Release</code> and build again. feather-tk, tlRender, and DJV are all built there, so this takes much less time than the dependencies.</li></ul>
 <h2 id="system-packages">System packages</h2>
 <p>On Linux the dependencies can come from the distribution's packages instead of the super build, the way a distribution would package DJV. Ubuntu 26.04 is the first release with all of them, and continuous integration builds this way there.</p>
 <p>Install the packages:</p>
