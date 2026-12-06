@@ -1,3 +1,15 @@
+## 3.9.0
+
+Changes:
+* Library updates:
+    - OpenColorIO 2.6.0
+    - OpenEXR 3.5.5
+    - OpenImageIO 3.2.3
+    - Imath 3.2.3
+    - OpenJPH 0.33.0
+    - yaml-cpp 0.9.0
+    - pystring 1.2.0
+
 ## 3.8.1
 
 Changes:

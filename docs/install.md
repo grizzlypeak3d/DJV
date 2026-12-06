@@ -73,13 +73,13 @@ has installed. How this release compares with the
 |---|---|---|---|
 | Python | 3.12 or newer | 3.13 | 3.13 |
 | C++ | C++20 | C++20 | C++20 |
-| OpenColorIO | 2.5 | 2.5 | 2.6 |
-| OpenEXR | 3.4 | 3.4 | 3.5 |
+| OpenColorIO | 2.6 | 2.5 | 2.6 |
+| OpenEXR | 3.5 | 3.4 | 3.5 |
 | Imath | 3.2 | 3.2 | 3.2 |
 | Linux (glibc) | 2.28 or newer | 2.28 | 2.34 |
 | macOS | 12 or newer | 14 | 14 |
 
-DJV matches CY2026. The Python modules are built for Python's stable ABI, so one
+DJV matches CY2027. The Python modules are built for Python's stable ABI, so one
 install works with 3.12, 3.13 and newer.
 
 The bindings DJV is built from are importable as `djv`, alongside `tlrender` and
