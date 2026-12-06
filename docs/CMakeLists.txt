@@ -80,6 +80,13 @@ install(
     SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/Nav.cmake
     COMPONENT docs)
 
+# The page generators and their checks read and write the same files, so
+# they run one at a time: a check reading a page as it is written fails.
+get_property(_djv_job_pools GLOBAL PROPERTY JOB_POOLS)
+if(NOT _djv_job_pools MATCHES "(^|;)docs=")
+    set_property(GLOBAL APPEND PROPERTY JOB_POOLS docs=1)
+endif()
+
 # The same, written into the pages in the repository, along with the table of
 # contents on the pages that carry one. Not part of the build: it edits the
 # sources, and what is in the repository is what is published.
@@ -88,7 +95,8 @@ add_custom_target(djvDocsNav
         -DNAV_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DNAV_LIST=${CMAKE_CURRENT_SOURCE_DIR}/nav.txt
         -P ${CMAKE_CURRENT_SOURCE_DIR}/Nav.cmake
-    COMMENT "Documentation navigation")
+    COMMENT "Documentation navigation"
+    JOB_POOL docs)
 set_target_properties(djvDocsNav PROPERTIES FOLDER docs)
 
 # The command line page, from the application's own help, into the
@@ -109,7 +117,8 @@ if(DJV_PROGRAMS)
             -DNAV_LIST=${CMAKE_CURRENT_SOURCE_DIR}/nav.txt
             -P ${CMAKE_CURRENT_SOURCE_DIR}/Nav.cmake
         DEPENDS djv
-        COMMENT "Documentation command line page")
+        COMMENT "Documentation command line page"
+        JOB_POOL docs)
     set_target_properties(djvDocsHelp PROPERTIES FOLDER docs)
     add_custom_target(djvDocsHelpCheck
         COMMAND ${CMAKE_COMMAND}
@@ -119,7 +128,8 @@ if(DJV_PROGRAMS)
             -DHELP_CHECK=ON
             -P ${CMAKE_CURRENT_SOURCE_DIR}/Help.cmake
         DEPENDS djv
-        COMMENT "Documentation command line page check")
+        COMMENT "Documentation command line page check"
+        JOB_POOL docs)
     set_target_properties(djvDocsHelpCheck PROPERTIES FOLDER docs)
 endif()
 
@@ -151,7 +161,8 @@ if(Python3_Interpreter_FOUND)
             -DNAV_DIR=${CMAKE_CURRENT_SOURCE_DIR}
             -DNAV_LIST=${CMAKE_CURRENT_SOURCE_DIR}/nav.txt
             -P ${CMAKE_CURRENT_SOURCE_DIR}/Nav.cmake
-        COMMENT "Documentation pages from their Markdown")
+        COMMENT "Documentation pages from their Markdown"
+        JOB_POOL docs)
     set_target_properties(djvDocsPages PROPERTIES FOLDER docs)
     # And what the pages say about the application against the actions
     # reference: the menu items, the commands and the links they name.
@@ -159,7 +170,8 @@ if(Python3_Interpreter_FOUND)
         ${DJV_DOCS_PAGES_CHECKS}
         COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/checkdocs.py
             ${CMAKE_CURRENT_SOURCE_DIR}
-        COMMENT "Documentation pages check")
+        COMMENT "Documentation pages check"
+        JOB_POOL docs)
     set_target_properties(djvDocsPagesCheck PROPERTIES FOLDER docs)
 
     # The actions reference, from the application's own list
@@ -170,7 +182,8 @@ if(Python3_Interpreter_FOUND)
                 $<TARGET_FILE:djv> ${CMAKE_CURRENT_BINARY_DIR}
                 ${CMAKE_CURRENT_SOURCE_DIR}/actions.md
             DEPENDS djv
-            COMMENT "Documentation actions reference")
+            COMMENT "Documentation actions reference"
+            JOB_POOL docs)
         add_dependencies(djvDocsPages djvDocsActions)
         set_target_properties(djvDocsActions PROPERTIES FOLDER docs)
         add_custom_target(djvDocsActionsCheck
@@ -178,7 +191,8 @@ if(Python3_Interpreter_FOUND)
                 $<TARGET_FILE:djv> ${CMAKE_CURRENT_BINARY_DIR}
                 ${CMAKE_CURRENT_SOURCE_DIR}/actions.md
             DEPENDS djv
-            COMMENT "Documentation actions reference check")
+            COMMENT "Documentation actions reference check"
+            JOB_POOL docs)
         set_target_properties(djvDocsActionsCheck PROPERTIES FOLDER docs)
     endif()
 endif()
@@ -194,13 +208,15 @@ if(DJV_PYTHON AND Python3_Interpreter_FOUND)
     add_custom_target(djvDocsPythonStubs
         COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/pythonstubs.py
             ${CMAKE_CURRENT_SOURCE_DIR}/python ${DJV_DOCS_STUB_SEARCH}
-        COMMENT "Documentation Python API reference")
+        COMMENT "Documentation Python API reference"
+        JOB_POOL docs)
     add_dependencies(djvDocsPythonStubs _djv_stub)
     set_target_properties(djvDocsPythonStubs PROPERTIES FOLDER docs)
     add_custom_target(djvDocsPythonStubsCheck
         COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/pythonstubs.py --check
             ${CMAKE_CURRENT_SOURCE_DIR}/python ${DJV_DOCS_STUB_SEARCH}
-        COMMENT "Documentation Python API reference check")
+        COMMENT "Documentation Python API reference check"
+        JOB_POOL docs)
     add_dependencies(djvDocsPythonStubsCheck _djv_stub)
     set_target_properties(djvDocsPythonStubsCheck PROPERTIES FOLDER docs)
     # The feather-tk and tlRender stubs too, where they are built here: the
@@ -222,5 +238,6 @@ add_custom_target(djvDocsNavCheck
         -DNAV_LIST=${CMAKE_CURRENT_SOURCE_DIR}/nav.txt
         -DNAV_CHECK=ON
         -P ${CMAKE_CURRENT_SOURCE_DIR}/Nav.cmake
-    COMMENT "Documentation navigation check")
+    COMMENT "Documentation navigation check"
+    JOB_POOL docs)
 set_target_properties(djvDocsNavCheck PROPERTIES FOLDER docs)
