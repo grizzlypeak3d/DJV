@@ -32,6 +32,7 @@ namespace djv
             std::weak_ptr<ui::Viewport> viewport;
             std::shared_ptr<ftk::Settings> settings;
             tl::Scope scope = tl::Scope::Waveform;
+            bool viewportSource = true;
 
             std::shared_ptr<ui::ScopeWidget> widget;
             std::shared_ptr<ftk::ComboBox> comboBox;
@@ -101,7 +102,11 @@ namespace djv
                 mainWindow->getViewport()->observeScopePicture(),
                 [this](const std::shared_ptr<ftk::Image>& value)
                 {
-                    _p->widget->setPicture(value);
+                    FTK_P();
+                    if (p.viewportSource)
+                    {
+                        p.widget->setPicture(value);
+                    }
                 });
         }
 
@@ -122,6 +127,27 @@ namespace djv
         const std::shared_ptr<ui::ScopeWidget>& ScopesTool::getScopeWidget() const
         {
             return _p->widget;
+        }
+
+        bool ScopesTool::hasViewportSource() const
+        {
+            return _p->viewportSource;
+        }
+
+        void ScopesTool::setViewportSource(bool value)
+        {
+            FTK_P();
+            if (value == p.viewportSource)
+                return;
+            p.viewportSource = value;
+            if (auto viewport = p.viewport.lock())
+            {
+                viewport->setScopeSize(value ? pictureSize : ftk::Size2I());
+            }
+            if (!value)
+            {
+                p.widget->setPicture(nullptr);
+            }
         }
 
         void ScopesTool::addRow(

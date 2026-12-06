@@ -43,6 +43,15 @@ namespace djv
             //! Get the widget that draws the scope.
             DJV_APP_API const std::shared_ptr<ui::ScopeWidget>& getScopeWidget() const;
 
+            //! Get whether the scope is of the viewport's picture.
+            DJV_APP_API bool hasViewportSource() const;
+
+            //! Set whether the scope is of the viewport's picture, the
+            //! default. An application with another source turns this off
+            //! and gives the scope widget its pictures; the viewport then
+            //! keeps none for scopes.
+            DJV_APP_API void setViewportSource(bool);
+
             //! Add a row after the built in ones: a label and a control.
             DJV_APP_API void addRow(
                 const std::string& label,
