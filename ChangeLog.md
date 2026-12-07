@@ -30,6 +30,10 @@ Changes:
     - libpng 1.6.59
     - expat 2.11.0
 
+Fixes:
+* Fix for no timecode in movies exported with the FFmpeg command line
+  presets: H.264, H.265, VP9, and AV1 (#996).
+
 ## 3.8.0
 
 Changes:
