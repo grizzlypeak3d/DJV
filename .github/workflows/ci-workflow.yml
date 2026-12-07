@@ -918,6 +918,44 @@ jobs:
         Write-Host $command
         "DJV_NSIS_SIGN_COMMAND=$command" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
+    # NSIS's own plugin DLLs (System, UserInfo and the rest) are embedded in
+    # the installer and the uninstaller, and unpacked to the temporary folder
+    # while they run. Unsigned, Smart App Control blocks them and says so
+    # (found 2026-12-04). Signed where NSIS is installed, before the
+    # packaging step, the copies embedded are the signed ones.
+    - name: Sign the NSIS plugins
+      if: env.SIGN == 'true'
+      shell: pwsh
+      run: |
+        $root = Join-Path $env:LOCALAPPDATA 'ArtifactSigning'
+        $signtool = Get-ChildItem $root -Recurse -Filter signtool.exe |
+          Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+        $dlib = Get-ChildItem $root -Recurse -Filter Azure.CodeSigning.Dlib.dll |
+          Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+        $metadata = Join-Path $env:RUNNER_TEMP 'signing-metadata.json'
+        $makensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+        $nsis = if ($makensis) { Split-Path $makensis.Source } else {
+          Join-Path ${env:ProgramFiles(x86)} 'NSIS' }
+        $plugins = Join-Path $nsis 'Plugins'
+        if (-not (Test-Path $plugins)) {
+          Write-Host "::error::No NSIS plugins at $plugins"
+          exit 1
+        }
+        Get-ChildItem $plugins -Recurse -Filter *.dll | ForEach-Object {
+          if ((Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid') {
+            & $signtool.FullName sign /fd SHA256 `
+              /tr http://timestamp.acs.microsoft.com /td SHA256 `
+              /dlib $dlib.FullName /dmdf $metadata $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          $s = Get-AuthenticodeSignature $_.FullName
+          Write-Host $_.FullName.Substring($plugins.Length + 1) $s.Status
+          if ($s.Status -ne 'Valid') {
+            Write-Host "::error::Not signed: $($_.FullName)"
+            exit 1
+          }
+        }
+
     - name: Package
       shell: cmd
       run: |

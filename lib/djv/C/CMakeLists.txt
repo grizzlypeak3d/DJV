@@ -11,10 +11,13 @@ target_link_libraries(djvC PUBLIC djvModels djvUI tlRender::tlC)
 set_target_properties(djvC PROPERTIES FOLDER lib)
 set_target_properties(djvC PROPERTIES PUBLIC_HEADER "${HEADERS}")
 
+# Development files only: nothing an installed application runs links it,
+# so the packages leave it out.
 install(
     TARGETS djvC
-    ARCHIVE DESTINATION lib
-    PUBLIC_HEADER DESTINATION include/djv/C)
+    ARCHIVE DESTINATION lib COMPONENT dev
+    PUBLIC_HEADER DESTINATION include/djv/C COMPONENT dev)
 install(
     FILES module.modulemap
-    DESTINATION include/djv/C)
+    DESTINATION include/djv/C
+    COMPONENT dev)
