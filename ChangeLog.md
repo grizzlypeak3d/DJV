@@ -6,6 +6,9 @@ Changes:
     - expat 2.11.0
 
 Fixes:
+* Fix for straight alpha read as premultiplied from PNG, TIFF, and the other
+  formats read with OpenImageIO: the color under alpha 0 was black, and soft
+  edges were too dark (#993).
 * Fix for no timecode in movies exported with the FFmpeg command line
   presets: H.264, H.265, VP9, and AV1 (#996).
 
