@@ -353,7 +353,7 @@ namespace djv
         std::string StatusBar::_getTool(const ftk::V2I& pos) const
         {
             std::string out;
-            for (const std::string& tool : { "Messages", "Information" })
+            for (const char* tool : { "Messages", "Information" })
             {
                 const ftk::Box2I box = _getToolBox(tool);
                 if (box.isValid() && ftk::contains(box, pos))
