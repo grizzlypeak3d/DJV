@@ -20,14 +20,12 @@ namespace djv
         {
             models::DisplayColorLists lists;
             models::DisplayColor color;
-            std::string resolvedInput;
-            bool ocioEnabled = true;
+            models::ColorChain chain;
             std::function<void(const models::DisplayColor&)> callback;
 
             std::shared_ptr<ftk::ComboBox> displayComboBox;
             std::shared_ptr<ftk::ComboBox> viewComboBox;
             std::shared_ptr<ftk::Label> resolvedLabel;
-            std::shared_ptr<ftk::Label> offLabel;
             std::shared_ptr<ftk::FormLayout> layout;
         };
 
@@ -48,23 +46,14 @@ namespace djv
             p.viewComboBox->setTooltip(ftk::Format(
                 tooltip("View/DisplayColorView")).arg(what));
 
-            p.resolvedLabel = ftk::Label::create(context);
-            p.resolvedLabel->setTooltip(ftk::Format(
-                tooltip("View/DisplayColorResolved")).arg(what));
-
-            std::string note = ftk::Format(
-                "OpenColorIO is off, so {0} follows the viewport unmanaged. "
-                "Picking a display turns it on for {1} alone.").arg(what).arg(what);
-            p.offLabel = ftk::Label::create(context, note);
-            p.offLabel->setWrapToFit(true);
-            p.offLabel->setWrap(40);
-
             p.layout = ftk::FormLayout::create(context);
             p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.resolvedLabel = createColorChainLabel(context);
+            p.resolvedLabel->setTooltip(ftk::Format(
+                tooltip("View/DisplayColorResolved")).arg(what));
             p.layout->addRow("Display:", p.displayComboBox);
             p.layout->addRow("View:", p.viewComboBox);
             p.layout->addRow("Resolved:", p.resolvedLabel);
-            p.layout->addRow(std::string(), p.offLabel);
             _setWidget(p.layout);
 
             // The first item is the viewport's display, which is no display
@@ -100,6 +89,16 @@ namespace djv
                 });
 
             _widgetUpdate();
+        }
+
+        std::shared_ptr<ftk::Label> createColorChainLabel(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<ftk::IWidget>& parent)
+        {
+            auto out = ftk::Label::create(context, parent);
+            out->setWrap(30);
+            out->setWrapToFit(true);
+            return out;
         }
 
         DisplayColorWidget::DisplayColorWidget() :
@@ -141,21 +140,12 @@ namespace djv
             _widgetUpdate();
         }
 
-        void DisplayColorWidget::setResolvedInput(const std::string& value)
+        void DisplayColorWidget::setChain(const models::ColorChain& value)
         {
             FTK_P();
-            if (value == p.resolvedInput)
+            if (value == p.chain)
                 return;
-            p.resolvedInput = value;
-            _widgetUpdate();
-        }
-
-        void DisplayColorWidget::setOCIOEnabled(bool value)
-        {
-            FTK_P();
-            if (value == p.ocioEnabled)
-                return;
-            p.ocioEnabled = value;
+            p.chain = value;
             _widgetUpdate();
         }
 
@@ -180,11 +170,7 @@ namespace djv
                 (p.lists.views.empty() ? -1 : 0));
             // The viewport's view goes with the viewport's display.
             p.viewComboBox->setEnabled(own);
-            p.resolvedLabel->setText(p.resolvedInput);
-            p.layout->setRowVisible(
-                p.resolvedLabel,
-                !p.resolvedInput.empty() && (p.ocioEnabled || own));
-            p.layout->setRowVisible(p.offLabel, !p.ocioEnabled && !own);
+            p.resolvedLabel->setText(models::getLabel(p.chain));
         }
     }
 }

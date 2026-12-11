@@ -8,6 +8,7 @@
 #include <djv/Models/SettingsKeys.h>
 
 #include <ftk/UI/Settings.h>
+#include <ftk/Core/Path.h>
 
 #include <nlohmann/json.hpp>
 
@@ -45,6 +46,103 @@ namespace djv
                 out.display = color.display;
                 out.view = color.view;
                 out.enabled = true;
+            }
+            return out;
+        }
+
+        ColorChain getColorChain(
+            const tl::OCIOOptions& options,
+            const std::string& resolvedInput,
+            const tl::LUTOptions& lut,
+            const DisplayColor& color)
+        {
+            ColorChain out;
+            const tl::OCIOOptions applied = applyDisplayColor(options, color);
+            out.managed = applied.enabled;
+            if (out.managed)
+            {
+                out.input = resolvedInput;
+                // A timeline's clips resolve one by one in the render, so
+                // it has no input of its own and is managed all the same.
+                out.unresolved =
+                    applied.input.empty() &&
+                    !resolvedInput.empty() &&
+                    resolvedInput != "Per clip";
+                out.look = applied.look;
+                out.display = applied.display;
+                out.view = applied.view;
+            }
+            if (lut.enabled && !lut.fileName.empty())
+            {
+                out.lut = ftk::Path(lut.fileName).getFileName();
+                out.lutFirst = tl::LUTOrder::PreConfig == lut.order;
+            }
+            return out;
+        }
+
+        std::vector<std::string> getLabels(const ColorChain& value)
+        {
+            std::vector<std::string> out;
+            const std::string lut = !value.lut.empty() ? "LUT: " + value.lut : std::string();
+            if (!lut.empty() && value.lutFirst)
+            {
+                out.push_back(lut);
+            }
+            if (value.managed && !value.unresolved)
+            {
+                if (!value.input.empty())
+                {
+                    out.push_back(value.input);
+                }
+                if (!value.look.empty())
+                {
+                    out.push_back("Look: " + value.look);
+                }
+                if (!value.display.empty())
+                {
+                    out.push_back(value.display + " / " + value.view);
+                }
+            }
+            else
+            {
+                if (value.unresolved)
+                {
+                    out.push_back(value.input);
+                    out.push_back("Not color managed");
+                }
+                else
+                {
+                    out.push_back("OpenColorIO is off");
+                }
+            }
+            if (!lut.empty() && !value.lutFirst)
+            {
+                out.push_back(lut);
+            }
+            if (!value.signal.empty() || !value.hdr.empty())
+            {
+                out.push_back(
+                    value.signal +
+                    (!value.signal.empty() && !value.hdr.empty() ? ", " : "") +
+                    value.hdr);
+            }
+            for (size_t i = 1; i < out.size(); ++i)
+            {
+                out[i] = "\xe2\x86\x92 " + out[i];
+            }
+            return out;
+        }
+
+        std::string getLabel(const ColorChain& value)
+        {
+            std::string out;
+            for (const auto& label : getLabels(value))
+            {
+                if (!out.empty())
+                {
+                    out += "\n";
+                }
+                out += label;
             }
             return out;
         }
@@ -92,8 +190,12 @@ namespace djv
             std::shared_ptr<ftk::Observable<DisplayColor> > secondaryColor;
             std::shared_ptr<ftk::Observable<DisplayColorLists> > secondaryLists;
             std::shared_ptr<ftk::Observable<std::optional<tl::HDR_EOTF> > > secondaryHDRTransfer;
+            std::shared_ptr<ftk::Observable<ColorChain> > viewportChain;
+            std::shared_ptr<ftk::Observable<ColorChain> > secondaryChain;
 
             std::shared_ptr<ftk::Observer<tl::OCIOOptions> > ocioOptionsObserver;
+            std::shared_ptr<ftk::Observer<std::string> > resolvedInputObserver;
+            std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutOptionsObserver;
         };
 
         void DisplaysModel::_init(
@@ -115,6 +217,8 @@ namespace djv
             p.secondaryColor = ftk::Observable<DisplayColor>::create();
             p.secondaryLists = ftk::Observable<DisplayColorLists>::create();
             p.secondaryHDRTransfer = ftk::Observable<std::optional<tl::HDR_EOTF> >::create();
+            p.viewportChain = ftk::Observable<ColorChain>::create();
+            p.secondaryChain = ftk::Observable<ColorChain>::create();
 
             if (p.colorModel)
             {
@@ -124,6 +228,20 @@ namespace djv
                     {
                         _secondaryUpdate();
                     });
+                p.resolvedInputObserver = ftk::Observer<std::string>::create(
+                    p.colorModel->observeResolvedInputAlways(),
+                    [this](const std::string&)
+                    {
+                        _chainUpdate();
+                    },
+                    ftk::ObserverAction::Suppress);
+                p.lutOptionsObserver = ftk::Observer<tl::LUTOptions>::create(
+                    p.colorModel->observeLUTOptions(),
+                    [this](const tl::LUTOptions&)
+                    {
+                        _chainUpdate();
+                    },
+                    ftk::ObserverAction::Suppress);
             }
             _secondaryUpdate();
         }
@@ -206,6 +324,31 @@ namespace djv
             return _p->secondaryLists;
         }
 
+        std::shared_ptr<ftk::IObservable<ColorChain> > DisplaysModel::observeViewportChain() const
+        {
+            return _p->viewportChain;
+        }
+
+        std::shared_ptr<ftk::IObservable<ColorChain> > DisplaysModel::observeSecondaryChain() const
+        {
+            return _p->secondaryChain;
+        }
+
+        void DisplaysModel::_chainUpdate()
+        {
+            FTK_P();
+            if (!p.colorModel)
+            {
+                return;
+            }
+            const tl::OCIOOptions& options = p.colorModel->observeResolvedOCIOOptions()->get();
+            const std::string& input = p.colorModel->observeResolvedInputAlways()->get();
+            const tl::LUTOptions& lut = p.colorModel->getLUTOptions();
+            p.viewportChain->setIfChanged(getColorChain(options, input, lut));
+            p.secondaryChain->setIfChanged(
+                getColorChain(options, input, lut, p.secondaryColor->get()));
+        }
+
         void DisplaysModel::_secondaryUpdate()
         {
             FTK_P();
@@ -235,6 +378,7 @@ namespace djv
                 hdrTransfer = data.hdr ? tl::HDR_EOTF::ST2084 : tl::HDR_EOTF::SDR;
             }
             p.secondaryHDRTransfer->setIfChanged(hdrTransfer);
+            _chainUpdate();
         }
     }
 }

@@ -46,6 +46,7 @@ namespace djv
                 const std::shared_ptr<IWidget>& checkWidget = nullptr);
 
         private:
+            void _chainUpdate();
             void _secondaryHDRUpdate();
             void _monitorsUpdate();
 

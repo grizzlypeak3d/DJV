@@ -508,7 +508,13 @@
         { "expect": "Displays.HDRTransfer", "visible": true },
         { "expect": "Displays.HDRTransfer", "enabled": false },
         { "expect": "Displays.HDRWhite", "enabled": false },
-        { "expect": "Displays.SecondaryHDR", "text": "SDR, as the viewport" }
+        { "expect": "Displays.SecondaryHDR", "text": "SDR, same as viewport" },
+        { "expect": "Displays.OCIO", "checked": false },
+        { "expect": "Displays.ViewportResolved", "text": "OpenColorIO is off" },
+        { "click": "Displays.OCIO" },
+        { "expect": "Displays.OCIO", "checked": true },
+        { "expect": "Displays.ViewportDisplay", "visible": true },
+        { "expect": "Displays.ViewportResolved", "contains": " / " }
       ]
     },
     {

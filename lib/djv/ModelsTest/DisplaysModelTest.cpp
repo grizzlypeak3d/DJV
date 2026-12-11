@@ -74,6 +74,83 @@ namespace djv
             models::SecondaryDisplay read;
             models::from_json(json, read);
             FTK_CHECK(secondary == read);
+
+            // The path the picture takes to a place, as it is said: the
+            // input, the look, and the display and view, a step a line.
+            const std::string arrow = "\xe2\x86\x92 ";
+            using Labels = std::vector<std::string>;
+            tl::OCIOOptions managed = off;
+            managed.enabled = true;
+            managed.input = "ACEScg";
+            managed.look = "Show";
+            tl::LUTOptions lut;
+            models::ColorChain chain = models::getColorChain(managed, "ACEScg (file)", lut);
+            FTK_CHECK(chain.managed);
+            FTK_CHECK((Labels{
+                "ACEScg (file)",
+                arrow + "Look: Show",
+                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+            FTK_CHECK(
+                "ACEScg (file)\n" + arrow + "Look: Show\n" + arrow + "sRGB / ACES 2.0" ==
+                models::getLabel(chain));
+
+            // OpenColorIO off is said, and a place with a display of its own
+            // is color managed all the same. The input is resolved whether
+            // or not OpenColorIO is on, as the color model's options have
+            // it.
+            tl::OCIOOptions resolvedOff = off;
+            resolvedOff.input = "ACEScg";
+            chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
+            FTK_CHECK(!chain.managed);
+            FTK_CHECK((Labels{ "OpenColorIO is off" }) == models::getLabels(chain));
+            chain = models::getColorChain(
+                resolvedOff, "ACEScg (file)", lut, { "Rec.2100-PQ", "Un-tone-mapped" });
+            FTK_CHECK(chain.managed);
+            FTK_CHECK((Labels{
+                "ACEScg (file)",
+                arrow + "Rec.2100-PQ / Un-tone-mapped" }) == models::getLabels(chain));
+
+            // The LUT is where it is applied, after the configuration or
+            // before it, and applies with OpenColorIO off as well.
+            lut.enabled = true;
+            lut.fileName = "/luts/grade.cube";
+            lut.order = tl::LUTOrder::PostConfig;
+            chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
+            FTK_CHECK((Labels{
+                "OpenColorIO is off",
+                arrow + "LUT: grade.cube" }) == models::getLabels(chain));
+            lut.order = tl::LUTOrder::PreConfig;
+            chain = models::getColorChain(managed, "ACEScg (file)", lut);
+            FTK_CHECK((Labels{
+                "LUT: grade.cube",
+                arrow + "ACEScg (file)",
+                arrow + "Look: Show",
+                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+            lut = tl::LUTOptions();
+
+            // A file that declares a color space the configuration does not
+            // have is not color managed; a timeline, whose clips resolve one
+            // by one, is.
+            tl::OCIOOptions automatic = managed;
+            automatic.input.clear();
+            automatic.look.clear();
+            chain = models::getColorChain(automatic, "XYZ (not in the configuration)", lut);
+            FTK_CHECK(chain.unresolved);
+            FTK_CHECK((Labels{
+                "XYZ (not in the configuration)",
+                arrow + "Not color managed" }) == models::getLabels(chain));
+            chain = models::getColorChain(automatic, "Per clip", lut);
+            FTK_CHECK(!chain.unresolved);
+            FTK_CHECK((Labels{
+                "Per clip",
+                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+
+            // What a screen is sent and told comes last.
+            chain.signal = "2160p 24";
+            chain.hdr = "HDR (PQ)";
+            FTK_CHECK(arrow + "2160p 24, HDR (PQ)" == models::getLabels(chain).back());
+            chain.signal.clear();
+            FTK_CHECK(arrow + "HDR (PQ)" == models::getLabels(chain).back());
         }
 
         void DisplaysModelTest::_model()
@@ -108,6 +185,28 @@ namespace djv
                 FTK_CHECK(tl::HDR_EOTF::ST2084 == model->observeSecondaryHDRTransfer()->get());
                 model->setSecondaryColor({ "sRGB - Display", "" });
                 FTK_CHECK(tl::HDR_EOTF::SDR == model->observeSecondaryHDRTransfer()->get());
+
+                // With OpenColorIO off the viewport is not color managed,
+                // and the window with a display of its own is; turned on,
+                // the viewport is as well, and a LUT is on both paths.
+                FTK_CHECK(!model->observeViewportChain()->get().managed);
+                FTK_CHECK(model->observeSecondaryChain()->get().managed);
+                FTK_CHECK("sRGB - Display" == model->observeSecondaryChain()->get().display);
+                tl::OCIOOptions options = colorModel->getOCIOOptions();
+                options.enabled = true;
+                colorModel->setOCIOOptions(options);
+                FTK_CHECK(model->observeViewportChain()->get().managed);
+                FTK_CHECK(!model->observeViewportChain()->get().display.empty());
+                tl::LUTOptions lut;
+                lut.enabled = true;
+                lut.fileName = "grade.cube";
+                colorModel->setLUTOptions(lut);
+                FTK_CHECK("grade.cube" == model->observeViewportChain()->get().lut);
+                FTK_CHECK("grade.cube" == model->observeSecondaryChain()->get().lut);
+                colorModel->setLUTOptions(tl::LUTOptions());
+                options.enabled = false;
+                colorModel->setOCIOOptions(options);
+                FTK_CHECK(!model->observeViewportChain()->get().managed);
 #endif // TLRENDER_OCIO
 
                 // A display the configuration does not have follows the

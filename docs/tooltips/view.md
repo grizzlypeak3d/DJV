@@ -179,13 +179,14 @@ monitor. Pressing Escape in the secondary window exits full screen.
 ## View/SecondaryHDR
 
 Whether the window shows the picture as HDR. With a display of its own, it is
-HDR for a PQ display; otherwise it follows the viewport's HDR picture.
+HDR for a PQ display; otherwise it is the same as the viewport's HDR picture.
 
 ## View/DisplayColorDisplay
 
-The OpenColorIO display for {0}. "Same as viewport" follows the viewport;
+The OpenColorIO display for {0}. "Same as viewport" uses the viewport's;
 choose another to color {1} on its own, for example a PQ display for an HDR
-monitor while the viewport stays sRGB.
+monitor while the viewport stays sRGB. With OpenColorIO off, choosing a
+display turns it on for {1} alone.
 
 ## View/DisplayColorView
 
@@ -193,4 +194,16 @@ The OpenColorIO view of {0}'s display.
 
 ## View/DisplayColorResolved
 
-The input color space {0} renders from, and where it came from.
+The path the picture takes to {0}: the input color space and where it came
+from, the look, the display and view, the LUT where it is applied, and
+whether the screen is told the picture is HDR.
+
+## View/ViewportDisplay
+
+The OpenColorIO display for the viewport. The same setting as the Color
+tool's.
+
+## View/ViewportView
+
+The OpenColorIO view of the viewport's display. The same setting as the Color
+tool's.

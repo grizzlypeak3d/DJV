@@ -8,6 +8,7 @@
 #include <djv/Models/DisplaysModel.h>
 
 #include <ftk/UI/IContainer.h>
+#include <ftk/UI/Label.h>
 
 #include <functional>
 
@@ -48,13 +49,9 @@ namespace djv
             //! Set the color chosen.
             DJV_UI_API void setColor(const models::DisplayColor&);
 
-            //! Set the input color space it renders from, and where it came
-            //! from; shown while it is color managed at all.
-            DJV_UI_API void setResolvedInput(const std::string&);
-
-            //! Set whether the viewport color manages: when it does not, a
-            //! place following it does not either, which is said.
-            DJV_UI_API void setOCIOEnabled(bool);
+            //! Set the path the picture takes to the place, said in the
+            //! Resolved row under the display and view.
+            DJV_UI_API void setChain(const models::ColorChain&);
 
             //! Set the callback for a color chosen.
             DJV_UI_API void setCallback(const std::function<void(const models::DisplayColor&)>&);
@@ -64,5 +61,12 @@ namespace djv
 
             FTK_PRIVATE();
         };
+
+        //! A label for the path the picture takes to a place
+        //! (models::getLabel()), for a form's Resolved row: a step a line,
+        //! wrapped to the width it is given.
+        DJV_UI_API std::shared_ptr<ftk::Label> createColorChainLabel(
+            const std::shared_ptr<ftk::Context>&,
+            const std::shared_ptr<ftk::IWidget>& parent = nullptr);
     }
 }

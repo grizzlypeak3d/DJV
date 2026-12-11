@@ -78,6 +78,65 @@ namespace djv
             bool operator == (const SecondaryDisplay&) const = default;
         };
 
+        //! The path the picture takes to a place it is shown, for saying
+        //! it in that place's section: what the file is, what is applied
+        //! on the way, and what the screen is given.
+        struct DJV_MODELS_API_TYPE ColorChain
+        {
+            //! Whether the place is color managed: OpenColorIO is on, or it
+            //! has a display of its own.
+            bool managed = false;
+
+            //! The input color space and where it came from, as the color
+            //! model says it ("ACEScg (file)", "Per clip"); empty with no
+            //! file open.
+            std::string input;
+
+            //! Whether the file declares a color space the configuration
+            //! does not have, so the picture is shown as it is.
+            bool unresolved = false;
+
+            //! The look, or empty for none.
+            std::string look;
+
+            //! The display and view the place is given.
+            std::string display;
+            std::string view;
+
+            //! The LUT's file name, or empty for none, and whether it is
+            //! applied before the configuration rather than after.
+            std::string lut;
+            bool lutFirst = false;
+
+            //! What a video output is sent, where that is said: its mode
+            //! and pixel type.
+            std::string signal;
+
+            //! What the screen is told of HDR, or empty where the picture
+            //! is SDR: "HDR (PQ)".
+            std::string hdr;
+
+            bool operator == (const ColorChain&) const = default;
+        };
+
+        //! The chain a place is given, from the viewport's options with
+        //! the input resolved (ColorModel::observeResolvedOCIOOptions()),
+        //! the input as it is said (observeResolvedInputAlways()), the LUT,
+        //! and the place's own display and view as the configuration has
+        //! them (validateDisplayColor()), or none for the viewport's.
+        DJV_MODELS_API ColorChain getColorChain(
+            const tl::OCIOOptions&,
+            const std::string& resolvedInput,
+            const tl::LUTOptions&,
+            const DisplayColor& = DisplayColor());
+
+        //! The chain as it is said, a step a line, each after the first
+        //! led by an arrow.
+        DJV_MODELS_API std::vector<std::string> getLabels(const ColorChain&);
+
+        //! The chain as one text, the steps on lines of their own.
+        DJV_MODELS_API std::string getLabel(const ColorChain&);
+
         DJV_MODELS_API void to_json(nlohmann::json&, const DisplayColor&);
         DJV_MODELS_API void from_json(const nlohmann::json&, DisplayColor&);
         DJV_MODELS_API void to_json(nlohmann::json&, const SecondaryDisplay&);
@@ -155,8 +214,16 @@ namespace djv
             //! from.
             DJV_MODELS_API std::shared_ptr<ftk::IObservable<DisplayColorLists> > observeSecondaryLists() const;
 
+            //! Observe the path the picture takes to the viewport, and to
+            //! the secondary window. What each screen is told (the signal)
+            //! is the application's to add: whether a window is HDR is the
+            //! renderer's to say.
+            DJV_MODELS_API std::shared_ptr<ftk::IObservable<ColorChain> > observeViewportChain() const;
+            DJV_MODELS_API std::shared_ptr<ftk::IObservable<ColorChain> > observeSecondaryChain() const;
+
         private:
             void _secondaryUpdate();
+            void _chainUpdate();
 
             FTK_PRIVATE();
         };

@@ -9,6 +9,7 @@
 
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/DisplaysModel.h>
+#include <djv/Models/OCIOModel.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <djv/UI/DisplayColorWidget.h>
@@ -21,6 +22,7 @@
 #include <ftk/UI/Label.h>
 #include <ftk/UI/RowLayout.h>
 #include <ftk/UI/ScreenshotTag.h>
+#include <ftk/Core/Format.h>
 #if defined(FTK_GPU)
 #include <ftk/GPU/System.h>
 #endif // FTK_GPU
@@ -39,6 +41,18 @@ namespace djv
             std::shared_ptr<ftk::VerticalLayout> layout;
             std::shared_ptr<ftk::FormGroup> formGroup;
 
+            //! A model of its own for the viewport's display and view, in
+            //! step with the color model's options, as the Color tool's.
+            std::shared_ptr<models::OCIOModel> ocioModel;
+            models::ColorChain viewportChain;
+            models::ColorChain secondaryChain;
+            bool hdr = false;
+            tl::HDR_EOTF hdrTransfer = tl::HDR_EOTF::SDR;
+
+            std::shared_ptr<ftk::CheckBox> ocioCheckBox;
+            std::shared_ptr<ftk::Label> viewportResolvedLabel;
+            std::shared_ptr<ftk::ComboBox> displayComboBox;
+            std::shared_ptr<ftk::ComboBox> viewComboBox;
             std::vector<tl::HDR_EOTF> hdrTransfers;
             std::shared_ptr<ftk::ComboBox> hdrTransferComboBox;
             std::shared_ptr<ftk::FloatEdit> hdrWhiteEdit;
@@ -51,6 +65,10 @@ namespace djv
             std::optional<tl::HDR_EOTF> secondaryHDRTransfer;
 
             std::shared_ptr<ftk::Observer<tl::OCIOOptions> > ocioObserver;
+            std::shared_ptr<ftk::Observer<tl::OCIOOptions> > ocioObserver2;
+            std::shared_ptr<ftk::Observer<models::OCIOModelData> > ocioDataObserver;
+            std::shared_ptr<ftk::Observer<models::ColorChain> > viewportChainObserver;
+            std::shared_ptr<ftk::Observer<models::ColorChain> > secondaryChainObserver;
             std::shared_ptr<ftk::Observer<tl::HDR_EOTF> > hdrTransferObserver;
             std::shared_ptr<ftk::Observer<float> > hdrWhiteObserver;
             std::shared_ptr<ftk::Observer<bool> > secondaryObserver;
@@ -77,11 +95,28 @@ namespace djv
             FTK_P();
             p.app = app;
 
-            // The viewport. Its color is the Color tool's; what is here is
-            // whether the picture is HDR, and how bright the interface's
-            // white is beside it: what the display shows, so here with the
-            // display, not with how the picture is looked at. Gamma HDR is
-            // not offered: nothing here draws it.
+            // The viewport: whether it is color managed and its display and
+            // view, which are the Color tool's own settings, here as well
+            // so that each place the picture goes has them; the path the
+            // picture takes to it, said; and whether the picture is HDR
+            // and how bright the interface's white is beside it. Gamma HDR
+            // is not offered: nothing here draws it.
+            p.ocioModel = models::OCIOModel::create(context);
+            p.viewportResolvedLabel = ui::createColorChainLabel(context);
+            p.viewportResolvedLabel->setTooltip(ftk::Format(
+                ui::tooltip("View/DisplayColorResolved")).arg("the viewport"));
+            ftk::setScreenshotTag(p.viewportResolvedLabel, "Displays.ViewportResolved");
+            p.ocioCheckBox = ftk::CheckBox::create(context);
+            p.ocioCheckBox->setTooltip(ui::tooltip("Color/OCIO"));
+            ftk::setScreenshotTag(p.ocioCheckBox, "Displays.OCIO");
+            p.displayComboBox = ftk::ComboBox::create(context);
+            p.displayComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.displayComboBox->setTooltip(ui::tooltip("View/ViewportDisplay"));
+            ftk::setScreenshotTag(p.displayComboBox, "Displays.ViewportDisplay");
+            p.viewComboBox = ftk::ComboBox::create(context);
+            p.viewComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.viewComboBox->setTooltip(ui::tooltip("View/ViewportView"));
+            ftk::setScreenshotTag(p.viewComboBox, "Displays.ViewportView");
             p.hdrTransfers = { tl::HDR_EOTF::SDR, tl::HDR_EOTF::ST2084 };
             p.hdrTransferComboBox = ftk::ComboBox::create(
                 context,
@@ -104,11 +139,16 @@ namespace djv
 #else // FTK_GPU
             const bool hdr = false;
 #endif // FTK_GPU
+            p.hdr = hdr;
             p.hdrTransferComboBox->setEnabled(hdr);
             p.hdrWhiteEdit->setEnabled(hdr);
             auto hdrLayout = ftk::FormLayout::create(context);
             hdrLayout->setMarginRole(ftk::SizeRole::Margin);
             hdrLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            hdrLayout->addRow("OpenColorIO:", p.ocioCheckBox);
+            hdrLayout->addRow("Display:", p.displayComboBox);
+            hdrLayout->addRow("View:", p.viewComboBox);
+            hdrLayout->addRow("Resolved:", p.viewportResolvedLabel);
             hdrLayout->addRow("HDR picture:", p.hdrTransferComboBox);
             hdrLayout->addRow("HDR white:", p.hdrWhiteEdit);
 
@@ -181,6 +221,21 @@ namespace djv
                             std::string());
                     }
                 });
+            p.ocioCheckBox->setCheckedCallback(
+                [this](bool value)
+                {
+                    _p->ocioModel->setEnabled(value);
+                });
+            p.displayComboBox->setIndexCallback(
+                [this](int value)
+                {
+                    _p->ocioModel->setDisplayIndex(value);
+                });
+            p.viewComboBox->setIndexCallback(
+                [this](int value)
+                {
+                    _p->ocioModel->setViewIndex(value);
+                });
             std::weak_ptr<models::ViewportModel> viewportModelWeak(app->getViewportModel());
             p.hdrTransferComboBox->setIndexCallback(
                 [this, viewportModelWeak](int value)
@@ -211,11 +266,44 @@ namespace djv
                     }
                 });
 
+            auto colorModel = app->getColorModel();
             p.ocioObserver = ftk::Observer<tl::OCIOOptions>::create(
-                app->getColorModel()->observeResolvedOCIOOptions(),
+                colorModel->observeOCIOOptions(),
                 [this](const tl::OCIOOptions& value)
                 {
-                    _p->secondaryColorWidget->setOCIOEnabled(value.enabled);
+                    _p->ocioModel->setOptions(value);
+                });
+            p.ocioObserver2 = ftk::Observer<tl::OCIOOptions>::create(
+                p.ocioModel->observeOptions(),
+                [colorModel](const tl::OCIOOptions& value)
+                {
+                    colorModel->setOCIOOptions(value);
+                },
+                ftk::ObserverAction::Suppress);
+            p.ocioDataObserver = ftk::Observer<models::OCIOModelData>::create(
+                p.ocioModel->observeData(),
+                [this](const models::OCIOModelData& value)
+                {
+                    FTK_P();
+                    p.ocioCheckBox->setChecked(value.enabled);
+                    p.displayComboBox->setItems(value.displays);
+                    p.displayComboBox->setCurrentIndex(value.displayIndex);
+                    p.viewComboBox->setItems(value.views);
+                    p.viewComboBox->setCurrentIndex(value.viewIndex);
+                });
+            p.viewportChainObserver = ftk::Observer<models::ColorChain>::create(
+                app->getDisplaysModel()->observeViewportChain(),
+                [this](const models::ColorChain& value)
+                {
+                    _p->viewportChain = value;
+                    _chainUpdate();
+                });
+            p.secondaryChainObserver = ftk::Observer<models::ColorChain>::create(
+                app->getDisplaysModel()->observeSecondaryChain(),
+                [this](const models::ColorChain& value)
+                {
+                    _p->secondaryChain = value;
+                    _chainUpdate();
                 });
             p.hdrTransferObserver = ftk::Observer<tl::HDR_EOTF>::create(
                 app->getViewportModel()->observeHDRTransfer(),
@@ -225,7 +313,9 @@ namespace djv
                     const auto i = std::find(p.hdrTransfers.begin(), p.hdrTransfers.end(), value);
                     p.hdrTransferComboBox->setCurrentIndex(
                         i != p.hdrTransfers.end() ? static_cast<int>(i - p.hdrTransfers.begin()) : 0);
+                    p.hdrTransfer = value;
                     _secondaryHDRUpdate();
+                    _chainUpdate();
                 });
             p.secondaryHDRObserver = ftk::Observer<std::optional<tl::HDR_EOTF> >::create(
                 app->getDisplaysModel()->observeSecondaryHDRTransfer(),
@@ -233,6 +323,7 @@ namespace djv
                 {
                     _p->secondaryHDRTransfer = value;
                     _secondaryHDRUpdate();
+                    _chainUpdate();
                 });
             p.hdrWhiteObserver = ftk::Observer<float>::create(
                 app->getViewportModel()->observeHDRWhite(),
@@ -313,6 +404,28 @@ namespace djv
             }
         }
 
+        void DisplaysTool::_chainUpdate()
+        {
+            FTK_P();
+            if (!p.viewportResolvedLabel || !p.secondaryColorWidget)
+                return;
+            // What each screen is told: that the picture is HDR, where it
+            // is and the renderer can show it.
+            const auto hdr = [&p](tl::HDR_EOTF value)
+            {
+                return p.hdr && tl::HDR_EOTF::ST2084 == value ?
+                    std::string("HDR (PQ)") :
+                    std::string();
+            };
+            models::ColorChain viewport = p.viewportChain;
+            viewport.hdr = hdr(p.hdrTransfer);
+            p.viewportResolvedLabel->setText(models::getLabel(viewport));
+            models::ColorChain secondary = p.secondaryChain;
+            secondary.hdr = hdr(
+                p.secondaryHDRTransfer.has_value() ? *p.secondaryHDRTransfer : p.hdrTransfer);
+            p.secondaryColorWidget->setChain(secondary);
+        }
+
         void DisplaysTool::_secondaryHDRUpdate()
         {
             FTK_P();
@@ -324,8 +437,8 @@ namespace djv
                 return tl::HDR_EOTF::ST2084 == value ? std::string("PQ") : std::string("SDR");
             };
             p.secondaryHDRLabel->setText(p.secondaryHDRTransfer.has_value() ?
-                label(*p.secondaryHDRTransfer) + ", from its display" :
-                label(app->getViewportModel()->observeHDRTransfer()->get()) + ", as the viewport");
+                label(*p.secondaryHDRTransfer) + ", from display" :
+                label(app->getViewportModel()->observeHDRTransfer()->get()) + ", same as viewport");
         }
 
         void DisplaysTool::_monitorsUpdate()

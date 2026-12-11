@@ -85,16 +85,23 @@ return it to a window.
 The secondary window can also have a color of its own: **Display** and **View**
 choose an OpenColorIO display and view for it, in place of the viewport's, such
 as a PQ display for an HDR television while the desktop monitor stays as it is.
-**Same as viewport** follows the [Color](color.html) tool. **HDR** says whether
-the window shows the picture as HDR, and why: from its own display, a PQ display
-being HDR, or as the viewport.
+**Same as viewport** uses the viewport's. **HDR** says whether the window shows
+the picture as HDR, and where that comes from: **from display**, a PQ display
+being HDR, or **same as viewport**.
 
-The **Viewport** section has the viewport's [HDR](view.html#hdr) options, which
-need the GPU renderer:
+**Resolved**, in each section, is the path the picture takes to that place, a
+step a line: the input color space and where it came from, the look, the
+display and view, the LUT, and **HDR (PQ)** when the screen is told the picture
+is HDR. With OpenColorIO off and no display of its own, it says so.
 
+The **Viewport** section has the viewport's color and its
+[HDR](view.html#hdr) options, which need the GPU renderer:
+
+- **OpenColorIO**, **Display**, **View** — The same settings as the
+  [Color](color.html) tool's.
 - **HDR picture** — Whether the picture is shown as HDR: **SDR**, or **PQ** for
-  a picture that is PQ encoded. The secondary window follows it unless it has a
-  display of its own.
+  a picture that is PQ encoded. The secondary window's is the same unless it
+  has a display of its own.
 - **HDR white** — The luminance, in nits, that the white of the interface stands
   for, where the system does not say: on macOS.
 

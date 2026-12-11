@@ -3,6 +3,8 @@
 Changes:
 * Add a Scopes tool: waveform, RGB waveform, RGB parade, vectorscope, and
   histogram.
+* The Displays tool has the viewport's OpenColorIO display and view, and
+  says the path the picture takes to each display.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0
