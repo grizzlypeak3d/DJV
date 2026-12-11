@@ -329,6 +329,33 @@ jobs:
       run: |
         cmake --build build-Release --config Release --target package
 
+    # Every shared library a program or library in the package needs is in
+    # the package or is part of the base system: glibc, libstdc++, the
+    # graphics stack, util-linux's libuuid, and the GPU drivers' OpenCL and
+    # CUDA. The container has many libraries installed that a user's system
+    # may not, and a program that names one does not start there.
+    - name: Check the package's libraries
+      run: |
+        rm -rf check && mkdir check
+        tar xzf build-Release/djv-*.tar.gz -C check
+        ROOT=$(ls -d check/*)
+        BASE='^(libc|libm|libdl|libpthread|librt|libstdc\+\+|libgcc_s|ld-linux-x86-64|libGL|libGLX|libOpenGL|libEGL|libdrm|libuuid|libOpenCL|libcuda)\.so'
+        FAILED=0
+        for f in $(find $ROOT/bin $ROOT/lib -type f \( -perm -u+x -o -name '*.so*' \)); do
+          readelf -d "$f" >/dev/null 2>&1 || continue
+          for n in $(readelf -d "$f" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'); do
+            if ! echo "$n" | grep -q -E "$BASE" && [ -z "$(find $ROOT -name "$n" | head -1)" ]; then
+              echo "::error::${f#$ROOT/} needs $n, which the package does not have"
+              FAILED=1
+            fi
+          done
+        done
+        if [ $FAILED = 1 ]; then
+          cat build-Release/bin/djv/CMakeFiles/djv.dir/link.txt || true
+          exit 1
+        fi
+        echo "Every library needed is in the package or the base system."
+
     - uses: actions/upload-artifact@v7
       with:
         name: DJV-Linux-Packages
