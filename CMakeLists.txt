@@ -64,6 +64,16 @@ list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/Modules)
 # component, so a source build still gets the development files.
 set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME runtime)
 
+# On Linux a program records only the shared libraries it calls into. A
+# dependency's CMake package can name a shared library from the system it
+# was built on -- in the packaging container, which has many installed,
+# libdeflate and pugixml -- that nothing calls, and the package would then
+# not start where that library is missing. Ubuntu's toolchain does this by
+# default; Rocky's does not.
+if(UNIX AND NOT APPLE)
+    add_link_options(LINKER:--as-needed)
+endif()
+
 if(NOT CMAKE_CXX_STANDARD)
     set(CMAKE_CXX_STANDARD 20)
 endif()
