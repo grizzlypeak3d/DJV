@@ -88,6 +88,7 @@ namespace djv
             {
                 out.push_back(lut);
             }
+            const size_t before = out.size();
             if (value.managed && !value.unresolved)
             {
                 if (!value.input.empty())
@@ -101,6 +102,12 @@ namespace djv
                 if (!value.display.empty())
                 {
                     out.push_back(value.display + " / " + value.view);
+                }
+                if (out.size() == before)
+                {
+                    // Managed, with nothing to say of it: no file open and
+                    // no display, as with no configuration.
+                    out.push_back("Not color managed");
                 }
             }
             else

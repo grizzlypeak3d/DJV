@@ -143,10 +143,15 @@ namespace djv
             auto hdrLayout = ftk::FormLayout::create(context);
             hdrLayout->setMarginRole(ftk::SizeRole::Margin);
             hdrLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            // The viewport's color only where there is something behind
+            // it, as the Color tool has its OCIO section: without
+            // OpenColorIO the rows would be accepted and do nothing.
+#if defined(TLRENDER_OCIO)
             hdrLayout->addRow("OCIO:", p.ocioCheckBox);
             hdrLayout->addRow("Display:", p.displayComboBox);
             hdrLayout->addRow("View:", p.viewComboBox);
             hdrLayout->addRow("Resolved:", p.viewportResolvedLabel);
+#endif // TLRENDER_OCIO
             hdrLayout->addRow("HDR picture:", p.hdrTransferComboBox);
             hdrLayout->addRow("HDR white:", p.hdrWhiteEdit);
 
