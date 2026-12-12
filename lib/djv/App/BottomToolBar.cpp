@@ -179,7 +179,7 @@ namespace djv
             p.layout = ftk::HorizontalLayout::create(context);
 
             _setWidget(p.layout);
-            p.layout->setMarginRole(ftk::SizeRole::MarginSmall);
+            p.layout->setMargins(ftk::RowMargins(ftk::SizeRole::MarginSmall, ftk::SizeRole::MarginInside));
             p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             // Grouped like the top tool bar, with dividers.
             auto hLayout = ftk::HorizontalLayout::create(context, p.layout);
