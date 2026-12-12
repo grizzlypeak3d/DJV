@@ -421,7 +421,9 @@ namespace djv
             p.menuBar->setParent(p.layout);
             p.menuBarDivider = ftk::Divider::create(context, ftk::Orientation::Vertical, p.layout);
             p.toolBarLayout = ftk::ToolBarRow::create(context, p.layout);
-            p.toolBarLayout->setMarginRole(ftk::SizeRole::MarginSmall);
+            // The margin above and below is less than at the ends: the rows
+            // of the window are told apart by what is in them.
+            p.toolBarLayout->setMarginRole(ftk::SizeRole::MarginSmall, ftk::SizeRole::MarginInside);
             p.toolBarLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             ftk::setScreenshotTag(p.toolBarLayout, "MainWindow.ToolBar");
             // Groups of buttons with a divider between them: the buttons of
