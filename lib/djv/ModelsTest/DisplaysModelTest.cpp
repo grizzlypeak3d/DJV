@@ -102,7 +102,7 @@ namespace djv
             resolvedOff.input = "ACEScg";
             chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
             FTK_CHECK(!chain.managed);
-            FTK_CHECK((Labels{ "OpenColorIO is off" }) == models::getLabels(chain));
+            FTK_CHECK((Labels{ "OCIO is off" }) == models::getLabels(chain));
             chain = models::getColorChain(
                 resolvedOff, "ACEScg (file)", lut, { "Rec.2100-PQ", "Un-tone-mapped" });
             FTK_CHECK(chain.managed);
@@ -117,7 +117,7 @@ namespace djv
             lut.order = tl::LUTOrder::PostConfig;
             chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
             FTK_CHECK((Labels{
-                "OpenColorIO is off",
+                "OCIO is off",
                 arrow + "LUT: grade.cube" }) == models::getLabels(chain));
             lut.order = tl::LUTOrder::PreConfig;
             chain = models::getColorChain(managed, "ACEScg (file)", lut);

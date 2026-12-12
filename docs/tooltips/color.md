@@ -34,7 +34,9 @@ Already at its defaults.
 
 ## Color/Resolved
 
-The input color space resolved for the current file, and where it came from.
+The path the picture takes to the viewport: the input color space resolved for
+the current file and where it came from, the look, the display and view, the
+LUT where it is applied, and whether the screen is told the picture is HDR.
 The clips of a timeline are each resolved from their own media.
 
 ## Color/Extension

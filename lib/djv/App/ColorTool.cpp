@@ -6,6 +6,10 @@
 #include <djv/UI/Tooltips.h>
 
 #include <djv/App/App.h>
+#include <djv/App/DisplaysTool.h>
+
+#include <djv/Models/DisplaysModel.h>
+#include <djv/Models/ViewportModel.h>
 #include <djv/UI/ColorWidgets.h>
 
 #include <ftk/UI/CheckBox.h>
@@ -22,6 +26,14 @@ namespace djv
         {
             std::map<std::string, std::shared_ptr<ftk::Bellows> > bellows;
             std::shared_ptr<ftk::PushButton> resetButton;
+#if defined(TLRENDER_OCIO)
+            std::shared_ptr<ui::OCIOWidget> ocioWidget;
+#endif // TLRENDER_OCIO
+            models::ColorChain chain;
+            tl::HDR_EOTF hdrTransfer = tl::HDR_EOTF::SDR;
+
+            std::shared_ptr<ftk::Observer<models::ColorChain> > chainObserver;
+            std::shared_ptr<ftk::Observer<tl::HDR_EOTF> > hdrTransferObserver;
         };
 
         void ColorTool::_init(
@@ -43,6 +55,7 @@ namespace djv
 #if defined(TLRENDER_OCIO)
             auto colorModel = app->getColorModel();
             auto ocioWidget = ui::OCIOWidget::create(context, colorModel);
+            p.ocioWidget = ocioWidget;
             auto lutWidget = ui::LUTWidget::create(context, colorModel);
 #endif // TLRENDER_OCIO
             auto viewportModel = app->getViewportModel();
@@ -99,7 +112,37 @@ namespace djv
                     }
                 });
 
+            // The path the picture takes to the viewport, as the Displays
+            // tool's Viewport section says it.
+            p.chainObserver = ftk::Observer<models::ColorChain>::create(
+                app->getDisplaysModel()->observeViewportChain(),
+                [this](const models::ColorChain& value)
+                {
+                    _p->chain = value;
+                    _chainUpdate();
+                });
+            p.hdrTransferObserver = ftk::Observer<tl::HDR_EOTF>::create(
+                viewportModel->observeHDRTransfer(),
+                [this](tl::HDR_EOTF value)
+                {
+                    _p->hdrTransfer = value;
+                    _chainUpdate();
+                });
+
             _loadSettings(p.bellows);
+        }
+
+        void ColorTool::_chainUpdate()
+        {
+#if defined(TLRENDER_OCIO)
+            FTK_P();
+            if (p.ocioWidget)
+            {
+                models::ColorChain chain = p.chain;
+                chain.hdr = DisplaysTool::getHDRLabel(p.hdrTransfer);
+                p.ocioWidget->setChain(chain);
+            }
+#endif // TLRENDER_OCIO
         }
 
         ColorTool::ColorTool() :

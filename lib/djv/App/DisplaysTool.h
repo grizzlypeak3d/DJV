@@ -6,6 +6,10 @@
 #include <djv/App/Export.h>
 #include <djv/App/IToolWidget.h>
 
+#include <tlRender/Core/HDR.h>
+
+#include <string>
+
 namespace djv
 {
     namespace app
@@ -44,6 +48,12 @@ namespace djv
                 const std::string& title,
                 const std::shared_ptr<IWidget>&,
                 const std::shared_ptr<IWidget>& checkWidget = nullptr);
+
+            //! What a window showing a picture with this transfer is told of
+            //! HDR, for the Resolved rows (models::ColorChain::hdr): "HDR
+            //! (PQ)" for a PQ picture where the renderer can show it, and
+            //! nothing otherwise.
+            DJV_APP_API static std::string getHDRLabel(tl::HDR_EOTF);
 
         private:
             void _chainUpdate();

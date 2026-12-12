@@ -112,7 +112,7 @@ namespace djv
                 }
                 else
                 {
-                    out.push_back("OpenColorIO is off");
+                    out.push_back("OCIO is off");
                 }
             }
             if (!lut.empty() && !value.lutFirst)

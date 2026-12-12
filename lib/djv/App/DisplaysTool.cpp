@@ -46,7 +46,6 @@ namespace djv
             std::shared_ptr<models::OCIOModel> ocioModel;
             models::ColorChain viewportChain;
             models::ColorChain secondaryChain;
-            bool hdr = false;
             tl::HDR_EOTF hdrTransfer = tl::HDR_EOTF::SDR;
 
             std::shared_ptr<ftk::CheckBox> ocioCheckBox;
@@ -139,13 +138,12 @@ namespace djv
 #else // FTK_GPU
             const bool hdr = false;
 #endif // FTK_GPU
-            p.hdr = hdr;
             p.hdrTransferComboBox->setEnabled(hdr);
             p.hdrWhiteEdit->setEnabled(hdr);
             auto hdrLayout = ftk::FormLayout::create(context);
             hdrLayout->setMarginRole(ftk::SizeRole::Margin);
             hdrLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            hdrLayout->addRow("OpenColorIO:", p.ocioCheckBox);
+            hdrLayout->addRow("OCIO:", p.ocioCheckBox);
             hdrLayout->addRow("Display:", p.displayComboBox);
             hdrLayout->addRow("View:", p.viewComboBox);
             hdrLayout->addRow("Resolved:", p.viewportResolvedLabel);
@@ -404,24 +402,28 @@ namespace djv
             }
         }
 
+        std::string DisplaysTool::getHDRLabel(tl::HDR_EOTF value)
+        {
+#if defined(FTK_GPU)
+            const bool hdr = ftk::gpu::isEnabled();
+#else // FTK_GPU
+            const bool hdr = false;
+#endif // FTK_GPU
+            return hdr && tl::HDR_EOTF::ST2084 == value ?
+                std::string("HDR (PQ)") :
+                std::string();
+        }
+
         void DisplaysTool::_chainUpdate()
         {
             FTK_P();
             if (!p.viewportResolvedLabel || !p.secondaryColorWidget)
                 return;
-            // What each screen is told: that the picture is HDR, where it
-            // is and the renderer can show it.
-            const auto hdr = [&p](tl::HDR_EOTF value)
-            {
-                return p.hdr && tl::HDR_EOTF::ST2084 == value ?
-                    std::string("HDR (PQ)") :
-                    std::string();
-            };
             models::ColorChain viewport = p.viewportChain;
-            viewport.hdr = hdr(p.hdrTransfer);
+            viewport.hdr = getHDRLabel(p.hdrTransfer);
             p.viewportResolvedLabel->setText(models::getLabel(viewport));
             models::ColorChain secondary = p.secondaryChain;
-            secondary.hdr = hdr(
+            secondary.hdr = getHDRLabel(
                 p.secondaryHDRTransfer.has_value() ? *p.secondaryHDRTransfer : p.hdrTransfer);
             p.secondaryColorWidget->setChain(secondary);
         }

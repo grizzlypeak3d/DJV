@@ -3,6 +3,8 @@
 
 #include <djv/UI/ColorWidgets.h>
 
+#include <djv/UI/DisplayColorWidget.h>
+
 #include <djv/UI/Tooltips.h>
 
 #include <djv/Models/ColorModel.h>
@@ -86,7 +88,6 @@ namespace djv
             std::shared_ptr<ftk::Observer<tl::OCIOOptions> > optionsObserver2;
             std::shared_ptr<ftk::Observer<models::OCIOModelData> > dataObserver;
             std::shared_ptr<ftk::Observer<std::map<std::string, std::string> > > extObserver;
-            std::shared_ptr<ftk::Observer<std::string> > resolvedObserver;
         };
 
         void OCIOWidget::_init(
@@ -117,7 +118,7 @@ namespace djv
             p.inputComboBox->setHStretch(ftk::Stretch::Expanding);
             ftk::setScreenshotTag(p.inputComboBox, "Color.OCIO.Input");
 
-            p.resolvedLabel = ftk::Label::create(context);
+            p.resolvedLabel = createColorChainLabel(context);
             p.resolvedLabel->setTooltip(
                 tooltip("Color/Resolved"));
             ftk::setScreenshotTag(p.resolvedLabel, "Color.OCIO.Resolved");
@@ -185,10 +186,10 @@ namespace djv
             p.formLayout->addRow("File name:", p.fileEdit);
             p.formLayout->addRow("Name:", p.nameLabel);
             p.formLayout->addRow("Input:", p.inputComboBox);
-            p.formLayout->addRow("Resolved:", p.resolvedLabel);
             p.formLayout->addRow("Display:", p.displayComboBox);
             p.formLayout->addRow("View:", p.viewComboBox);
             p.formLayout->addRow("Look:", p.lookComboBox);
+            p.formLayout->addRow("Resolved:", p.resolvedLabel);
             // The extension and its color space are on two rows. On one,
             // with the button, they made the tool wider than anything else
             // in it; this way an assignment is no wider than the rows of
@@ -317,15 +318,6 @@ namespace djv
                     }
                 });
 
-            p.resolvedObserver = ftk::Observer<std::string>::create(
-                colorModel->observeResolvedInput(),
-                [this](const std::string& value)
-                {
-                    FTK_P();
-                    p.resolvedLabel->setText(value);
-                    p.formLayout->setRowVisible(p.resolvedLabel, !value.empty());
-                });
-
             p.extObserver = ftk::Observer<std::map<std::string, std::string> >::create(
                 colorModel->observeExtColorSpaces(),
                 [this](const std::map<std::string, std::string>& value)
@@ -355,6 +347,11 @@ namespace djv
         std::shared_ptr<ftk::CheckBox> OCIOWidget::getEnabledCheckBox() const
         {
             return _p->enabledCheckBox;
+        }
+
+        void OCIOWidget::setChain(const models::ColorChain& value)
+        {
+            _p->resolvedLabel->setText(models::getLabel(value));
         }
 
         void OCIOWidget::_extUpdate()

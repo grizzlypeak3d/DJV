@@ -510,7 +510,7 @@
         { "expect": "Displays.HDRWhite", "enabled": false },
         { "expect": "Displays.SecondaryHDR", "text": "SDR, same as viewport" },
         { "expect": "Displays.OCIO", "checked": false },
-        { "expect": "Displays.ViewportResolved", "text": "OpenColorIO is off" },
+        { "expect": "Displays.ViewportResolved", "text": "OCIO is off" },
         { "click": "Displays.OCIO" },
         { "expect": "Displays.OCIO", "checked": true },
         { "expect": "Displays.ViewportDisplay", "visible": true },

@@ -5,6 +5,7 @@
 
 #include <djv/UI/Export.h>
 #include <djv/Models/Export.h>
+#include <djv/Models/DisplaysModel.h>
 #include <djv/Models/OCIOModel.h>
 
 #include <ftk/UI/IContainer.h>
@@ -51,6 +52,10 @@ namespace djv
             //! Get the check box that turns OpenColorIO on and off, which the
             //! Color tool puts in the section's title.
             DJV_UI_API std::shared_ptr<ftk::CheckBox> getEnabledCheckBox() const;
+
+            //! Set the path the picture takes to the viewport, said in the
+            //! Resolved row: what the Displays tool's Viewport section says.
+            DJV_UI_API void setChain(const models::ColorChain&);
 
         private:
             void _extUpdate();

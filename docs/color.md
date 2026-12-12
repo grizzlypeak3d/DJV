@@ -52,10 +52,11 @@ resolved for each file from the first of these that applies:
   to their extension. The built-in configuration uses ACES2065-1 for OpenEXR
   files that don't declare a color space.
 
-The **Color** tool shows what was resolved and where it came from, and files
-being compared are each shown through their own input color space. The clips of
-a timeline are each resolved from their own media, and the **Color** tool shows
-**Per clip**; the log records how each file's color was decided, the clips of a
+**Resolved** in the **Color** tool shows what was resolved and where it came
+from, first in the path the picture takes to the viewport: the input, the look,
+the display and view, and the LUT. Files being compared are each shown through
+their own input color space. The clips of a timeline are each resolved from
+their own media, and the **Color** tool shows **Per clip**; the log records how each file's color was decided, the clips of a
 timeline included, in the **Messages** tool.
 
 **Color > Enable OCIO** (<kbd>Ctrl+N</kbd>) turns the OCIO section on and off.
