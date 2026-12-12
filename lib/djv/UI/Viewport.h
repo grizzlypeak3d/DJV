@@ -103,6 +103,9 @@ namespace djv
             DJV_UI_API void mouseEnterEvent(ftk::MouseEnterEvent&) override;
             DJV_UI_API void mouseLeaveEvent() override;
 
+        protected:
+            DJV_UI_API void _ownFrameEvent(const std::vector<tl::VideoFrame>&, bool own) override;
+
         private:
             //! Where a position in the viewport falls in the sources.
             struct SourceHit
@@ -223,6 +226,7 @@ namespace djv
             void _frameStoreUpdate();
             void _compareUpdate();
             void _hudUpdate();
+            void _videoFramesUpdate(const std::vector<tl::VideoFrame>&);
             void _hudLayout();
 
             FTK_PRIVATE();

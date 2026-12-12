@@ -912,6 +912,12 @@ namespace djv
                     player->observeCurrentTime(),
                     [this](const OTIO_NS::RationalTime& value)
                     {
+                        // A window showing its own frame says that frame's
+                        // time; see _ownFrameEvent().
+                        if (_isOwnFrame())
+                        {
+                            return;
+                        }
                         _p->currentTime = value;
                         _hudUpdate();
                         // Annotations are per frame, so the overlay changes,
@@ -924,31 +930,11 @@ namespace djv
                     player->observeCurrentVideo(),
                     [this](const std::vector<tl::VideoFrame>& value)
                     {
-                        FTK_P();
-                        p.playerVideoFrames = value;
-                        p.videoFrames = tl::withHeldFrame(value, p.storedFrame);
-                        p.videoFramesSize = p.videoFrames.size();
-                        p.binding->setVideoFramesSize(p.videoFrames.size());
-                        _compareUpdate();
-                        p.missing = false;
-                        p.heldFrom.reset();
-                        // The first source, which is the one the time in the
-                        // heads up display is about.
-                        if (!value.empty())
+                        if (_isOwnFrame())
                         {
-                            for (const auto& layer : value.front().layers)
-                            {
-                                if (layer.missing)
-                                {
-                                    p.missing = true;
-                                    if (layer.heldFrom.has_value())
-                                    {
-                                        p.heldFrom = layer.heldFrom;
-                                    }
-                                }
-                            }
+                            return;
                         }
-                        _hudUpdate();
+                        _videoFramesUpdate(value);
                     });
 
                 p.cacheObserver = ftk::Observer<tl::PlayerCacheInfo>::create(
@@ -1398,6 +1384,53 @@ namespace djv
                     ftk::CursorShape::Crosshair :
                     ftk::CursorShape::Arrow);
             }
+        }
+
+        void Viewport::_videoFramesUpdate(const std::vector<tl::VideoFrame>& value)
+        {
+            FTK_P();
+            p.playerVideoFrames = value;
+            p.videoFrames = tl::withHeldFrame(value, p.storedFrame);
+            p.videoFramesSize = p.videoFrames.size();
+            p.binding->setVideoFramesSize(p.videoFrames.size());
+            _compareUpdate();
+            p.missing = false;
+            p.heldFrom.reset();
+            // The first source, which is the one the time in the
+            // heads up display is about.
+            if (!value.empty())
+            {
+                for (const auto& layer : value.front().layers)
+                {
+                    if (layer.missing)
+                    {
+                        p.missing = true;
+                        if (layer.heldFrom.has_value())
+                        {
+                            p.heldFrom = layer.heldFrom;
+                        }
+                    }
+                }
+            }
+            _hudUpdate();
+        }
+
+        void Viewport::_ownFrameEvent(const std::vector<tl::VideoFrame>& value, bool own)
+        {
+            FTK_P();
+            // The time said is the picture's: the window's own frame while
+            // it shows one, and the player's again after.
+            if (own && !value.empty())
+            {
+                p.currentTime = value.front().time;
+            }
+            else if (auto player = getPlayer())
+            {
+                p.currentTime = player->getCurrentTime();
+            }
+            _videoFramesUpdate(value);
+            _selectionClear();
+            setDrawUpdate();
         }
 
         std::vector<ftk::Box2I> Viewport::_sourceBoxes() const
