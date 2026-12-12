@@ -5,6 +5,8 @@ Changes:
   histogram.
 * The Displays tool has the viewport's OpenColorIO display and view, and
   says the path the picture takes to each display.
+* Vulkan is the default renderer on Windows; OpenGL is used where it cannot
+  start.
 * Paced playback paces the main and secondary windows each to its own
   display, for displays with different refresh rates (Metal and Vulkan).
 * Library updates:
