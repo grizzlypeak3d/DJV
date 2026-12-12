@@ -1076,8 +1076,7 @@ namespace djv
                     arg(app->getAppInfoModel()->getFullName()).
                     arg(app->getAppInfoModel()->getVersion()),
                 "A short tour of the window follows.\n\n"
-                "Next goes on, Close skips it, and Tour in the Help menu "
-                "shows it again.");
+                "Tour in the Help menu shows it again.");
             // DJV Studio, as the setup dialog had it before the tour; not
             // in the commercial applications, which have no URL for it.
             // Tagged for the site's analytics as the first-run window.
