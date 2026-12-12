@@ -132,10 +132,10 @@ namespace djv
 
         //! The chain as it is said, a step a line, each after the first
         //! led by an arrow.
-        DJV_MODELS_API std::vector<std::string> getLabels(const ColorChain&);
+        DJV_MODELS_API std::vector<std::string> getChainLabels(const ColorChain&);
 
         //! The chain as one text, the steps on lines of their own.
-        DJV_MODELS_API std::string getLabel(const ColorChain&);
+        DJV_MODELS_API std::string getChainLabel(const ColorChain&);
 
         DJV_MODELS_API void to_json(nlohmann::json&, const DisplayColor&);
         DJV_MODELS_API void from_json(const nlohmann::json&, DisplayColor&);

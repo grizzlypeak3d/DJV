@@ -80,7 +80,7 @@ namespace djv
             return out;
         }
 
-        std::vector<std::string> getLabels(const ColorChain& value)
+        std::vector<std::string> getChainLabels(const ColorChain& value)
         {
             std::vector<std::string> out;
             const std::string lut = !value.lut.empty() ? "LUT: " + value.lut : std::string();
@@ -133,10 +133,10 @@ namespace djv
             return out;
         }
 
-        std::string getLabel(const ColorChain& value)
+        std::string getChainLabel(const ColorChain& value)
         {
             std::string out;
-            for (const auto& label : getLabels(value))
+            for (const auto& label : getChainLabels(value))
             {
                 if (!out.empty())
                 {

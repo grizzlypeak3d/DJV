@@ -63,7 +63,7 @@ namespace djv
         };
 
         //! A label for the path the picture takes to a place
-        //! (models::getLabel()), for a form's Resolved row: a step a line,
+        //! (models::getChainLabel()), for a form's Resolved row: a step a line,
         //! wrapped to the width it is given.
         DJV_UI_API std::shared_ptr<ftk::Label> createColorChainLabel(
             const std::shared_ptr<ftk::Context>&,

@@ -421,7 +421,7 @@ namespace djv
                 return;
             models::ColorChain viewport = p.viewportChain;
             viewport.hdr = getHDRLabel(p.hdrTransfer);
-            p.viewportResolvedLabel->setText(models::getLabel(viewport));
+            p.viewportResolvedLabel->setText(models::getChainLabel(viewport));
             models::ColorChain secondary = p.secondaryChain;
             secondary.hdr = getHDRLabel(
                 p.secondaryHDRTransfer.has_value() ? *p.secondaryHDRTransfer : p.hdrTransfer);
