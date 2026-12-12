@@ -5,6 +5,8 @@ Changes:
   histogram.
 * The Displays tool has the viewport's OpenColorIO display and view, and
   says the path the picture takes to each display.
+* Vulkan is the default renderer on Windows; OpenGL is used where it cannot
+  start.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

@@ -33,9 +33,9 @@ The **Settings** tool is divided into collapsible sections:
 - **Style** — Interface colors, scale, and whether tooltips are shown. The
   **Auto** scale follows the display.
 - **Graphics** — The renderer: **OpenGL**, or Metal on macOS and Vulkan on Linux
-  and Windows, which HDR needs. Metal is the default on macOS, and OpenGL on
-  Linux and Windows, where Vulkan is experimental. The renderer takes effect the
-  next time DJV is started. **Paced playback** shows the picture once each
+  and Windows, which HDR needs. Metal is the default on macOS, Vulkan on
+  Windows, and OpenGL on Linux; where Metal or Vulkan cannot start, OpenGL is
+  used. The renderer takes effect the next time DJV is started. **Paced playback** shows the picture once each
   refresh of the display while playing, for smoother motion; it is on by default
   on macOS and Windows.
 - **Time** — Default time units (frames, seconds or timecode), and whether times

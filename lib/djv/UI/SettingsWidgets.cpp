@@ -334,7 +334,7 @@ namespace djv
 #if defined(__APPLE__)
                     "Metal"
 #else // __APPLE__
-                    "Vulkan (experimental)"
+                    "Vulkan"
 #endif // __APPLE__
                     }));
             p.rendererComboBox->setHStretch(ftk::Stretch::Expanding);
