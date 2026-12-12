@@ -145,6 +145,13 @@ namespace djv
                 "Per clip",
                 arrow + "sRGB / ACES 2.0" }) == models::getChainLabels(chain));
 
+            // Managed with nothing to say of it, as with no configuration,
+            // is said rather than left blank.
+            tl::OCIOOptions empty;
+            empty.enabled = true;
+            FTK_CHECK((Labels{ "Not color managed" }) ==
+                models::getChainLabels(models::getColorChain(empty, std::string(), lut)));
+
             // What a screen is sent and told comes last.
             chain.signal = "2160p 24";
             chain.hdr = "HDR (PQ)";
