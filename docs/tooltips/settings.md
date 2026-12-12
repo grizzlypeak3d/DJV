@@ -31,7 +31,8 @@ Memory for decoded audio, separate from the video cache.
 ## Settings/PacedPlayback
 
 Pace playback to the display: while playing, the picture is presented once
-each refresh of the display, which keeps the motion even.
+each refresh of the display, which keeps the motion even. With the secondary
+window on another display, each window is paced to its own.
 
 On by default on macOS and Windows. Turn it off if playback appears to
 stutter.
