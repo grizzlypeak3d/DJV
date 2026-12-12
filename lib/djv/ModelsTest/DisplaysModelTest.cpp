@@ -89,10 +89,10 @@ namespace djv
             FTK_CHECK((Labels{
                 "ACEScg (file)",
                 arrow + "Look: Show",
-                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+                arrow + "sRGB / ACES 2.0" }) == models::getChainLabels(chain));
             FTK_CHECK(
                 "ACEScg (file)\n" + arrow + "Look: Show\n" + arrow + "sRGB / ACES 2.0" ==
-                models::getLabel(chain));
+                models::getChainLabel(chain));
 
             // OpenColorIO off is said, and a place with a display of its own
             // is color managed all the same. The input is resolved whether
@@ -102,13 +102,13 @@ namespace djv
             resolvedOff.input = "ACEScg";
             chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
             FTK_CHECK(!chain.managed);
-            FTK_CHECK((Labels{ "OCIO is off" }) == models::getLabels(chain));
+            FTK_CHECK((Labels{ "OCIO is off" }) == models::getChainLabels(chain));
             chain = models::getColorChain(
                 resolvedOff, "ACEScg (file)", lut, { "Rec.2100-PQ", "Un-tone-mapped" });
             FTK_CHECK(chain.managed);
             FTK_CHECK((Labels{
                 "ACEScg (file)",
-                arrow + "Rec.2100-PQ / Un-tone-mapped" }) == models::getLabels(chain));
+                arrow + "Rec.2100-PQ / Un-tone-mapped" }) == models::getChainLabels(chain));
 
             // The LUT is where it is applied, after the configuration or
             // before it, and applies with OpenColorIO off as well.
@@ -118,14 +118,14 @@ namespace djv
             chain = models::getColorChain(resolvedOff, "ACEScg (file)", lut);
             FTK_CHECK((Labels{
                 "OCIO is off",
-                arrow + "LUT: grade.cube" }) == models::getLabels(chain));
+                arrow + "LUT: grade.cube" }) == models::getChainLabels(chain));
             lut.order = tl::LUTOrder::PreConfig;
             chain = models::getColorChain(managed, "ACEScg (file)", lut);
             FTK_CHECK((Labels{
                 "LUT: grade.cube",
                 arrow + "ACEScg (file)",
                 arrow + "Look: Show",
-                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+                arrow + "sRGB / ACES 2.0" }) == models::getChainLabels(chain));
             lut = tl::LUTOptions();
 
             // A file that declares a color space the configuration does not
@@ -138,19 +138,19 @@ namespace djv
             FTK_CHECK(chain.unresolved);
             FTK_CHECK((Labels{
                 "XYZ (not in the configuration)",
-                arrow + "Not color managed" }) == models::getLabels(chain));
+                arrow + "Not color managed" }) == models::getChainLabels(chain));
             chain = models::getColorChain(automatic, "Per clip", lut);
             FTK_CHECK(!chain.unresolved);
             FTK_CHECK((Labels{
                 "Per clip",
-                arrow + "sRGB / ACES 2.0" }) == models::getLabels(chain));
+                arrow + "sRGB / ACES 2.0" }) == models::getChainLabels(chain));
 
             // What a screen is sent and told comes last.
             chain.signal = "2160p 24";
             chain.hdr = "HDR (PQ)";
-            FTK_CHECK(arrow + "2160p 24, HDR (PQ)" == models::getLabels(chain).back());
+            FTK_CHECK(arrow + "2160p 24, HDR (PQ)" == models::getChainLabels(chain).back());
             chain.signal.clear();
-            FTK_CHECK(arrow + "HDR (PQ)" == models::getLabels(chain).back());
+            FTK_CHECK(arrow + "HDR (PQ)" == models::getChainLabels(chain).back());
         }
 
         void DisplaysModelTest::_model()

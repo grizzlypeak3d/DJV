@@ -170,7 +170,7 @@ namespace djv
                 (p.lists.views.empty() ? -1 : 0));
             // The viewport's view goes with the viewport's display.
             p.viewComboBox->setEnabled(own);
-            p.resolvedLabel->setText(models::getLabel(p.chain));
+            p.resolvedLabel->setText(models::getChainLabel(p.chain));
         }
     }
 }

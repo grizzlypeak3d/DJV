@@ -351,7 +351,7 @@ namespace djv
 
         void OCIOWidget::setChain(const models::ColorChain& value)
         {
-            _p->resolvedLabel->setText(models::getLabel(value));
+            _p->resolvedLabel->setText(models::getChainLabel(value));
         }
 
         void OCIOWidget::_extUpdate()
