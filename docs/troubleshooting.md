@@ -36,6 +36,23 @@ If playback stutters, try turning **Paced playback** off, or on, in the
 FTK_DISPLAY_PACED=0 djv
 ```
 
+On Linux under X11, the NVIDIA driver times every window's drawing to one
+display, the primary one unless told otherwise. With **Paced playback** on:
+
+- One window plays evenly on a display with the same refresh rate as that
+  display.
+- One window on a display with another refresh rate drops or repeats a frame
+  at intervals: every 17 seconds or so with 59.94 Hz beside 60 Hz. The
+  driver's `__GL_SYNC_DISPLAY_DEVICE` environment variable names the display
+  to use, as `xrandr` lists it:
+
+  ```
+  __GL_SYNC_DISPLAY_DEVICE=DP-2 djv
+  ```
+
+- With the secondary window open, playback can be uneven in either window,
+  whatever the displays' refresh rates.
+
 On older Macs with AMD graphics, such as the 2013 Mac Pro, playback with Metal
 can flash or hitch; choosing **OpenGL** for the **Renderer** in the **Graphics**
 section of the **Settings** tool may play more smoothly. The renderer takes

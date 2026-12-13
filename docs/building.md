@@ -193,8 +193,8 @@ build-Release\bin\djv\Release\djv DJV\etc\SampleData\BART_2021-02-07.0000.jpg
 ## The GPU renderer {#gpu-renderer}
 
 DJV supports OpenGL, Metal, and Vulkan for rendering; HDR needs Metal or Vulkan.
-Metal is the default on macOS. OpenGL is the default on Linux and Windows, where
-Vulkan is still experimental. The renderer is chosen in the **Graphics** section
+Metal is the default on macOS and Vulkan on Linux and Windows; where they cannot
+start, OpenGL is used. The renderer is chosen in the **Graphics** section
 of the **Settings** tool, or on the command line with `-renderer GPU` (Metal or
 Vulkan) or `-renderer OpenGL`.
 

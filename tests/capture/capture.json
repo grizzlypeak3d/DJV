@@ -768,14 +768,14 @@
       "setup": [
         { "open": "etc/SampleData/Counter.#.png" },
         { "tool": "Settings", "expand": ["Graphics"] },
-        { "expect": "Settings.Graphics.Renderer", "text": "OpenGL" },
-        { "click": "Settings.Graphics.Renderer" },
-        { "key": "Down" },
-        { "key": "Return" },
         { "expect": "Settings.Graphics.Renderer", "text": "Vulkan" },
+        { "click": "Settings.Graphics.Renderer" },
+        { "key": "Up" },
+        { "key": "Return" },
+        { "expect": "Settings.Graphics.Renderer", "text": "OpenGL" },
         { "click": "Settings.Reset" },
         { "click": "ConfirmDialog.OK" },
-        { "expect": "Settings.Graphics.Renderer", "text": "OpenGL" }
+        { "expect": "Settings.Graphics.Renderer", "text": "Vulkan" }
       ]
     },
     {

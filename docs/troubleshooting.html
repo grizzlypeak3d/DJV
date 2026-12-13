@@ -54,6 +54,10 @@
 <p>The log and <strong>Help &gt; System Information</strong> show the renderer, graphics device, and driver in use.</p>
 <p>If playback stutters, try turning <strong>Paced playback</strong> off, or on, in the <strong>Graphics</strong> section of the <strong>Settings</strong> tool. The environment variable <code>FTK_DISPLAY_PACED</code>, <code>0</code> or <code>1</code>, overrides the setting:</p>
 <pre><code>FTK_DISPLAY_PACED=0 djv</code></pre>
+<p>On Linux under X11, the NVIDIA driver times every window's drawing to one display, the primary one unless told otherwise. With <strong>Paced playback</strong> on:</p>
+<ul><li>One window plays evenly on a display with the same refresh rate as that display.</li><li>One window on a display with another refresh rate drops or repeats a frame at intervals: every 17 seconds or so with 59.94 Hz beside 60 Hz. The driver's <code>__GL_SYNC_DISPLAY_DEVICE</code> environment variable names the display to use, as <code>xrandr</code> lists it:</li></ul>
+<p><code></code><code> __GL_SYNC_DISPLAY_DEVICE=DP-2 djv </code><code></code></p>
+<ul><li>With the secondary window open, playback can be uneven in either window, whatever the displays' refresh rates.</li></ul>
 <p>On older Macs with AMD graphics, such as the 2013 Mac Pro, playback with Metal can flash or hitch; choosing <strong>OpenGL</strong> for the <strong>Renderer</strong> in the <strong>Graphics</strong> section of the <strong>Settings</strong> tool may play more smoothly. The renderer takes effect the next time DJV is started.</p>
 <p>If an image is shown without color management while OCIO is on, the file may declare a color space that the configuration does not have. The <strong>Color</strong> tool shows the declared name followed by "(not in the configuration)". Choose the <strong>Input</strong> color space in the <strong>Color</strong> tool, or assign one to the file's extension.</p>
 <h2 id="smart-app-control-and-djv-380">Smart App Control and DJV 3.8.0</h2>
