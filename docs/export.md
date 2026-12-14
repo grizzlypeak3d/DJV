@@ -51,6 +51,12 @@ command line application installed on the system. Where to find the external
 FFmpeg is set in the [settings](settings.html). The command presets write video
 only.
 
+Movies are written following the Academy Software Foundation
+[encoding guidelines](https://academysoftwarefoundation.github.io/EncodingGuidelines/).
+The color of 4:2:2 and 4:2:0 movies is co-sited, and centered for Motion
+JPEG. The command presets convert with FFmpeg's `zscale` filter when the
+installed FFmpeg has it.
+
 The **Extension** lists the file types the chosen preset can be written to,
 for example: CineForm to **.mov**, AV1 to **.mp4** or **.mkv**, FFV1 to
 **.mkv**.

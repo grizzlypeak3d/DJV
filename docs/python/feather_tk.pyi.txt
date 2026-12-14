@@ -1277,6 +1277,10 @@ def to_string(arg: YUVCoefficients, /) -> str:
     """Convert to a string."""
 
 @overload
+def to_string(arg: ChromaLocation, /) -> str:
+    """Convert to a string."""
+
+@overload
 def to_string(arg: LogType, /) -> str:
     """Convert to a string."""
 
@@ -1434,6 +1438,10 @@ def from_string(arg0: str, arg1: VideoLevels, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: YUVCoefficients, /) -> bool:
+    """Convert from a string."""
+
+@overload
+def from_string(arg0: str, arg1: ChromaLocation, /) -> bool:
     """Convert from a string."""
 
 @overload
@@ -2030,6 +2038,10 @@ def getLabel(arg: YUVCoefficients, /) -> str:
     """Get a composition's label."""
 
 @overload
+def getLabel(arg: ChromaLocation, /) -> str:
+    """Get a composition's label."""
+
+@overload
 def getLabel(arg: LogType, /) -> str:
     """Get a composition's label."""
 
@@ -2533,6 +2545,25 @@ def getYUVCoefficientsEnums() -> list[YUVCoefficients]:
 def getYUVCoefficients(arg: YUVCoefficients, /) -> V4F:
     """Get YUV coefficients."""
 
+class ChromaLocation(enum.Enum):
+    """Where the chroma samples of the 4:2:2 and 4:2:0 YUV types sit against
+    the luma samples.
+    """
+    Left = 0
+    """On the left luma sample of each pair across, and for 4:2:0 half way
+    between the two rows. What 4:2:2 video is, and 4:2:0 H.264, HEVC and AV1
+    unless they say otherwise.
+    """
+
+    Center = 1
+    """Half way between the luma samples, across and down: JPEG and MPEG-1."""
+
+    TopLeft = 2
+    """On the top left luma sample of each four: BT.2020 4:2:0."""
+
+def getChromaLocationEnums() -> list[ChromaLocation]:
+    """Get every value of ChromaLocation."""
+
 class ImageMirror:
     """Image mirroring."""
     @overload
@@ -2655,6 +2686,15 @@ class ImageInfo:
 
     @yuvCoefficients.setter
     def yuvCoefficients(self, arg: YUVCoefficients, /) -> None: ...
+
+    @property
+    def chromaLocation(self) -> ChromaLocation:
+        """Where the chroma samples of the 4:2:2 and 4:2:0 YUV types sit. The
+        renderers sample the chroma planes there; see getChromaOffset().
+        """
+
+    @chromaLocation.setter
+    def chromaLocation(self, arg: ChromaLocation, /) -> None: ...
 
     @property
     def depth(self) -> int:
