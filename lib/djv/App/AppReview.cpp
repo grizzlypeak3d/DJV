@@ -330,8 +330,15 @@ namespace djv
                 p.toolsModel->setToolOpen(tool, true);
             }
 
-            p.markersModel->setMarkers(review.markers);
-            p.annotationsModel->setAnnotations(review.annotations);
+            // At their frames' own times. A document from before DJV 3.9 has
+            // the timeline's, which are the same for most files; where they
+            // are not, they are put right once the file is playing (see
+            // _timeMapUpdate()).
+            p.markersModel->setStoredMarkers(review.markers);
+            p.annotationsModel->setStoredAnnotations(review.annotations);
+            p.reviewTimelineTimes = models::ReviewTimes::Timeline == review.times;
+            // The file may be playing already.
+            _timeMapUpdate(p.player->get());
 
             // View state is applied once the viewport exists and the new player's
             // initial auto-frame has settled.
@@ -595,8 +602,12 @@ namespace djv
 
             review.ui.openTools = p.toolsModel->getOpenTools();
 
-            review.markers = p.markersModel->getMarkers();
-            review.annotations = p.annotationsModel->getAnnotations();
+            // At their frames' own times, which is what stays true of them
+            // however the file is played.
+            review.markers = p.markersModel->getStoredMarkers();
+            review.annotations = p.annotationsModel->getStoredAnnotations();
+            review.times = models::ReviewTimes::Media;
+            review.timesMapped = !p.markersModel->getTimeMap().isIdentity();
 
             return review;
         }
@@ -787,9 +798,49 @@ namespace djv
             return _p->recentReviewsModel;
         }
 
+        void App::_timeMapUpdate(const std::shared_ptr<tl::Player>& player)
+        {
+            FTK_P();
+            // The markers and the drawings are about frames of the file, and
+            // are kept at those frames' own times. What is playing says
+            // where its frames are: a sequence read with its missing frames
+            // left out plays the frames it has end to end, and a marker on
+            // its 25th belongs there, not at frame 25 (see
+            // tl::MediaTimeMap).
+            tl::MediaTimeMap map;
+            if (player && player->getTimeline())
+            {
+                map = player->getTimeline()->getMediaTimeMap();
+            }
+            p.timeMapUpdating = true;
+            p.markersModel->setTimeMap(map);
+            p.annotationsModel->setTimeMap(map);
+            const auto a = p.filesModel->getA();
+            if (p.reviewTimelineTimes && player && a && a->path == player->getPath())
+            {
+                // A review from before DJV 3.9: its times are the timeline's.
+                // For a timeline file those are what this timeline plays at,
+                // so they are taken as the player's and kept as the frames'.
+                // An image sequence's are its frame numbers already, unless
+                // the review was saved with missing frames left out, which
+                // the document does not say: taken as frame numbers.
+                p.reviewTimelineTimes = false;
+                if (!map.isIdentity() && !player->getPath().isSeq())
+                {
+                    const auto markers = p.markersModel->getStoredMarkers();
+                    p.markersModel->setMarkers(markers);
+                    const auto annotations = p.annotationsModel->getStoredAnnotations();
+                    p.annotationsModel->setAnnotations(annotations);
+                }
+            }
+            p.timeMapUpdating = false;
+        }
+
         void App::_markModified()
         {
             FTK_P();
+            if (p.timeMapUpdating)
+                return;
             if (!p.reviewModified)
             {
                 p.reviewModified = true;

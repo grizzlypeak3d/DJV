@@ -39,14 +39,36 @@ namespace djv
         //! The newest review document version this DJV reads and writes.
         //! Version 2 added strokes that are shapes or text; a document with
         //! only freehand strokes is written as version 1, which older versions
-        //! read (see reviewVersionFor()).
+        //! read (see reviewVersionFor()). Version 3 is markers and drawings
+        //! at their frames' own times where those are not the timeline's
+        //! (see ReviewTimes).
         //!
         //! Incremented only when a document this version writes can no longer
         //! be read correctly by an older DJV. Additive changes -- a new key, a
         //! new section -- keep the version, because the reader ignores what it
         //! does not recognize. A reader that meets a higher version refuses the
         //! document rather than guess at it. See docs/review-format.md.
-        constexpr int reviewVersion = 2;
+        constexpr int reviewVersion = 3;
+
+        //! Whose times the markers and the drawings are at.
+        //!
+        //! A marker or a drawing is about frames of a file. Kept at the
+        //! frames' own times it stays with them however the file is played:
+        //! a sequence read with its missing frames left out plays only the
+        //! frames it has, end to end, and a clip trimmed at its head starts
+        //! part way into its media, so for those the timeline's times are
+        //! not the frames'. Documents were written with the timeline's times
+        //! before DJV 3.9, and say nothing; since then they are written with
+        //! the frames' own, and say so.
+        enum class DJV_MODELS_API_TYPE ReviewTimes
+        {
+            Timeline,
+            Media,
+
+            Count,
+            First = Timeline
+        };
+        FTK_ENUM(DJV_MODELS_API, ReviewTimes);
 
         //! Whether this build can read a review document of the given version.
         //!
@@ -344,6 +366,15 @@ namespace djv
             std::vector<ReviewAnnotation> annotations;
             //! The markers.
             std::vector<ReviewMarker> markers;
+            //! Whose times the markers and the drawings are at: the frames'
+            //! own, as documents are written; the timeline's for a document
+            //! read that does not say.
+            ReviewTimes times = ReviewTimes::Media;
+            //! Whether the frames' own times are other than the timeline's
+            //! for the file the review is of. That makes the document
+            //! version 3: a reader of version 2 takes the times for the
+            //! timeline's and would put the markers on other frames.
+            bool timesMapped = false;
 
             //! The document as loaded, verbatim. Used to carry unknown top-level
             //! sections through a load/save cycle without loss. See

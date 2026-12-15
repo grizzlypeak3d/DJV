@@ -8,6 +8,8 @@
 #include <djv/Models/Review.h>
 #include <djv/Models/Stroke.h>
 
+#include <tlRender/Timeline/MediaTimeMap.h>
+
 #include <ftk/Core/ObservableList.h>
 #include <ftk/Core/Observable.h>
 
@@ -70,9 +72,29 @@ namespace djv
                 const std::string& sourceId,
                 const OTIO_NS::RationalTime&) const;
 
-            //! Replace all the annotations, e.g. when a review is opened. This
+            //! Replace all the annotations, at the player's times. This
             //! clears the undo history.
             DJV_MODELS_API void setAnnotations(const std::vector<ReviewAnnotation>&);
+
+            //! Get the annotations as they are kept, at their frames' own
+            //! times: what a review file holds. See setTimeMap().
+            DJV_MODELS_API const std::vector<ReviewAnnotation>& getStoredAnnotations() const;
+
+            //! Replace all the annotations with ones at their frames' own
+            //! times, e.g. when a review is opened. This clears the undo
+            //! history.
+            DJV_MODELS_API void setStoredAnnotations(const std::vector<ReviewAnnotation>&);
+
+            //! Get the time map.
+            DJV_MODELS_API const tl::MediaTimeMap& getTimeMap() const;
+
+            //! Set how the player's times correspond to the frames' own: the
+            //! time map of the timeline that is playing. A drawing is on a
+            //! frame of the file and is kept at that frame's own time, so
+            //! that it stays with it however the file is being played; the
+            //! times given and taken here are the player's. The annotations
+            //! are given again at their new places.
+            DJV_MODELS_API void setTimeMap(const tl::MediaTimeMap&);
 
             //! Add a stroke to the given source and frame.
             DJV_MODELS_API void addStroke(

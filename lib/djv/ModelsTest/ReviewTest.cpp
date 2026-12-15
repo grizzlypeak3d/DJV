@@ -78,6 +78,44 @@ namespace djv
             // a best-effort read followed by a save would write the loss back
             // over the author's own file.
             FTK_CHECK(!models::reviewVersionSupported(models::reviewVersion + 1));
+
+            // The markers and drawings are written at their frames' own
+            // times, and the document says so. Where those are the
+            // timeline's it reads as it always did, and keeps its version;
+            // where they are not, a reader that takes them for the
+            // timeline's would put them on other frames, so it is version 3.
+            models::Review review;
+            FTK_CHECK(models::ReviewTimes::Media == review.times);
+            models::ReviewMarker marker;
+            marker.id = "m";
+            marker.range = OTIO_NS::TimeRange(
+                OTIO_NS::RationalTime(923.0, 24.0),
+                OTIO_NS::RationalTime(1.0, 24.0));
+            review.markers.push_back(marker);
+            FTK_CHECK(1 == models::reviewVersionFor(review));
+            review.timesMapped = true;
+            FTK_CHECK(3 == models::reviewVersionFor(review));
+            {
+                const nlohmann::json json = review;
+                FTK_CHECK(3 == json.at("djvReview").get<int>());
+                FTK_CHECK("media" == json.at("times").get<std::string>());
+                const auto out = json.get<models::Review>();
+                FTK_CHECK(models::ReviewTimes::Media == out.times);
+                FTK_CHECK(out.timesMapped);
+                FTK_CHECK(3 == models::reviewVersionFor(out));
+            }
+            // Nothing with a time: nothing to put on another frame.
+            review.markers[0].range.reset();
+            FTK_CHECK(1 == models::reviewVersionFor(review));
+            // A document that does not say is from before there was a
+            // choice: the timeline's times.
+            {
+                nlohmann::json json = review;
+                json.erase("times");
+                const auto out = json.get<models::Review>();
+                FTK_CHECK(models::ReviewTimes::Timeline == out.times);
+                FTK_CHECK(!out.timesMapped);
+            }
         }
 
         void ReviewTest::_kinds()

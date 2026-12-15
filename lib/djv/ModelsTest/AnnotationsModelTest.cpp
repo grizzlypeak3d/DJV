@@ -49,6 +49,7 @@ namespace djv
             _undo();
             _serialize();
             _liveStroke();
+            _timeMap();
         }
 
         void AnnotationsModelTest::_liveStroke()
@@ -309,6 +310,82 @@ namespace djv
             {
                 _error("ReviewAnnotation JSON round trip failed");
             }
+        }
+        void AnnotationsModelTest::_timeMap()
+        {
+            // A drawing is kept at its frame's own time and asked for at the
+            // player's: with missing frames left out, frames 120, 156, 187,
+            // 923 and 924 of the file are the player's 120 to 124.
+            tl::MediaTimeMap map;
+            map.rate = 24.0;
+            map.pieces =
+            {
+                { 120, 120, 1 },
+                { 121, 156, 1 },
+                { 122, 187, 1 },
+                { 123, 923, 2 }
+            };
+            auto model = models::AnnotationsModel::create();
+            model->setTimeMap(map);
+            model->addStroke("srcA", frame(122), makeStroke(0.F, 0.F, 10.F, 10.F));
+            model->addStroke("srcA", frame(122), makeStroke(20.F, 20.F, 30.F, 30.F));
+            model->addStroke("srcA", frame(124), makeStroke(0.F, 0.F, 10.F, 10.F));
+            FTK_CHECK(2 == model->getAnnotations().size());
+            FTK_CHECK(2 == model->getStrokes("srcA", frame(122)).size());
+            FTK_CHECK(1 == model->getStrokes("srcA", frame(124)).size());
+            FTK_CHECK(model->getStrokes("srcA", frame(187)).empty());
+            // Kept at the frames' own times, given at the player's.
+            FTK_CHECK(2 == model->getStoredAnnotations().size());
+            if (2 == model->getStoredAnnotations().size())
+            {
+                FTK_CHECK(models::sameTime(model->getStoredAnnotations()[0].time, frame(187)));
+                FTK_CHECK(models::sameTime(model->getStoredAnnotations()[1].time, frame(924)));
+                FTK_CHECK(models::sameTime(model->getAnnotations()[0].time, frame(122)));
+                FTK_CHECK(models::sameTime(model->getAnnotations()[1].time, frame(124)));
+            }
+
+            // Changed, removed, erased and cleared by the player's time.
+            const models::ReviewStroke moved = makeStroke(5.F, 5.F, 15.F, 15.F);
+            model->setStroke("srcA", frame(122), 0, moved);
+            FTK_CHECK(moved == model->getStrokes("srcA", frame(122))[0]);
+            model->removeStroke("srcA", frame(122), 1);
+            FTK_CHECK(1 == model->getStrokes("srcA", frame(122)).size());
+            model->eraseStrokes("srcA", frame(124), ftk::V2F(5.F, 5.F), 3.F);
+            FTK_CHECK(model->getStrokes("srcA", frame(124)).empty());
+            FTK_CHECK(1 == model->getAnnotations().size());
+            // Undone, one step at a time, in what is kept.
+            model->undo();
+            FTK_CHECK(1 == model->getStrokes("srcA", frame(124)).size());
+            FTK_CHECK(2 == model->getStoredAnnotations().size());
+            model->clearFrame({ "srcA" }, frame(124));
+            FTK_CHECK(1 == model->getStoredAnnotations().size());
+            FTK_CHECK(models::sameTime(model->getStoredAnnotations()[0].time, frame(187)));
+
+            // The file played with every frame in its place again: the
+            // drawing is at its frame, 187, and nowhere else.
+            int changes = 0;
+            auto observer = ftk::ListObserver<models::ReviewAnnotation>::create(
+                model->observeAnnotations(),
+                [&changes](const std::vector<models::ReviewAnnotation>&) { ++changes; });
+            changes = 0;
+            model->setTimeMap(tl::MediaTimeMap());
+            FTK_CHECK(1 == changes);
+            FTK_CHECK(1 == model->getStrokes("srcA", frame(187)).size());
+            FTK_CHECK(model->getStrokes("srcA", frame(122)).empty());
+            FTK_CHECK(model->getAnnotations() == model->getStoredAnnotations());
+
+            // Replaced at the player's times, and at the frames' own.
+            model->setTimeMap(map);
+            auto annotations = model->getAnnotations();
+            FTK_CHECK(models::sameTime(annotations[0].time, frame(122)));
+            annotations[0].time = frame(121);
+            model->setAnnotations(annotations);
+            FTK_CHECK(models::sameTime(model->getStoredAnnotations()[0].time, frame(156)));
+            model->setStoredAnnotations(annotations);
+            FTK_CHECK(models::sameTime(model->getStoredAnnotations()[0].time, frame(121)));
+            // Frame 121 of the file was left out: the frame showing before
+            // it is 120.
+            FTK_CHECK(models::sameTime(model->getAnnotations()[0].time, frame(120)));
         }
     }
 }

@@ -29,6 +29,7 @@ namespace djv
             void _undo();
             void _serialize();
             void _liveStroke();
+            void _timeMap();
         };
     }
 }

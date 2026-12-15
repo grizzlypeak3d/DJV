@@ -20,6 +20,8 @@ Changes:
   marker (#1001).
 * Detect Cuts also marks the first frame, so that every clip starts with a
   marker.
+* Markers and drawings stay with their frames when an image sequence's
+  missing frames are skipped.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

@@ -1131,6 +1131,20 @@ void djv_models_set_player(djv_models* models, tl_player* player)
     if (!models)
         return;
     models->player = player;
+    // Where its frames are, for the markers and the drawings, which are
+    // kept at their frames' own times (see tl::MediaTimeMap).
+    {
+        tl::MediaTimeMap map;
+        if (auto p = tl::c::getPlayer(player))
+        {
+            if (p->getTimeline())
+            {
+                map = p->getTimeline()->getMediaTimeMap();
+            }
+        }
+        models->markersModel->setTimeMap(map);
+        models->annotationsModel->setTimeMap(map);
+    }
     // A new player is compared with nothing.
     models->compareFile = false;
     models->compareFilePath.clear();
@@ -2444,8 +2458,20 @@ int djv_review_open(djv_models* models, const char* reviewPath, const char* medi
             models->review.compare.aId = models->fileId;
         }
     }
-    models->annotationsModel->setAnnotations(models->review.annotations);
-    models->markersModel->setMarkers(models->review.markers);
+    // At their frames' own times; a review from before DJV 3.9 has the
+    // timeline's, which for a timeline file are what is playing now.
+    if (models::ReviewTimes::Timeline == models->review.times &&
+        !models->markersModel->getTimeMap().isIdentity() &&
+        !ftk::Path(mediaPath).isSeq())
+    {
+        models->annotationsModel->setAnnotations(models->review.annotations);
+        models->markersModel->setMarkers(models->review.markers);
+    }
+    else
+    {
+        models->annotationsModel->setStoredAnnotations(models->review.annotations);
+        models->markersModel->setStoredMarkers(models->review.markers);
+    }
     models->applyReviewMediaReference();
     models->mediaReferenceChanged = false;
 
@@ -2483,8 +2509,9 @@ int djv_review_save(djv_models* models)
 {
     if (!models || models->reviewPath.empty())
         return 0;
-    const auto& annotations = models->annotationsModel->getAnnotations();
-    const auto& markers = models->markersModel->getMarkers();
+    // At their frames' own times, as a review holds them.
+    const auto& annotations = models->annotationsModel->getStoredAnnotations();
+    const auto& markers = models->markersModel->getStoredMarkers();
     const std::filesystem::path path = ftk::toFileSystem(models->reviewPath);
     const bool comparing = models->compareChanged && models->compareFile;
     if (annotations.empty() &&
@@ -2497,6 +2524,8 @@ int djv_review_save(djv_models* models)
     {
         models->review.annotations = annotations;
         models->review.markers = markers;
+        models->review.times = models::ReviewTimes::Media;
+        models->review.timesMapped = !models->markersModel->getTimeMap().isIdentity();
         // The comparison only once it changed here: a review's the iPad
         // could not show, its "B" not found, stays as it was.
         if (models->compareChanged)

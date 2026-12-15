@@ -258,8 +258,8 @@ class AnnotationsModel:
         """
 
     def setAnnotations(self, annotations: Sequence[ReviewAnnotation]) -> None:
-        """Replace all the annotations, e.g. when a review is opened. This
-        clears the undo history.
+        """Replace all the annotations, at the player's times. This clears the
+        undo history.
         """
 
     def addStroke(self, sourceId: str, time: opentimelineio.opentime.RationalTime, stroke: ReviewStroke) -> None:
@@ -1677,6 +1677,13 @@ class MarkersModel:
     application settings. The list is kept in time order with the markers about
     no frame in particular first, so every reader shows the same feedback in
     the same order.
+
+    A marker is about frames of the file, and is kept at their own times, so
+    that it stays with them however the file is being played: a sequence read
+    with its missing frames left out plays only the frames it has, and its 25th
+    is not frame 25. The times given and taken here are the player's, converted
+    with the time map of what is playing (see setTimeMap()); the times as kept
+    are what a review file holds (see getStoredMarkers()).
     """
     def __init__(self) -> None:
         """Create a new model."""
@@ -1690,7 +1697,7 @@ class MarkersModel:
         """Observe the markers."""
 
     def setMarkers(self, markers: Sequence[ReviewMarker]) -> None:
-        """Replace all the markers, e.g. when a review is opened."""
+        """Replace all the markers, at the player's times."""
 
     def add(self, range: opentimelineio.opentime.TimeRange | None, name: str, text: str) -> str:
         """Add a marker, returning its identifier. The identifier, creation
@@ -1966,7 +1973,7 @@ class RecentFilesModel(feather_tk._feather_tk.RecentFilesModel):
     def save(self) -> None:
         """Save the settings."""
 
-reviewVersion: int = 2
+reviewVersion: int = 3
 
 def reviewVersionSupported(version: int) -> bool:
     """Whether this build can read a review document of the given version.

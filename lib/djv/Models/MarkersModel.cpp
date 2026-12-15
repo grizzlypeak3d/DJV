@@ -86,6 +86,10 @@ namespace djv
 
         struct MarkersModel::Private
         {
+            //! The markers as they are kept, at their frames' own times.
+            std::vector<ReviewMarker> stored;
+            tl::MediaTimeMap timeMap;
+            //! The markers as they are given, at the player's times.
             std::shared_ptr<ftk::ObservableList<ReviewMarker> > markers;
         };
 
@@ -121,7 +125,40 @@ namespace djv
 
         void MarkersModel::setMarkers(const std::vector<ReviewMarker>& value)
         {
+            FTK_P();
+            std::vector<ReviewMarker> markers = value;
+            for (auto& marker : markers)
+            {
+                if (marker.range.has_value())
+                {
+                    marker.range = p.timeMap.toMedia(*marker.range);
+                }
+            }
+            _set(markers);
+        }
+
+        const std::vector<ReviewMarker>& MarkersModel::getStoredMarkers() const
+        {
+            return _p->stored;
+        }
+
+        void MarkersModel::setStoredMarkers(const std::vector<ReviewMarker>& value)
+        {
             _set(value);
+        }
+
+        const tl::MediaTimeMap& MarkersModel::getTimeMap() const
+        {
+            return _p->timeMap;
+        }
+
+        void MarkersModel::setTimeMap(const tl::MediaTimeMap& value)
+        {
+            FTK_P();
+            if (value == p.timeMap)
+                return;
+            p.timeMap = value;
+            _set(p.stored);
         }
 
         std::string MarkersModel::add(
@@ -133,11 +170,14 @@ namespace djv
             ReviewMarker marker;
             marker.id = generateId();
             marker.name = name;
-            marker.range = range;
+            if (range.has_value())
+            {
+                marker.range = p.timeMap.toMedia(*range);
+            }
             marker.text = text;
             marker.created = timestamp();
             marker.author = reviewAuthor();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             markers.push_back(marker);
             _set(markers);
             return marker.id;
@@ -146,7 +186,7 @@ namespace djv
         void MarkersModel::update(const std::string& id, const std::string& text)
         {
             FTK_P();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             const auto i = std::find_if(
                 markers.begin(),
                 markers.end(),
@@ -154,14 +194,14 @@ namespace djv
             if (i != markers.end())
             {
                 i->text = text;
-                p.markers->setIfChanged(markers);
+                _set(markers);
             }
         }
 
         void MarkersModel::updateColor(const std::string& id, const ftk::Color4F& color)
         {
             FTK_P();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             const auto i = std::find_if(
                 markers.begin(),
                 markers.end(),
@@ -169,7 +209,7 @@ namespace djv
             if (i != markers.end())
             {
                 i->color = color;
-                p.markers->setIfChanged(markers);
+                _set(markers);
             }
         }
 
@@ -181,7 +221,7 @@ namespace djv
             const std::string trimmed = first != std::string::npos ?
                 name.substr(first, last - first + 1) :
                 std::string();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             const auto i = std::find_if(
                 markers.begin(),
                 markers.end(),
@@ -189,18 +229,19 @@ namespace djv
             if (i != markers.end())
             {
                 i->name = trimmed;
-                p.markers->setIfChanged(markers);
+                _set(markers);
             }
         }
 
-        void MarkersModel::setRange(const std::string& id, const OTIO_NS::TimeRange& range)
+        void MarkersModel::setRange(const std::string& id, const OTIO_NS::TimeRange& value)
         {
             FTK_P();
-            if (range.duration().value() <= 0.0)
+            if (value.duration().value() <= 0.0)
             {
                 return;
             }
-            auto markers = p.markers->get();
+            const OTIO_NS::TimeRange range = p.timeMap.toMedia(value);
+            auto markers = p.stored;
             const auto i = std::find_if(
                 markers.begin(),
                 markers.end(),
@@ -219,7 +260,7 @@ namespace djv
         void MarkersModel::remove(const std::string& id)
         {
             FTK_P();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             const auto i = std::find_if(
                 markers.begin(),
                 markers.end(),
@@ -241,12 +282,13 @@ namespace djv
             const CutMarkerOptions& options)
         {
             FTK_P();
-            auto markers = p.markers->get();
+            auto markers = p.stored;
             const std::string created = timestamp();
             const std::string author = reviewAuthor();
             size_t out = 0;
-            for (const auto& time : times)
+            for (const auto& playerTime : times)
             {
+                const OTIO_NS::RationalTime time = p.timeMap.toMedia(playerTime);
                 const auto i = std::find_if(
                     markers.begin(),
                     markers.end(),
@@ -301,6 +343,19 @@ namespace djv
                     }
                     return a.range->start_time() < b.range->start_time();
                 });
+            p.stored = value;
+            // Given at the player's times. The order is the same: the
+            // frames' times and the player's increase together.
+            if (!p.timeMap.isIdentity())
+            {
+                for (auto& marker : value)
+                {
+                    if (marker.range.has_value())
+                    {
+                        marker.range = p.timeMap.fromMedia(*marker.range);
+                    }
+                }
+            }
             p.markers->setIfChanged(value);
         }
     }

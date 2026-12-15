@@ -143,6 +143,13 @@ namespace djv
             std::vector<std::string> reviewUnreadSections;
             nlohmann::json reviewUnreadItems;
             bool reviewModified = false;
+            //! While the markers and drawings are given their places for
+            //! another timeline: the same ones, so no change to the review.
+            bool timeMapUpdating = false;
+            //! A review was opened whose markers and drawings are at the
+            //! timeline's times, as they were written before DJV 3.9: put
+            //! right when its file is playing and says where its frames are.
+            bool reviewTimelineTimes = false;
             //! What the session summary reports at exit.
             size_t filesOpened = 0;
             size_t droppedFrames = 0;

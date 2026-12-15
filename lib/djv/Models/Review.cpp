@@ -196,6 +196,11 @@ namespace djv
             return ss.str();
         }
 
+        FTK_ENUM_IMPL(
+            ReviewTimes,
+            "timeline",
+            "media");
+
         bool reviewVersionSupported(int version)
         {
             return version <= reviewVersion;
@@ -214,6 +219,33 @@ namespace djv
                     {
                         out = std::max(out, 2);
                     }
+                }
+            }
+            // Version 3 is markers and drawings at their frames' own times
+            // where those are not the timeline's; a version 2 reader would
+            // take them for the timeline's, and put them on other frames.
+            // Where the two are the same the document reads the same as it
+            // always did.
+            if (ReviewTimes::Media == review.times && review.timesMapped)
+            {
+                const bool timed =
+                    std::any_of(
+                        review.annotations.begin(),
+                        review.annotations.end(),
+                        [](const ReviewAnnotation& value)
+                        {
+                            return value.time.has_value();
+                        }) ||
+                    std::any_of(
+                        review.markers.begin(),
+                        review.markers.end(),
+                        [](const ReviewMarker& value)
+                        {
+                            return value.range.has_value();
+                        });
+                if (timed)
+                {
+                    out = std::max(out, 3);
                 }
             }
             return out;
@@ -639,6 +671,7 @@ namespace djv
             json["djvReview"] = reviewVersionFor(in);
             json["app"] = in.app;
             json["created"] = in.created;
+            json["times"] = to_string(in.times);
             writeList("files", in.files);
             write("compare", in.compare);
             write("view", in.view);
@@ -663,6 +696,14 @@ namespace djv
             if (json.contains("djvReview")) json.at("djvReview").get_to(out.version);
             if (json.contains("app")) json.at("app").get_to(out.app);
             if (json.contains("created")) json.at("created").get_to(out.created);
+            // A document that does not say is from before there was a
+            // choice: the timeline's times.
+            out.times = ReviewTimes::Timeline;
+            if (json.contains("times") && json.at("times").is_string())
+            {
+                from_string(json.at("times").get<std::string>(), out.times);
+            }
+            out.timesMapped = ReviewTimes::Media == out.times && out.version >= 3;
 
             // Every section below is read on its own. The annotations and the
             // markers are the part of a review that exists nowhere else, and one

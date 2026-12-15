@@ -60,9 +60,32 @@ namespace djv
 
         struct AnnotationsModel::Private
         {
+            //! The annotations as they are kept, at their frames' own times.
+            std::vector<ReviewAnnotation> stored;
+            tl::MediaTimeMap timeMap;
+            //! The annotations as they are given, at the player's times: the
+            //! same ones in the same order.
             std::shared_ptr<ftk::ObservableList<ReviewAnnotation> > annotations;
             std::shared_ptr<ftk::CommandStack> commandStack;
             std::shared_ptr<ftk::Observable<std::optional<LiveStroke> > > liveStroke;
+
+            //! The annotation of a source and frame, by its place in both
+            //! lists, or none. Found by the player's time, which is the one
+            //! asked with.
+            std::optional<size_t> find(
+                const std::string& sourceId,
+                const OTIO_NS::RationalTime& time) const
+            {
+                const auto& view = annotations->get();
+                for (size_t i = 0; i < view.size(); ++i)
+                {
+                    if (view[i].sourceId == sourceId && sameTime(view[i].time, time))
+                    {
+                        return i;
+                    }
+                }
+                return std::nullopt;
+            }
         };
 
         void AnnotationsModel::_init()
@@ -132,7 +155,41 @@ namespace djv
         {
             FTK_P();
             p.commandStack->clear();
-            p.annotations->setIfChanged(value);
+            std::vector<ReviewAnnotation> annotations = value;
+            for (auto& annotation : annotations)
+            {
+                if (annotation.time.has_value())
+                {
+                    annotation.time = p.timeMap.toMedia(*annotation.time);
+                }
+            }
+            _set(annotations);
+        }
+
+        const std::vector<ReviewAnnotation>& AnnotationsModel::getStoredAnnotations() const
+        {
+            return _p->stored;
+        }
+
+        void AnnotationsModel::setStoredAnnotations(const std::vector<ReviewAnnotation>& value)
+        {
+            FTK_P();
+            p.commandStack->clear();
+            _set(value);
+        }
+
+        const tl::MediaTimeMap& AnnotationsModel::getTimeMap() const
+        {
+            return _p->timeMap;
+        }
+
+        void AnnotationsModel::setTimeMap(const tl::MediaTimeMap& value)
+        {
+            FTK_P();
+            if (value == p.timeMap)
+                return;
+            p.timeMap = value;
+            _set(p.stored);
         }
 
         void AnnotationsModel::addStroke(
@@ -145,24 +202,17 @@ namespace djv
             {
                 return;
             }
-            auto annotations = p.annotations->get();
-            const auto i = std::find_if(
-                annotations.begin(),
-                annotations.end(),
-                [&sourceId, &time](const ReviewAnnotation& value)
-                {
-                    return value.sourceId == sourceId && sameTime(value.time, time);
-                });
-            if (i != annotations.end())
+            auto annotations = p.stored;
+            if (const auto i = p.find(sourceId, time))
             {
-                i->strokes.push_back(stroke);
+                annotations[*i].strokes.push_back(stroke);
             }
             else
             {
                 ReviewAnnotation annotation;
                 annotation.id = generateId();
                 annotation.sourceId = sourceId;
-                annotation.time = time;
+                annotation.time = p.timeMap.toMedia(time);
                 // Attributed once, when the drawing on this frame starts: the
                 // strokes added to it afterwards belong to the same hand.
                 annotation.author = reviewAuthor();
@@ -181,13 +231,19 @@ namespace djv
             const TextView& view)
         {
             FTK_P();
-            auto annotations = p.annotations->get();
+            // Which are the frame's, by the player's time, before any are
+            // taken out and the two lists stop lining up.
+            const auto& given = p.annotations->get();
+            std::vector<ReviewAnnotation> annotations;
             bool changed = false;
-            for (auto i = annotations.begin(); i != annotations.end(); )
+            for (size_t i = 0; i < p.stored.size(); ++i)
             {
-                if (i->sourceId == sourceId && sameTime(i->time, time))
+                ReviewAnnotation annotation = p.stored[i];
+                if (i < given.size() &&
+                    given[i].sourceId == sourceId &&
+                    sameTime(given[i].time, time))
                 {
-                    auto& strokes = i->strokes;
+                    auto& strokes = annotation.strokes;
                     const size_t before = strokes.size();
                     strokes.erase(
                         std::remove_if(
@@ -202,13 +258,9 @@ namespace djv
                 }
                 // Drop annotations that no longer hold anything, so they do not
                 // leave a phantom timeline marker.
-                if (i->strokes.empty())
+                if (!annotation.strokes.empty())
                 {
-                    i = annotations.erase(i);
-                }
-                else
-                {
-                    ++i;
+                    annotations.push_back(annotation);
                 }
             }
             if (changed)
@@ -246,12 +298,11 @@ namespace djv
             const ReviewStroke& stroke)
         {
             FTK_P();
-            auto annotations = p.annotations->get();
-            for (auto& annotation : annotations)
+            auto annotations = p.stored;
+            if (const auto i = p.find(sourceId, time))
             {
-                if (annotation.sourceId == sourceId &&
-                    sameTime(annotation.time, time) &&
-                    index < annotation.strokes.size())
+                auto& annotation = annotations[*i];
+                if (index < annotation.strokes.size())
                 {
                     if (annotation.strokes[index] == stroke)
                     {
@@ -259,7 +310,6 @@ namespace djv
                     }
                     annotation.strokes[index] = stroke;
                     _push(annotations);
-                    return;
                 }
             }
         }
@@ -270,12 +320,11 @@ namespace djv
             size_t index)
         {
             FTK_P();
-            auto annotations = p.annotations->get();
-            for (auto i = annotations.begin(); i != annotations.end(); ++i)
+            auto annotations = p.stored;
+            if (const auto found = p.find(sourceId, time))
             {
-                if (i->sourceId == sourceId &&
-                    sameTime(i->time, time) &&
-                    index < i->strokes.size())
+                const auto i = annotations.begin() + *found;
+                if (index < i->strokes.size())
                 {
                     i->strokes.erase(i->strokes.begin() + index);
                     // The last stroke takes the annotation with it, as the
@@ -285,7 +334,6 @@ namespace djv
                         annotations.erase(i);
                     }
                     _push(annotations);
-                    return;
                 }
             }
         }
@@ -295,21 +343,23 @@ namespace djv
             const OTIO_NS::RationalTime& time)
         {
             FTK_P();
-            auto annotations = p.annotations->get();
-            const size_t before = annotations.size();
-            annotations.erase(
-                std::remove_if(
-                    annotations.begin(),
-                    annotations.end(),
-                    [&sourceIds, &time](const ReviewAnnotation& value)
-                    {
-                        return sameTime(value.time, time) &&
-                            std::find(
-                                sourceIds.begin(),
-                                sourceIds.end(),
-                                value.sourceId) != sourceIds.end();
-                    }),
-                annotations.end());
+            const auto& given = p.annotations->get();
+            std::vector<ReviewAnnotation> annotations;
+            const size_t before = p.stored.size();
+            for (size_t i = 0; i < p.stored.size(); ++i)
+            {
+                const bool frame =
+                    i < given.size() &&
+                    sameTime(given[i].time, time) &&
+                    std::find(
+                        sourceIds.begin(),
+                        sourceIds.end(),
+                        given[i].sourceId) != sourceIds.end();
+                if (!frame)
+                {
+                    annotations.push_back(p.stored[i]);
+                }
+            }
             if (annotations.size() != before)
             {
                 _push(annotations);
@@ -319,7 +369,7 @@ namespace djv
         void AnnotationsModel::clearSources(const std::vector<std::string>& sourceIds)
         {
             FTK_P();
-            auto annotations = p.annotations->get();
+            auto annotations = p.stored;
             const size_t before = annotations.size();
             annotations.erase(
                 std::remove_if(
@@ -343,7 +393,7 @@ namespace djv
         {
             FTK_P();
             p.commandStack->clear();
-            p.annotations->setIfChanged({});
+            _set({});
         }
 
         std::shared_ptr<ftk::IObservable<bool> > AnnotationsModel::observeHasUndo() const
@@ -368,7 +418,21 @@ namespace djv
 
         void AnnotationsModel::_set(const std::vector<ReviewAnnotation>& value)
         {
-            _p->annotations->setIfChanged(value);
+            FTK_P();
+            p.stored = value;
+            // Given at the player's times, one for one.
+            std::vector<ReviewAnnotation> given = value;
+            if (!p.timeMap.isIdentity())
+            {
+                for (auto& annotation : given)
+                {
+                    if (annotation.time.has_value())
+                    {
+                        annotation.time = p.timeMap.fromMedia(*annotation.time);
+                    }
+                }
+            }
+            p.annotations->setIfChanged(given);
         }
 
         void AnnotationsModel::_push(const std::vector<ReviewAnnotation>& value)
@@ -376,7 +440,7 @@ namespace djv
             FTK_P();
             p.commandStack->push(std::make_shared<SnapshotCommand>(
                 [this](const std::vector<ReviewAnnotation>& v) { _set(v); },
-                p.annotations->get(),
+                p.stored,
                 value));
         }
     }

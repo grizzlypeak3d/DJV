@@ -433,6 +433,7 @@ namespace djv
             void _deleteAutosave();
             void _recoverAutosave();
             void _markModified();
+            void _timeMapUpdate(const std::shared_ptr<tl::Player>&);
             void _updateWindowTitle();
             void _markersUpdate();
             void _timelineMarkersUpdate();

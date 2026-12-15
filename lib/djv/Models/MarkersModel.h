@@ -7,6 +7,8 @@
 
 #include <djv/Models/Review.h>
 
+#include <tlRender/Timeline/MediaTimeMap.h>
+
 #include <ftk/Core/ObservableList.h>
 
 namespace djv
@@ -40,6 +42,14 @@ namespace djv
         //! the application settings. The list is kept in time order with the
         //! markers about no frame in particular first, so every reader shows
         //! the same feedback in the same order.
+        //!
+        //! A marker is about frames of the file, and is kept at their own
+        //! times, so that it stays with them however the file is being
+        //! played: a sequence read with its missing frames left out plays
+        //! only the frames it has, and its 25th is not frame 25. The times
+        //! given and taken here are the player's, converted with the time
+        //! map of what is playing (see setTimeMap()); the times as kept are
+        //! what a review file holds (see getStoredMarkers()).
         class DJV_MODELS_API_TYPE MarkersModel : public std::enable_shared_from_this<MarkersModel>
         {
             FTK_NON_COPYABLE(MarkersModel);
@@ -61,8 +71,24 @@ namespace djv
             //! Observe the markers.
             DJV_MODELS_API std::shared_ptr<ftk::IObservableList<ReviewMarker> > observeMarkers() const;
 
-            //! Replace all the markers, e.g. when a review is opened.
+            //! Replace all the markers, at the player's times.
             DJV_MODELS_API void setMarkers(const std::vector<ReviewMarker>&);
+
+            //! Get the markers as they are kept, at their frames' own times:
+            //! what a review file holds.
+            DJV_MODELS_API const std::vector<ReviewMarker>& getStoredMarkers() const;
+
+            //! Replace all the markers with ones at their frames' own times,
+            //! e.g. when a review is opened.
+            DJV_MODELS_API void setStoredMarkers(const std::vector<ReviewMarker>&);
+
+            //! Get the time map.
+            DJV_MODELS_API const tl::MediaTimeMap& getTimeMap() const;
+
+            //! Set how the player's times correspond to the frames' own: the
+            //! time map of the timeline that is playing. The markers are
+            //! given again at their new places.
+            DJV_MODELS_API void setTimeMap(const tl::MediaTimeMap&);
 
             //! Add a marker, returning its identifier. The identifier,
             //! creation time and author are filled in here, so callers only

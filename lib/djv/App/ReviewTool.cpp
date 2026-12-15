@@ -1679,10 +1679,23 @@ namespace djv
                 }
                 else
                 {
+                    // The frames' own times, as the time counter shows them,
+                    // where the player's are not those: a sequence read
+                    // with its missing frames left out.
+                    OTIO_NS::TimeRange shown;
+                    if (hasRange)
+                    {
+                        shown = *marker.range;
+                        auto app = _app.lock();
+                        if (app && !p.timeUnitsModel->isStartAtZero())
+                        {
+                            shown = app->getMarkersModel()->getTimeMap().toMedia(shown);
+                        }
+                    }
                     auto framesLabel = ftk::Label::create(
                         context,
                         hasRange ?
-                            formatRange(*marker.range, *p.timeUnitsModel) :
+                            formatRange(shown, *p.timeUnitsModel) :
                             std::string("No frame"),
                         header);
                     framesLabel->setMarginRole(ftk::SizeRole::LabelPad, ftk::SizeRole::None);
@@ -1739,6 +1752,22 @@ namespace djv
                             if (p.player)
                             {
                                 edit->setRange(p.player->getTimeRange());
+                            }
+                            // Shown and typed as the frames' own times, as
+                            // the time counter is.
+                            const tl::MediaTimeMap map = app->getMarkersModel()->getTimeMap();
+                            if (!map.isIdentity())
+                            {
+                                tl::ui::TimeMap timeMap;
+                                timeMap.toMedia = [map](const OTIO_NS::RationalTime& value)
+                                {
+                                    return map.toMedia(value);
+                                };
+                                timeMap.fromMedia = [map](const OTIO_NS::RationalTime& value)
+                                {
+                                    return map.fromMedia(value);
+                                };
+                                edit->setTimeMap(timeMap);
                             }
                             const bool start = edit == p.editStart;
                             edit->setCallback(

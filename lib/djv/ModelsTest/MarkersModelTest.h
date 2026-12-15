@@ -25,6 +25,7 @@ namespace djv
             void _serialize();
             void _cuts();
             void _move();
+            void _timeMap();
         };
     }
 }

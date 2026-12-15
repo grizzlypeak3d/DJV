@@ -19,7 +19,9 @@ it, since a reader ignores what it does not recognize.
 
 A document is written as the lowest version that reads everything in it. Version
 2 adds strokes that are shapes or text; a document of freehand ink alone is
-written as version 1.
+written as version 1. Version 3 is marker and drawing times that are the
+frames' own where those differ from the timeline's (see [Times](#times)); where
+they are the same the document is written as version 1 or 2.
 
 A reader that finds a version higher than the one it knows
 **refuses the document**, rather than reading part of it. DJV reports this in
@@ -54,6 +56,7 @@ It is written back as it was found, after the items that were understood.
 | `djvReview` | Format version, integer. |
 | `app` | The application and version that wrote the document, informational. |
 | `created` | When it was written, ISO 8601 UTC. |
+| `times` | Whose times the markers and drawings are at; see [Times](#times). |
 | `files` | The open sources, in tab order. |
 | `compare` | The A/B setup: `aId`, `bIds`, comparison options and time mode. |
 | `view` | Viewport framing, pan and zoom. |
@@ -172,6 +175,28 @@ span of frames (a wider `range` with a `name`), and both at once. `name`,
 `range`, `text`, `author` and `created` are each optional; a marker with no
 `range` speaks about the whole review. The fields map one to one onto
 OpenTimelineIO markers.
+
+### Times {#times}
+
+A marker's `range` and an annotation's `time` are about frames of a file.
+`times` says whose times they are:
+
+| `times` | Meaning |
+|---|---|
+| `media` | The frames' own times in their file. Written by DJV 3.9 and later. |
+| `timeline` | The times of the timeline the file was played as. |
+| absent | `timeline`: the document is from before DJV 3.9. |
+
+The two are the same for a movie, and for an image sequence played with every
+frame at its number. They differ for an image sequence played with its missing
+frames left out (**Missing frames** set to **Skip** in the **Settings** tool),
+which plays only the frames it has, end to end, and for a timeline file that is
+a single clip trimmed at its head.
+
+A document whose `times` are `timeline` is read as follows. For a timeline file
+the times are converted with the timeline as it plays. For an image sequence
+they are taken as frame numbers, since the document does not say whether frames
+were being left out when it was written.
 
 ### Attribution
 

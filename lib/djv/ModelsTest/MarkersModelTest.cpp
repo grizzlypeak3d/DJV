@@ -30,6 +30,7 @@ namespace djv
             _serialize();
             _cuts();
             _move();
+            _timeMap();
         }
 
         void MarkersModelTest::_markers()
@@ -292,6 +293,108 @@ namespace djv
             {
                 _error("ReviewMarker JSON round trip failed");
             }
+        }
+        void MarkersModelTest::_timeMap()
+        {
+            // A marker is kept at its frames' own times and given at the
+            // player's. A sequence read with its missing frames left out
+            // plays the frames it has end to end: here frames 120, 156, 187,
+            // 923 and 924 of the file are the player's 120 to 124.
+            tl::MediaTimeMap map;
+            map.rate = 24.0;
+            map.pieces =
+            {
+                { 120, 120, 1 },
+                { 121, 156, 1 },
+                { 122, 187, 1 },
+                { 123, 923, 2 }
+            };
+            const auto range = [](double start, double duration = 1.0)
+            {
+                return OTIO_NS::TimeRange(
+                    OTIO_NS::RationalTime(start, 24.0),
+                    OTIO_NS::RationalTime(duration, 24.0));
+            };
+            const auto marker = [&range](const std::string& id, double start, double duration = 1.0)
+            {
+                models::ReviewMarker out;
+                out.id = id;
+                out.range = range(start, duration);
+                return out;
+            };
+            auto model = models::MarkersModel::create();
+            models::ReviewMarker whole;
+            whole.id = "whole";
+            model->setStoredMarkers({
+                whole,
+                marker("a", 156.0),
+                marker("b", 500.0),
+                marker("c", 923.0, 2.0) });
+            // With nothing to map, as they are kept.
+            FTK_CHECK(model->getMarkers() == model->getStoredMarkers());
+
+            int changes = 0;
+            auto observer = ftk::ListObserver<models::ReviewMarker>::create(
+                model->observeMarkers(),
+                [&changes](const std::vector<models::ReviewMarker>&) { ++changes; });
+            changes = 0;
+            model->setTimeMap(map);
+            FTK_CHECK(1 == changes);
+            model->setTimeMap(map);
+            FTK_CHECK(1 == changes);
+
+            // Each at its frame's place; the one whose frame was left out,
+            // at the frame showing before it; the one about no frame, as it
+            // was. What is kept does not change.
+            const auto& given = model->getMarkers();
+            FTK_CHECK(4 == given.size());
+            if (4 == given.size())
+            {
+                FTK_CHECK(!given[0].range.has_value());
+                FTK_CHECK("a" == given[1].id && range(121.0) == *given[1].range);
+                FTK_CHECK("b" == given[2].id && range(122.0) == *given[2].range);
+                FTK_CHECK("c" == given[3].id && range(123.0, 2.0) == *given[3].range);
+            }
+            FTK_CHECK(range(156.0) == *model->getStoredMarkers()[1].range);
+            FTK_CHECK(range(500.0) == *model->getStoredMarkers()[2].range);
+
+            // What is added, moved, or found as a cut is at the player's
+            // time, and kept at the frame's.
+            const std::string id = model->add(range(122.0), "", "");
+            const auto find = [&model](const std::string& id)
+            {
+                for (const auto& i : model->getStoredMarkers())
+                {
+                    if (i.id == id)
+                    {
+                        return i;
+                    }
+                }
+                return models::ReviewMarker();
+            };
+            FTK_CHECK(range(187.0) == *find(id).range);
+            model->setRange(id, range(123.0));
+            FTK_CHECK(range(923.0) == *find(id).range);
+            model->setRange(id, range(120.0, 2.0));
+            FTK_CHECK(range(120.0, 37.0) == *find(id).range);
+            // A marker at the player's 121 is there already, at frame 156.
+            FTK_CHECK(0 == model->addCuts({ OTIO_NS::RationalTime(121.0, 24.0) }));
+            FTK_CHECK(1 == model->addCuts({ OTIO_NS::RationalTime(124.0, 24.0) }));
+            bool found = false;
+            for (const auto& i : model->getStoredMarkers())
+            {
+                found = found || (i.range.has_value() && range(924.0) == *i.range);
+            }
+            FTK_CHECK(found);
+            // Replaced at the player's times.
+            model->setMarkers({ marker("d", 121.0) });
+            FTK_CHECK(range(156.0) == *model->getStoredMarkers()[0].range);
+            FTK_CHECK(range(121.0) == *model->getMarkers()[0].range);
+
+            // The file played with every frame in its place again.
+            model->setTimeMap(tl::MediaTimeMap());
+            FTK_CHECK(range(156.0) == *model->getMarkers()[0].range);
+            FTK_CHECK(model->getMarkers() == model->getStoredMarkers());
         }
     }
 }

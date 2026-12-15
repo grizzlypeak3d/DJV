@@ -1320,6 +1320,8 @@ namespace djv
             p.timeUnitsModel->setStart(player ?
                 std::optional<OTIO_NS::RationalTime>(player->getTimeRange().start_time()) :
                 std::nullopt);
+            // And where its frames are, for the markers and the drawings.
+            _timeMapUpdate(player);
             p.player->setIfChanged(player);
             p.reloading = false;
 
