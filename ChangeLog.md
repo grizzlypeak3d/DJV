@@ -49,6 +49,8 @@ Fixes:
   presets: H.264, H.265, VP9, and AV1 (#996).
 * Fix for GIFs read at 100 frames a second: a GIF exported at 6 or 12
   frames a second played too fast, with empty frames (#992).
+* Fix for GIFs read at the rate of their first frames: a GIF exported at 24
+  frames a second was read at 25 (#998).
 
 ## 3.8.0
 
