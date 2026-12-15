@@ -155,6 +155,8 @@ namespace djv
             int64_t nextFrame = 0;
             //! The next of the options' frames, when they are given.
             size_t nextIndex = 0;
+            //! How many of them have been rendered.
+            size_t renderIndex = 0;
             std::deque<ExportFrameRequest> requests;
 
             struct WriteItem
@@ -263,6 +265,7 @@ namespace djv
             }
             p.nextFrame = p.options.range.start_time().value();
             p.nextIndex = 0;
+            p.renderIndex = 0;
             p.startTime = std::chrono::steady_clock::now();
             p.thread = std::thread(
                 [this]
@@ -373,7 +376,12 @@ namespace djv
                 // time becomes the presentation timestamp, so it starts at
                 // zero.
                 const int64_t start = p.options.range.start_time().value();
-                const int64_t frame = static_cast<int64_t>(request.time.value());
+                int64_t frame = static_cast<int64_t>(request.time.value());
+                if (p.renderIndex < p.options.frameNumbers.size())
+                {
+                    frame = p.options.frameNumbers[p.renderIndex];
+                }
+                ++p.renderIndex;
                 item.time = OTIO_NS::RationalTime(
                     ExportFileType::Movie == p.options.fileType ? frame - start : frame,
                     p.sources.speed);

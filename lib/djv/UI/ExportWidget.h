@@ -93,6 +93,7 @@ namespace djv
             OTIO_NS::TimeRange _getExportRange(models::ExportFileType) const;
             bool _isMarkerFrames(models::ExportFileType) const;
             std::vector<OTIO_NS::RationalTime> _getMarkerFrames() const;
+            std::vector<int64_t> _getMarkerFrameNumbers() const;
             void _error(const std::string&);
             void _export(models::ExportFileType);
             void _exportStart(models::ExportFileType);

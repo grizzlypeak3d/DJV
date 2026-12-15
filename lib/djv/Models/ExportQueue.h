@@ -52,6 +52,10 @@ namespace djv
             //! of them: a sequence of the markers' frames, each file named
             //! for its frame. In order.
             std::vector<OTIO_NS::RationalTime> frames;
+            //! The number each of those frames' files is named with, one
+            //! for one: the frame's own, where the timeline's time is not it
+            //! (see tl::MediaTimeMap). Empty for the timeline's.
+            std::vector<int64_t> frameNumbers;
             ftk::Path path;
             tl::IOInfo outputInfo;
             tl::IOOptions ioOptions;

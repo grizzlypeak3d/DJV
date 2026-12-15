@@ -575,6 +575,15 @@ namespace djv
             return out;
         }
 
+        std::vector<int64_t> ExportWidget::_getMarkerFrameNumbers() const
+        {
+            FTK_P();
+            auto markersModel = p.markersModel.lock();
+            return getMarkerFrameNumbers(
+                _getMarkerFrames(),
+                markersModel ? markersModel->getTimeMap() : tl::MediaTimeMap());
+        }
+
         void ExportWidget::exportMovie(
             bool overwrite,
             const std::function<void(bool)>& callback)
@@ -637,7 +646,7 @@ namespace djv
             const OTIO_NS::TimeRange range = _getExportRange(fileType);
             // Of the markers' frames, only those files are written.
             const bool exists = _isMarkerFrames(fileType) ?
-                getExportExists(options, _getMarkerFrames()) :
+                getExportExists(options, _getMarkerFrameNumbers()) :
                 getExportExists(options, fileType, range);
             if (exists)
             {
@@ -702,6 +711,7 @@ namespace djv
                     {
                         throw std::runtime_error("No markers in the in/out range");
                     }
+                    job.frameNumbers = _getMarkerFrameNumbers();
                 }
 
                 // Get the render size.
@@ -730,9 +740,9 @@ namespace djv
                 const std::string fileName = getExportFileName(
                     options,
                     fileType,
-                    static_cast<int64_t>(!job.frames.empty() ?
-                        job.frames.front().value() :
-                        job.range.start_time().value()));
+                    !job.frameNumbers.empty() ?
+                        job.frameNumbers.front() :
+                        static_cast<int64_t>(job.range.start_time().value()));
                 job.path = models::getExportPath(options, fileType, fileName);
                 job.name = fileName;
                 // Two exports to one file would write over each other as

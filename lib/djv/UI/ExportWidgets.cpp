@@ -237,16 +237,28 @@ namespace djv
             return out;
         }
 
+        std::vector<int64_t> getMarkerFrameNumbers(
+            const std::vector<OTIO_NS::RationalTime>& frames,
+            const tl::MediaTimeMap& map)
+        {
+            std::vector<int64_t> out;
+            for (const auto& frame : frames)
+            {
+                out.push_back(static_cast<int64_t>(map.toMedia(frame).value()));
+            }
+            return out;
+        }
+
         bool getExportExists(
             const models::ExportSettings& options,
-            const std::vector<OTIO_NS::RationalTime>& frames)
+            const std::vector<int64_t>& frameNumbers)
         {
-            for (const auto& frame : frames)
+            for (const int64_t frame : frameNumbers)
             {
                 const std::string fileName = getExportFileName(
                     options,
                     models::ExportFileType::Seq,
-                    static_cast<int64_t>(frame.value()));
+                    frame);
                 if (!fileName.empty() &&
                     std::filesystem::exists(ftk::toFileSystem(
                         ftk::Path(options.dir, fileName).get())))
@@ -700,22 +712,28 @@ namespace djv
                 rangeText = getRangeText(range, p.timeUnitsModel);
                 if (markers)
                 {
-                    std::vector<OTIO_NS::RationalTime> markerFrames;
+                    // Named with the frames' own numbers, and the range
+                    // said in their times, as the time counter says it.
+                    std::vector<int64_t> markerFrames;
+                    tl::MediaTimeMap map;
                     if (auto markersModel = p.markersModel.lock())
                     {
-                        markerFrames = models::getMarkerFrames(
-                            markersModel->getMarkers(),
-                            range);
+                        map = markersModel->getTimeMap();
+                        markerFrames = getMarkerFrameNumbers(
+                            models::getMarkerFrames(markersModel->getMarkers(), range),
+                            map);
                     }
                     frames = !markerFrames.empty();
                     if (frames)
                     {
-                        first = static_cast<int64_t>(markerFrames.front().value());
-                        last = static_cast<int64_t>(markerFrames.back().value());
+                        first = markerFrames.front();
+                        last = markerFrames.back();
                     }
+                    const OTIO_NS::TimeRange shown =
+                        p.timeUnitsModel->isStartAtZero() ? range : map.toMedia(range);
                     rangeText = ftk::Format("{0} - {1}\n{2}").
-                        arg(p.timeUnitsModel->getLabel(range.start_time())).
-                        arg(p.timeUnitsModel->getLabel(range.end_time_inclusive())).
+                        arg(p.timeUnitsModel->getLabel(shown.start_time())).
+                        arg(p.timeUnitsModel->getLabel(shown.end_time_inclusive())).
                         arg(!frames ? "No markers" :
                             1 == markerFrames.size() ? "1 marker" :
                             ftk::Format("{0} markers").arg(markerFrames.size()).str());

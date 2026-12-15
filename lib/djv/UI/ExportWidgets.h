@@ -6,6 +6,8 @@
 #include <djv/UI/Export.h>
 #include <djv/Models/SettingsModel.h>
 
+#include <tlRender/Timeline/MediaTimeMap.h>
+
 #include <ftk/UI/IContainer.h>
 
 namespace tl
@@ -42,7 +44,15 @@ namespace djv
         //! anything that is already on disk.
         DJV_UI_API bool getExportExists(
             const models::ExportSettings&,
-            const std::vector<OTIO_NS::RationalTime>&);
+            const std::vector<int64_t>& frameNumbers);
+
+        //! The numbers the files of a sequence export of the markers'
+        //! frames are named with: each frame's own, which is not the
+        //! player's time for a sequence read with its missing frames left
+        //! out. The frames are the player's times, from getMarkerFrames().
+        DJV_UI_API std::vector<int64_t> getMarkerFrameNumbers(
+            const std::vector<OTIO_NS::RationalTime>& frames,
+            const tl::MediaTimeMap&);
 
         //! Base class for export widgets.
         class DJV_UI_API_TYPE IExportWidget : public ftk::IContainer
