@@ -3,6 +3,8 @@
 
 #include <djv/Models/Info.h>
 
+#include <tlRender/Timeline/TimeUnits.h>
+
 #include <ftk/Core/Format.h>
 #include <ftk/Core/String.h>
 
@@ -24,11 +26,18 @@ namespace djv
                 return ss.str();
             }
 
+            //! Timecode has names for some rates only. At another, 1 or
+            //! 190 frames a second, the time is given in hours, minutes,
+            //! seconds and thousandths, as the time display gives it,
+            //! rather than nothing.
             std::string timecode(const OTIO_NS::RationalTime& value)
             {
-                std::stringstream ss;
-                ss << value.to_timecode();
-                return ss.str();
+                std::string out = value.to_timecode();
+                if (out.empty())
+                {
+                    out = tl::timeToText(value, tl::TimeUnits::Timecode, false);
+                }
+                return out;
             }
 
             //! Audio times are counted in samples, at a rate that is not a

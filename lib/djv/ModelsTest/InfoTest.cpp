@@ -99,6 +99,19 @@ namespace djv
                 FTK_CHECK(find(seqItems, "File", "Missing") &&
                     "1004-1005,1007" == find(seqItems, "File", "Missing")->value);
             }
+            // A rate timecode has no name for still says when the video
+            // starts and how long it is.
+            {
+                tl::IOInfo odd = info;
+                odd.videoTime = OTIO_NS::TimeRange(
+                    OTIO_NS::RationalTime(190.0, 190.0),
+                    OTIO_NS::RationalTime(95.0, 190.0));
+                const auto oddItems = models::getInfo(ftk::Path("/shots/a.mov"), odd);
+                FTK_CHECK(find(oddItems, "Video", "Start Time") &&
+                    "00:00:01.000" == find(oddItems, "Video", "Start Time")->value);
+                FTK_CHECK(find(oddItems, "Video", "Duration") &&
+                    "00:00:00.500" == find(oddItems, "Video", "Duration")->value);
+            }
             FTK_CHECK(find(items, "Video", "Codec") && "ProRes" == find(items, "Video", "Codec")->value);
             FTK_CHECK(!find(items, "Video", "Source Format"));
             FTK_CHECK(find(items, "Video", "Resolution") && "1920 1080" == find(items, "Video", "Resolution")->value);
