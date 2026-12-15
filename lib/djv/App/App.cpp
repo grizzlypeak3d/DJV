@@ -1218,6 +1218,10 @@ namespace djv
 
             if (p.cmdLine.randomInput->found())
             {
+                // The system's file dialog waits for a person to close it,
+                // and the random input opened one: the run stood still on
+                // screen until somebody did.
+                p.settingsModel->setNativeFileDialogAllowed(false);
                 p.randomInput = RandomInput::create(
                     _context, std::dynamic_pointer_cast<App>(shared_from_this()),
                     p.cmdLine.randomInput->getValue(),
