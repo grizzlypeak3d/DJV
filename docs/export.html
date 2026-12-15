@@ -64,6 +64,7 @@
 <h2 id="movie">Movie</h2>
 <p>Exports the in/out range as a movie file. The <strong>Preset</strong> chooses the output format. The presets marked <em>ffmpeg command</em> are encoded by the FFmpeg command line application installed on the system. Where to find the external FFmpeg is set in the <a href="settings.html">settings</a>. The command presets write video only.</p>
 <p>Movies are written following the Academy Software Foundation <a target="_blank" href="https://academysoftwarefoundation.github.io/EncodingGuidelines/">encoding guidelines</a>. The color of 4:2:2 and 4:2:0 movies is co-sited, and centered for Motion JPEG. The command presets convert with FFmpeg's <code>zscale</code> filter when the installed FFmpeg has it.</p>
+<p>The H.264 presets and the VideoToolbox presets write 8-bit 4:2:0. The HEVC and VP9 command presets and the AV1 preset write 10-bit 4:2:0. HDR movies are written with the BT.2020 matrix, and HDR10 from the HEVC command preset has its color co-sited at the top left.</p>
 <p>The <strong>Extension</strong> lists the file types the chosen preset can be written to, for example: CineForm to <strong>.mov</strong>, AV1 to <strong>.mp4</strong> or <strong>.mkv</strong>, FFV1 to <strong>.mkv</strong>.</p>
 <p>The <strong>Audio codec</strong> defaults to <strong>Auto</strong>, which lets the file format choose, or a specific codec can be selected.</p>
 <p><img src="assets/export-tool-movie.svg" alt="Export movie"></p>

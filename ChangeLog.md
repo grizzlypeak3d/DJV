@@ -12,7 +12,8 @@ Changes:
 * Movies follow the Academy Software Foundation encoding guidelines more
   closely: 4:2:2 and 4:2:0 color is read and written where the standards
   put it, and the FFmpeg command presets keep their color description with
-  FFmpeg 7.1 and later.
+  FFmpeg 7.1 and later. The HEVC and VP9 command presets and the AV1 preset
+  write 10-bit, and HDR movies are written with the BT.2020 matrix.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

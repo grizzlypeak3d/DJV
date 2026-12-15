@@ -57,6 +57,11 @@ The color of 4:2:2 and 4:2:0 movies is co-sited, and centered for Motion
 JPEG. The command presets convert with FFmpeg's `zscale` filter when the
 installed FFmpeg has it.
 
+The H.264 presets and the VideoToolbox presets write 8-bit 4:2:0. The HEVC
+and VP9 command presets and the AV1 preset write 10-bit 4:2:0. HDR movies are
+written with the BT.2020 matrix, and HDR10 from the HEVC command preset has
+its color co-sited at the top left.
+
 The **Extension** lists the file types the chosen preset can be written to,
 for example: CineForm to **.mov**, AV1 to **.mp4** or **.mkv**, FFV1 to
 **.mkv**.
