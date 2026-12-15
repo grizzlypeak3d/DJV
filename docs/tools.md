@@ -34,6 +34,9 @@ name and directory, video and audio format details (codec, resolution, pixel
 type, sample rate, and so on), and any tags embedded in the file, such as camera
 make and model or creation date.
 
+The **File** section shows the size of the file. For an image sequence it shows
+the frames, any that are missing, and the size of the current frame's file.
+
 For OpenEXR files the **Header** section shows the data and display windows, the
 channels, the compression, and the tiles, and lists each part of a multi-part
 file. The information is for the current frame.

@@ -14,6 +14,8 @@ Changes:
   put it, and the FFmpeg command presets keep their color description with
   FFmpeg 7.1 and later. The HEVC and VP9 command presets and the AV1 preset
   write 10-bit, and HDR movies are written with the BT.2020 matrix.
+* The Information tool shows the file's size, and for an image sequence
+  the size of the current frame's file (#1000).
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0
