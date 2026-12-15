@@ -621,6 +621,10 @@ namespace djv
             //! dialog is used, and whether the built-in one floats, apply at
             //! once.
             DJV_MODELS_API void setFileBrowser(const FileBrowserSettings&);
+            //! Set whether the native file dialog may be used, whatever the
+            //! setting. The dialog is the system's and waits for a person,
+            //! so a run that nobody is watching turns it off.
+            DJV_MODELS_API void setNativeFileDialogAllowed(bool);
 
             ///@}
 

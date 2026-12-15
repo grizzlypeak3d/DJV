@@ -132,6 +132,7 @@ namespace djv
             std::shared_ptr<ftk::Observable<tl::ui::ThumbnailCacheOptions> > thumbnailCache;
             std::shared_ptr<ftk::Observable<ExportSettings> > exportSettings;
             std::shared_ptr<ftk::Observable<FileBrowserSettings> > fileBrowser;
+            bool nativeFileDialogAllowed = true;
             std::shared_ptr<ftk::Observable<ImageSeqSettings> > imageSeq;
             std::shared_ptr<ftk::Observable<OTIOSettings> > otio;
             std::shared_ptr<ftk::Observable<ShortcutsSettings> > shortcuts;
@@ -685,10 +686,24 @@ namespace djv
                 if (auto context = p.context.lock())
                 {
                     auto fileBrowserSystem = context->getSystem<ftk::FileBrowserSystem>();
-                    fileBrowserSystem->setNativeFileDialog(value.nativeFileDialog);
+                    fileBrowserSystem->setNativeFileDialog(
+                        p.nativeFileDialogAllowed && value.nativeFileDialog);
                     fileBrowserSystem->setFloating(value.floating);
                     fileBrowserSystem->setPinned(value.pinned);
                 }
+            }
+        }
+
+        void SettingsModel::setNativeFileDialogAllowed(bool value)
+        {
+            FTK_P();
+            if (value == p.nativeFileDialogAllowed)
+                return;
+            p.nativeFileDialogAllowed = value;
+            if (auto context = p.context.lock())
+            {
+                context->getSystem<ftk::FileBrowserSystem>()->setNativeFileDialog(
+                    value && p.fileBrowser->get().nativeFileDialog);
             }
         }
 
