@@ -2756,10 +2756,26 @@ namespace djv
             data.path = p.path;
             data.ioInfo = p.ioInfo;
             data.videoLayer = p.videoLayer;
-            data.currentTime = p.currentTime;
+            // The frame's own time, as the time counter has it, where the
+            // timeline's is not it: a sequence read with its missing frames
+            // left out counts only the frames it has, and the 25th of them
+            // was named as the file 24 after the first, at that time.
+            std::optional<OTIO_NS::RationalTime> time = p.currentTime;
+            if (auto player = getPlayer())
+            {
+                const auto& timeline = player->getTimeline();
+                if (time.has_value() && timeline && timeline->isMediaTimeContinuous())
+                {
+                    if (const auto mediaTime = timeline->getMediaTime(*time))
+                    {
+                        time = mediaTime;
+                    }
+                }
+            }
+            data.currentTime = time;
             if (auto timeUnitsModel = p.timeUnitsModel.lock())
             {
-                data.timeLabel = timeUnitsModel->getLabel(p.currentTime);
+                data.timeLabel = timeUnitsModel->getLabel(time);
             }
             data.fps = p.fps;
             data.droppedFrames = p.droppedFrames;
