@@ -136,7 +136,7 @@ arguments a command takes follow its description.
 | Track Media | <kbd>C</kbd> | `Timeline/TrackMedia` | Toggle the timeline video thumbnails and audio waveforms. |
 | Video Thumbnails |  | `Timeline/Thumbnails` | Toggle the timeline video thumbnails. |
 | Audio Waveforms |  | `Timeline/Waveforms` | Toggle the timeline audio waveforms. |
-| Detect Cuts... |  | `Timeline/DetectCuts` | Find the cuts in the current file, over the in/out range, and add a marker at each. Without arguments a dialog asks the markers' name and color first; with them it runs straight away, e.g. { "Name": "Cut", "Color": [1, 1, 0, 1] }, or {} for the ones last chosen. |
+| Detect Cuts... |  | `Timeline/DetectCuts` | Find the cuts in the current file, over the in/out range, and add a marker at each, and one at the first frame of the range. Without arguments a dialog asks the markers' name and color first; with them it runs straight away, e.g. { "Name": "Cut", "Color": [1, 1, 0, 1] }, or {} for the ones last chosen. |
 | Video Thumbnail Size > Small |  | `Timeline/ThumbnailSizeSmall` | Small timeline thumbnails. |
 | Video Thumbnail Size > Medium |  | `Timeline/ThumbnailSizeMedium` | Medium timeline thumbnails. |
 | Video Thumbnail Size > Large |  | `Timeline/ThumbnailSizeLarge` | Large timeline thumbnails. |

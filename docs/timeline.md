@@ -56,8 +56,9 @@ Locations: **Timeline** menu
 ## Detecting cuts
 
 **Timeline > Detect Cuts** finds the cuts in the current file and adds a marker
-at each, for a movie or image sequence that is a whole edit. It asks first for
-the markers' name and color, and remembers them for next time.
+at each, for a movie or image sequence that is a whole edit, and one at the
+first frame, so that every clip starts with a marker. It asks first for the
+markers' name and color, and remembers them for next time.
 **Review > Previous Marker** and **Review > Next Marker** (<kbd>Alt+Left</kbd> /
 <kbd>Alt+Right</kbd>) then step from cut to cut; see
 [Markers](reviews.html#markers).

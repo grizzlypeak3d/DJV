@@ -67,7 +67,7 @@ Large timeline audio waveforms.
 ## Timeline/DetectCuts
 
 Find the cuts in the current file, over the in/out range, and add a marker at
-each.
+each, and one at the first frame of the range.
 
 ## Timeline/Zoom
 

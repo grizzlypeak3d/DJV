@@ -18,6 +18,8 @@ Changes:
   the size of the current frame's file (#1000).
 * A sequence export can write the markers' frames alone, a still for each
   marker (#1001).
+* Detect Cuts also marks the first frame, so that every clip starts with a
+  marker.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

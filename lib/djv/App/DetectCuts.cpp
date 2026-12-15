@@ -277,6 +277,15 @@ namespace djv
                         static_cast<int64_t>(times.back().value())));
                 }
                 const size_t added = app->getMarkersModel()->addCuts(times, p.options);
+                // And the first frame of the range, where the first clip
+                // starts: with a marker at each cut alone, every clip but
+                // the first had one, and a still exported for each marker
+                // left the first clip out. Not counted as a cut, and not
+                // when there are none: one clip needs no marking.
+                if (!times.empty())
+                {
+                    app->getMarkersModel()->addCuts({ p.range.start_time() }, p.options);
+                }
                 if (auto context = p.context.lock())
                 {
                     context->getLogSystem()->print(
