@@ -15,6 +15,7 @@
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/ExportQueue.h>
 #include <djv/Models/FilesModel.h>
+#include <djv/Models/MarkersModel.h>
 #include <djv/Models/SettingsModel.h>
 #include <djv/Models/TimeUnitsModel.h>
 #include <djv/Models/ViewportModel.h>
@@ -52,7 +53,8 @@ namespace djv
                     nb::arg("annotationsModel"),
                     nb::arg("exportQueue"),
                     nb::arg("parent") = nullptr)
-                .def("setPlayer", &ExportWidget::setPlayer, nb::arg("player"));
+                .def("setPlayer", &ExportWidget::setPlayer, nb::arg("player"))
+                .def("setMarkersModel", &ExportWidget::setMarkersModel, nb::arg("markersModel"));
         }
     }
 }

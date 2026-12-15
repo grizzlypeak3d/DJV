@@ -4,11 +4,46 @@
 #include <djv/Models/MarkersModel.h>
 
 #include <algorithm>
+#include <cmath>
 
 namespace djv
 {
     namespace models
     {
+        std::vector<OTIO_NS::RationalTime> getMarkerFrames(
+            const std::vector<ReviewMarker>& markers,
+            const OTIO_NS::TimeRange& range)
+        {
+            std::vector<OTIO_NS::RationalTime> out;
+            const double rate = range.duration().rate();
+            if (rate <= 0.0)
+            {
+                return out;
+            }
+            const double first = range.start_time().value();
+            const double last = range.end_time_inclusive().value();
+            std::vector<int64_t> frames;
+            for (const auto& marker : markers)
+            {
+                if (marker.range.has_value())
+                {
+                    const double frame = std::round(
+                        marker.range->start_time().rescaled_to(rate).value());
+                    if (frame >= first && frame <= last)
+                    {
+                        frames.push_back(static_cast<int64_t>(frame));
+                    }
+                }
+            }
+            std::sort(frames.begin(), frames.end());
+            frames.erase(std::unique(frames.begin(), frames.end()), frames.end());
+            for (const int64_t frame : frames)
+            {
+                out.push_back(OTIO_NS::RationalTime(static_cast<double>(frame), rate));
+            }
+            return out;
+        }
+
         OTIO_NS::TimeRange moveMarkerRange(
             const OTIO_NS::TimeRange& range,
             const OTIO_NS::RationalTime& time,

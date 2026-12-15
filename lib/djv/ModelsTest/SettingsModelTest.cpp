@@ -163,6 +163,22 @@ namespace djv
                 FTK_CHECK("shot.0088.tif" ==
                     ftk::Path(path.getFrame(88, true)).getFileName());
             }
+            // Which frames a sequence export writes is kept, and settings
+            // from before there was a choice are every frame of the range.
+            {
+                models::ExportSettings settings;
+                FTK_CHECK(models::ExportSeqFrames::InOut == settings.seqFrames);
+                settings.seqFrames = models::ExportSeqFrames::Markers;
+                nlohmann::json json;
+                to_json(json, settings);
+                models::ExportSettings read;
+                from_json(json, read);
+                FTK_CHECK(models::ExportSeqFrames::Markers == read.seqFrames);
+                json.erase("SeqFrames");
+                models::ExportSettings old;
+                from_json(json, old);
+                FTK_CHECK(models::ExportSeqFrames::InOut == old.seqFrames);
+            }
         }
 
         void SettingsModelTest::_stillFileName()

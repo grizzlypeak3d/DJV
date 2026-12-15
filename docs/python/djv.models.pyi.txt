@@ -374,6 +374,12 @@ def getLabel(arg: ExportFileType, /) -> str:
     """
 
 @overload
+def getLabel(arg: ExportSeqFrames, /) -> str:
+    """What an export's progress says in a line: "Frame 12 / 48, about a minute
+    left", "Queued", "Failed: ...".
+    """
+
+@overload
 def getLabel(arg: MouseAction, /) -> str:
     """What an export's progress says in a line: "Frame 12 / 48, about a minute
     left", "Queued", "Failed: ...".
@@ -2374,6 +2380,10 @@ def to_string(arg: ExportFileType, /) -> str:
     """Convert to a string."""
 
 @overload
+def to_string(arg: ExportSeqFrames, /) -> str:
+    """Convert to a string."""
+
+@overload
 def to_string(arg: MouseAction, /) -> str:
     """Convert to a string."""
 
@@ -2398,6 +2408,13 @@ def from_string(arg0: str, arg1: ExportRenderSize, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: ExportFileType, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: ExportSeqFrames, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
     this only says whether the string is valid.
@@ -2446,6 +2463,18 @@ class ExportFileType(enum.Enum):
 
 def getExportFileTypeEnums() -> list[ExportFileType]:
     """Get every value of ExportFileType."""
+
+class ExportSeqFrames(enum.Enum):
+    """Which frames a sequence export writes: every frame of the in/out range,
+    or the first frame of each marker in it -- a still for each cut that Detect
+    Cuts found (#1001).
+    """
+    InOutRange = 0
+
+    Markers = 1
+
+def getExportSeqFramesEnums() -> list[ExportSeqFrames]:
+    """Get every value of ExportSeqFrames."""
 
 class ExportSettings:
     """Export settings."""
@@ -2521,6 +2550,13 @@ class ExportSettings:
 
     @seqExt.setter
     def seqExt(self, arg: str, /) -> None: ...
+
+    @property
+    def seqFrames(self) -> ExportSeqFrames:
+        """Which frames a sequence export writes."""
+
+    @seqFrames.setter
+    def seqFrames(self, arg: ExportSeqFrames, /) -> None: ...
 
     @property
     def movieFileName(self) -> str:

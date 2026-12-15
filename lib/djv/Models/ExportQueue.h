@@ -48,6 +48,10 @@ namespace djv
             ExportFileType fileType = ExportFileType::Movie;
             //! The frames, in the A file's timeline.
             OTIO_NS::TimeRange range;
+            //! The frames of the range that are written, when it is not all
+            //! of them: a sequence of the markers' frames, each file named
+            //! for its frame. In order.
+            std::vector<OTIO_NS::RationalTime> frames;
             ftk::Path path;
             tl::IOInfo outputInfo;
             tl::IOOptions ioOptions;

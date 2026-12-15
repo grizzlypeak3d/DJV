@@ -153,6 +153,8 @@ namespace djv
             //! The next frame to ask for, and the ones asked for and not
             //! yet rendered, in order.
             int64_t nextFrame = 0;
+            //! The next of the options' frames, when they are given.
+            size_t nextIndex = 0;
             std::deque<ExportFrameRequest> requests;
 
             struct WriteItem
@@ -187,7 +189,9 @@ namespace djv
             p.context = context;
             p.options = options;
             ExportProgress progress;
-            progress.frames = static_cast<int64_t>(options.range.duration().value());
+            progress.frames = !options.frames.empty() ?
+                static_cast<int64_t>(options.frames.size()) :
+                static_cast<int64_t>(options.range.duration().value());
             p.progress = ftk::Observable<ExportProgress>::create(progress);
         }
 
@@ -258,6 +262,7 @@ namespace djv
                 throw;
             }
             p.nextFrame = p.options.range.start_time().value();
+            p.nextIndex = 0;
             p.startTime = std::chrono::steady_clock::now();
             p.thread = std::thread(
                 [this]
@@ -308,7 +313,20 @@ namespace djv
             // Ask for the frames ahead.
             const int64_t end = p.options.range.end_time_inclusive().value();
             const double rate = p.options.range.duration().rate();
-            while (p.requests.size() < requestAhead && p.nextFrame <= end)
+            if (!p.options.frames.empty())
+            {
+                while (p.requests.size() < requestAhead &&
+                    p.nextIndex < p.options.frames.size())
+                {
+                    p.requests.push_back(p.render->request(
+                        p.sources,
+                        p.options.frames[p.nextIndex].rescaled_to(rate).round()));
+                    ++p.nextIndex;
+                }
+            }
+            while (p.options.frames.empty() &&
+                p.requests.size() < requestAhead &&
+                p.nextFrame <= end)
             {
                 p.requests.push_back(p.render->request(
                     p.sources,
@@ -442,7 +460,9 @@ namespace djv
         void ExportJob::_writeThread()
         {
             FTK_P();
-            const int64_t frames = static_cast<int64_t>(p.options.range.duration().value());
+            const int64_t frames = !p.options.frames.empty() ?
+                static_cast<int64_t>(p.options.frames.size()) :
+                static_cast<int64_t>(p.options.range.duration().value());
             while (true)
             {
                 Private::WriteItem item;

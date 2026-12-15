@@ -44,6 +44,7 @@ namespace djv
                 app->getTimeUnitsModel(),
                 app->getAnnotationsModel(),
                 app->getExportQueue());
+            p.widget->setMarkersModel(app->getMarkersModel());
 
             _setWidget(p.widget);
 

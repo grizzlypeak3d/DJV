@@ -45,7 +45,14 @@ Add an export of the current frame to the queue.
 
 ## Export/SequenceExport
 
-Add an export of the in/out range as an image sequence to the queue.
+Add an export of the in/out range as an image sequence to the queue, or of
+the markers' frames in it when those are the frames chosen.
+
+## Export/SequenceFrames
+
+The frames that are written: every frame of the in/out range, or the first
+frame of each marker in it, a still for each. Each file is named with its
+frame's number.
 
 ## Export/MovieFileType
 

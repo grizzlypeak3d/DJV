@@ -5,6 +5,7 @@
 
 #include <djv/UI/Tooltips.h>
 
+#include <djv/Models/MarkersModel.h>
 #include <djv/Models/TimeUnitsModel.h>
 
 #include <tlRender/Timeline/Player.h>
@@ -236,6 +237,26 @@ namespace djv
             return out;
         }
 
+        bool getExportExists(
+            const models::ExportSettings& options,
+            const std::vector<OTIO_NS::RationalTime>& frames)
+        {
+            for (const auto& frame : frames)
+            {
+                const std::string fileName = getExportFileName(
+                    options,
+                    models::ExportFileType::Seq,
+                    static_cast<int64_t>(frame.value()));
+                if (!fileName.empty() &&
+                    std::filesystem::exists(ftk::toFileSystem(
+                        ftk::Path(options.dir, fileName).get())))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         IExportWidget::~IExportWidget()
         {}
 
@@ -442,8 +463,11 @@ namespace djv
             std::shared_ptr<models::TimeUnitsModel> timeUnitsModel;
             std::vector<std::string> exts;
 
+            std::weak_ptr<models::MarkersModel> markersModel;
+
             std::shared_ptr<ftk::LineEdit> fileNameEdit;
             std::shared_ptr<ftk::ComboBox> extComboBox;
+            std::shared_ptr<ftk::ComboBox> framesComboBox;
             std::shared_ptr<ftk::Label> fileLabel;
             std::shared_ptr<ftk::Label> rangeLabel;
             std::shared_ptr<ftk::PushButton> exportButton;
@@ -452,6 +476,7 @@ namespace djv
             std::shared_ptr<ftk::Observer<models::ExportSettings> > settingsObserver;
             std::shared_ptr<ftk::Observer<OTIO_NS::TimeRange> > inOutRangeObserver;
             std::shared_ptr<ftk::Observer<tl::TimeUnits> > timeUnitsObserver;
+            std::shared_ptr<ftk::ListObserver<models::ReviewMarker> > markersObserver;
         };
 
         void SeqExportWidget::_init(
@@ -475,6 +500,12 @@ namespace djv
             p.extComboBox = ftk::ComboBox::create(context, p.exts);
             p.extComboBox->setHStretch(ftk::Stretch::Expanding);
             ftk::setScreenshotTag(p.extComboBox, "Export.SeqExt");
+            p.framesComboBox = ftk::ComboBox::create(
+                context,
+                models::getExportSeqFramesLabels());
+            p.framesComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.framesComboBox->setTooltip(tooltip("Export/SequenceFrames"));
+            ftk::setScreenshotTag(p.framesComboBox, "Export.SeqFrames");
 
             p.fileLabel = ftk::Label::create(context);
             // A long name, or the two a sequence shows, would otherwise widen
@@ -498,6 +529,7 @@ namespace djv
             formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             formLayout->addRow("File name:", p.fileNameEdit);
             formLayout->addRow("Extension:", p.extComboBox);
+            formLayout->addRow("Frames:", p.framesComboBox);
             ftk::setScreenshotTag(p.fileLabel, "Export.SeqFile");
             formLayout->addRow("Output:", p.fileLabel);
             ftk::setScreenshotTag(p.rangeLabel, "Export.SeqRange");
@@ -522,6 +554,7 @@ namespace djv
                     }
                     const auto j = std::find(p.exts.begin(), p.exts.end(), value.seqExt);
                     p.extComboBox->setCurrentIndex(j != p.exts.end() ? (j - p.exts.begin()) : -1);
+                    p.framesComboBox->setCurrentIndex(static_cast<int>(value.seqFrames));
                     _infoUpdate();
                 });
 
@@ -530,6 +563,15 @@ namespace djv
                 [this](tl::TimeUnits)
                 {
                     _infoUpdate();
+                });
+
+            p.framesComboBox->setIndexCallback(
+                [this](int value)
+                {
+                    FTK_P();
+                    auto options = p.settings->getExport();
+                    options.seqFrames = static_cast<models::ExportSeqFrames>(value);
+                    p.settings->setExport(options);
                 });
 
             p.fileNameEdit->setCallback(
@@ -604,6 +646,26 @@ namespace djv
                 }
         }
 
+        void SeqExportWidget::setMarkersModel(const std::shared_ptr<models::MarkersModel>& value)
+        {
+            FTK_P();
+            p.markersModel = value;
+            p.markersObserver.reset();
+            if (value)
+            {
+                p.markersObserver = ftk::ListObserver<models::ReviewMarker>::create(
+                    value->observeMarkers(),
+                    [this](const std::vector<models::ReviewMarker>&)
+                    {
+                        _infoUpdate();
+                    });
+            }
+            else
+            {
+                _infoUpdate();
+            }
+        }
+
         void SeqExportWidget::setExportCallback(const std::function<void(void)>& value)
         {
             _p->exportButton->setClickedCallback(value);
@@ -625,24 +687,54 @@ namespace djv
                 p.exts);
             std::string fileText = error.empty() ? "-" : error;
             std::string rangeText = "-";
+            // The markers' frames in place of every frame: the first file
+            // and the last are theirs, and how many there are is said where
+            // the frame count is.
+            const bool markers = models::ExportSeqFrames::Markers == options.seqFrames;
+            bool frames = true;
             if (p.player)
             {
                 const OTIO_NS::TimeRange range = p.player->getInOutRange();
-                if (error.empty())
+                int64_t first = static_cast<int64_t>(range.start_time().value());
+                int64_t last = static_cast<int64_t>(range.end_time_inclusive().value());
+                rangeText = getRangeText(range, p.timeUnitsModel);
+                if (markers)
+                {
+                    std::vector<OTIO_NS::RationalTime> markerFrames;
+                    if (auto markersModel = p.markersModel.lock())
+                    {
+                        markerFrames = models::getMarkerFrames(
+                            markersModel->getMarkers(),
+                            range);
+                    }
+                    frames = !markerFrames.empty();
+                    if (frames)
+                    {
+                        first = static_cast<int64_t>(markerFrames.front().value());
+                        last = static_cast<int64_t>(markerFrames.back().value());
+                    }
+                    rangeText = ftk::Format("{0} - {1}\n{2}").
+                        arg(p.timeUnitsModel->getLabel(range.start_time())).
+                        arg(p.timeUnitsModel->getLabel(range.end_time_inclusive())).
+                        arg(!frames ? "No markers" :
+                            1 == markerFrames.size() ? "1 marker" :
+                            ftk::Format("{0} markers").arg(markerFrames.size()).str());
+                }
+                if (error.empty() && !frames)
+                {
+                    fileText = "-";
+                }
+                else if (error.empty())
                 {
                     // The first file and the last, a line each, so that
                     // each is elided on its own if the tool is narrow.
-                    fileText = ftk::Format("{0}\n{1}").
-                        arg(getExportFileName(
-                            options,
-                            models::ExportFileType::Seq,
-                            static_cast<int64_t>(range.start_time().value()))).
-                        arg(getExportFileName(
-                            options,
-                            models::ExportFileType::Seq,
-                            static_cast<int64_t>(range.end_time_inclusive().value())));
+                    fileText = getExportFileName(options, models::ExportFileType::Seq, first);
+                    if (last != first)
+                    {
+                        fileText += "\n" +
+                            getExportFileName(options, models::ExportFileType::Seq, last);
+                    }
                 }
-                rangeText = getRangeText(range, p.timeUnitsModel);
             }
             p.fileLabel->setText(fileText);
             p.fileLabel->setTooltip(fileText);
@@ -650,7 +742,9 @@ namespace djv
                 ftk::ColorRole::Text :
                 ftk::ColorRole::Red);
             p.rangeLabel->setText(rangeText);
-            p.exportButton->setEnabled(p.player && error.empty());
+            // The button says which of the two it is about to do.
+            p.exportButton->setText(markers ? "Export Marker Frames" : "Export Sequence");
+            p.exportButton->setEnabled(p.player && error.empty() && frames);
         }
 
         struct MovieExportWidget::Private

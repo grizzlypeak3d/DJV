@@ -17,6 +17,7 @@ namespace djv
 {
     namespace models
     {
+        class MarkersModel;
         class SettingsModel;
         class TimeUnitsModel;
     }
@@ -36,6 +37,12 @@ namespace djv
             const models::ExportSettings&,
             models::ExportFileType,
             const OTIO_NS::TimeRange&);
+
+        //! Whether exporting the given frames as a sequence would overwrite
+        //! anything that is already on disk.
+        DJV_UI_API bool getExportExists(
+            const models::ExportSettings&,
+            const std::vector<OTIO_NS::RationalTime>&);
 
         //! Base class for export widgets.
         class DJV_UI_API_TYPE IExportWidget : public ftk::IContainer
@@ -107,6 +114,9 @@ namespace djv
 
             //! Set the player.
             DJV_UI_API void setPlayer(const std::shared_ptr<tl::Player>&);
+
+            //! Set the markers, whose frames can be the ones exported.
+            DJV_UI_API void setMarkersModel(const std::shared_ptr<models::MarkersModel>&);
 
             //! Set the export callback.
             DJV_UI_API void setExportCallback(const std::function<void(void)>&);

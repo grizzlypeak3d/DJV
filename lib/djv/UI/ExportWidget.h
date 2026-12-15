@@ -23,6 +23,7 @@ namespace djv
         class ColorModel;
         class ExportQueue;
         class FilesModel;
+        class MarkersModel;
         class TimeUnitsModel;
         class ViewportModel;
     }
@@ -65,6 +66,10 @@ namespace djv
             //! Set the player.
             DJV_UI_API void setPlayer(const std::shared_ptr<tl::Player>&);
 
+            //! Set the markers: a sequence can be exported of their frames
+            //! alone, a still for each. Without them it has none to export.
+            DJV_UI_API void setMarkersModel(const std::shared_ptr<models::MarkersModel>&);
+
             //! Set what opens a finished export, from the queue.
             DJV_UI_API void setOpenCallback(const std::function<void(const ftk::Path&)>&);
 
@@ -86,6 +91,8 @@ namespace djv
             void _sizeUpdate();
             void _widgetUpdate(const models::ExportSettings&);
             OTIO_NS::TimeRange _getExportRange(models::ExportFileType) const;
+            bool _isMarkerFrames(models::ExportFileType) const;
+            std::vector<OTIO_NS::RationalTime> _getMarkerFrames() const;
             void _error(const std::string&);
             void _export(models::ExportFileType);
             void _exportStart(models::ExportFileType);

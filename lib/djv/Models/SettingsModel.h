@@ -84,6 +84,19 @@ namespace djv
         };
         FTK_ENUM(DJV_MODELS_API, ExportFileType);
 
+        //! Which frames a sequence export writes: every frame of the in/out
+        //! range, or the first frame of each marker in it -- a still for
+        //! each cut that Detect Cuts found (#1001).
+        enum class DJV_MODELS_API_TYPE ExportSeqFrames
+        {
+            InOut,
+            Markers,
+
+            Count,
+            First = InOut
+        };
+        FTK_ENUM(DJV_MODELS_API, ExportSeqFrames);
+
         //! Whether the number in a file name is a run of '#', which is
         //! what the frame number replaces. Trailing digits are read as a
         //! frame number too, and replacing those would write "shot_v002.exr"
@@ -147,6 +160,8 @@ namespace djv
             //! The extension of a sequence export, which chooses its file
             //! format.
             std::string seqExt = ".tif";
+            //! Which frames a sequence export writes.
+            ExportSeqFrames seqFrames = ExportSeqFrames::InOut;
             //! The name of a movie export.
             std::string movieFileName = "render";
             //! The extension of a movie export: one of those the preset writes.

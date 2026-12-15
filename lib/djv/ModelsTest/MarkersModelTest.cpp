@@ -185,6 +185,43 @@ namespace djv
         void MarkersModelTest::_move()
         {
             {
+                // The frames a still is exported for: the first frame of
+                // each marker that starts in the range, in order, each
+                // once; a marker about no frame has none (#1001).
+                const auto marker = [](double start, double duration, double rate = 24.0)
+                {
+                    models::ReviewMarker out;
+                    out.range = OTIO_NS::TimeRange(
+                        OTIO_NS::RationalTime(start, rate),
+                        OTIO_NS::RationalTime(duration, rate));
+                    return out;
+                };
+                const OTIO_NS::TimeRange range(
+                    OTIO_NS::RationalTime(10.0, 24.0),
+                    OTIO_NS::RationalTime(40.0, 24.0));
+                FTK_CHECK(models::getMarkerFrames({}, range).empty());
+                const auto frames = models::getMarkerFrames(
+                    {
+                        marker(30.0, 1.0),
+                        marker(5.0, 10.0),
+                        marker(10.0, 1.0),
+                        marker(30.0, 5.0),
+                        models::ReviewMarker(),
+                        marker(49.0, 1.0),
+                        marker(50.0, 1.0),
+                        marker(40.0, 1.0, 48.0)
+                    },
+                    range);
+                FTK_CHECK(4 == frames.size());
+                if (4 == frames.size())
+                {
+                    FTK_CHECK(OTIO_NS::RationalTime(10.0, 24.0) == frames[0]);
+                    FTK_CHECK(OTIO_NS::RationalTime(20.0, 24.0) == frames[1]);
+                    FTK_CHECK(OTIO_NS::RationalTime(30.0, 24.0) == frames[2]);
+                    FTK_CHECK(OTIO_NS::RationalTime(49.0, 24.0) == frames[3]);
+                }
+            }
+            {
                 // Named, renamed, and the name taken off again; the order
                 // is by time, so a name does not move a marker.
                 auto model = models::MarkersModel::create();

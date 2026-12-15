@@ -16,6 +16,8 @@ Changes:
   write 10-bit, and HDR movies are written with the BT.2020 matrix.
 * The Information tool shows the file's size, and for an image sequence
   the size of the current frame's file (#1000).
+* A sequence export can write the markers' frames alone, a still for each
+  marker (#1001).
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

@@ -729,6 +729,35 @@
       ]
     },
     {
+      "id": "export-marker-frames",
+      "strict": true,
+      "window": { "w": 1000, "h": 900, "splitter2": 0.55 },
+      "setup": [
+        { "open": "etc/SampleData/Counter.#.png" },
+        { "exportDir": "{output}" },
+        { "markers": [
+          { "frame": 2 },
+          { "frame": 5 },
+          { "range": [8, 12], "name": "Range" } ] },
+        { "tool": "Export" },
+        { "export": { "SeqExt": ".png" } },
+        { "tab": "Sequence" },
+        { "expect": "Export.SeqFrames", "text": "In/Out Range" },
+        { "expect": "Export.SeqExport", "text": "Export Sequence" },
+        { "expect": "Export.SeqRange", "contains": "frames @" },
+        { "click": "Export.SeqFrames" },
+        { "key": "End" },
+        { "key": "Return" },
+        { "expect": "Export.SeqFrames", "text": "Markers" },
+        { "expect": "Export.SeqRange", "contains": "3 markers" },
+        { "expect": "Export.SeqExport", "text": "Export Marker Frames" },
+        { "expect": "Export.SeqExport", "enabled": true },
+        { "click": "Export.SeqExport" },
+        { "wait": 3.0 },
+        { "expect": "Export.Queue.Status", "contains": "Done in " }
+      ]
+    },
+    {
       "id": "export-remove",
       "strict": true,
       "window": { "w": 1000, "h": 900, "splitter2": 0.55 },

@@ -165,6 +165,20 @@ namespace djv
             queue->cancelAll();
             FTK_CHECK(ExportStatus::Cancelled == c->getProgress().status);
             FTK_CHECK(!queue->observeBusy()->get());
+
+            // An export of some of the range's frames counts those.
+            options.name = "d.0010.png";
+            options.path = ftk::Path("/tmp/d.0010.png");
+            options.fileType = ExportFileType::Seq;
+            options.frames =
+            {
+                OTIO_NS::RationalTime(10.0, 24.0),
+                OTIO_NS::RationalTime(20.0, 24.0),
+                OTIO_NS::RationalTime(47.0, 24.0)
+            };
+            auto d = queue->add(options);
+            FTK_CHECK(3 == d->getProgress().frames);
+            queue->cancelAll();
         }
     }
 }

@@ -59,6 +59,11 @@ namespace djv
             "Seq",
             "Movie");
 
+        FTK_ENUM_IMPL(
+            ExportSeqFrames,
+            "In/Out Range",
+            "Markers");
+
         ShortcutsSettings::ShortcutsSettings()
         {}
 
@@ -1136,6 +1141,7 @@ namespace djv
             json["BurnAnnotations"] = value.burnAnnotations;
             json["MovieAudioCodec"] = value.movieAudioCodec;
             json["SeqExt"] = value.seqExt;
+            json["SeqFrames"] = to_string(value.seqFrames);
         }
 
         void to_json(nlohmann::json& json, const FileBrowserSettings& value)
@@ -1328,6 +1334,10 @@ namespace djv
             if (json.contains("SeqExt"))
             {
                 json.at("SeqExt").get_to(value.seqExt);
+            }
+            if (json.contains("SeqFrames"))
+            {
+                from_string(json.at("SeqFrames").get<std::string>(), value.seqFrames);
             }
             if (json.contains("MovieExt"))
             {

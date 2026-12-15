@@ -41,6 +41,11 @@ Locations: **File** menu, **File** toolbar
 
 Exports the in/out range as a numbered image sequence.
 
+**Frames** chooses which frames are written: every frame of the in/out range,
+or **Markers**, the first frame of each marker in the range. With markers from
+**Timeline > Detect Cuts** that is a still for each cut. Each file is named with
+its frame's number, and the stills are one export in the queue.
+
 ![Export sequence](assets/export-tool-seq.svg)
 
 ## Movie

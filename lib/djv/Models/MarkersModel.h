@@ -26,6 +26,14 @@ namespace djv
             bool start,
             const std::optional<OTIO_NS::TimeRange>& bounds = std::nullopt);
 
+        //! The first frame of each marker that starts within a range, at
+        //! the range's rate, in order, each once: the frames a still is
+        //! exported for (#1001). A marker about no frame in particular has
+        //! none.
+        DJV_MODELS_API std::vector<OTIO_NS::RationalTime> getMarkerFrames(
+            const std::vector<ReviewMarker>&,
+            const OTIO_NS::TimeRange& range);
+
         //! The review markers.
         //!
         //! Markers are session state: they live in the review file, not in

@@ -13,6 +13,7 @@
 #include <djv/UI/ExportWidgets.h>
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/FilesModel.h>
+#include <djv/Models/MarkersModel.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <tlRender/UI/Viewport.h>
@@ -65,6 +66,7 @@ namespace djv
             std::weak_ptr<models::ViewportModel> viewportModel;
             std::weak_ptr<models::AnnotationsModel> annotationsModel;
             std::weak_ptr<models::ExportQueue> queue;
+            std::weak_ptr<models::MarkersModel> markersModel;
 
             std::shared_ptr<ftk::FileEdit> dirEdit;
             std::shared_ptr<ftk::ComboBox> renderSizeComboBox;
@@ -362,6 +364,13 @@ namespace djv
             _p->queueWidget->setOpenCallback(value);
         }
 
+        void ExportWidget::setMarkersModel(const std::shared_ptr<models::MarkersModel>& value)
+        {
+            FTK_P();
+            p.markersModel = value;
+            p.seqWidget->setMarkersModel(value);
+        }
+
         void ExportWidget::setPlayer(const std::shared_ptr<tl::Player>& value)
         {
             FTK_P();
@@ -546,6 +555,26 @@ namespace djv
             return out;
         }
 
+        bool ExportWidget::_isMarkerFrames(models::ExportFileType fileType) const
+        {
+            return models::ExportFileType::Seq == fileType &&
+                models::ExportSeqFrames::Markers == _p->settings->getExport().seqFrames;
+        }
+
+        std::vector<OTIO_NS::RationalTime> ExportWidget::_getMarkerFrames() const
+        {
+            FTK_P();
+            std::vector<OTIO_NS::RationalTime> out;
+            auto markersModel = p.markersModel.lock();
+            if (p.player && markersModel)
+            {
+                out = models::getMarkerFrames(
+                    markersModel->getMarkers(),
+                    p.player->getInOutRange());
+            }
+            return out;
+        }
+
         void ExportWidget::exportMovie(
             bool overwrite,
             const std::function<void(bool)>& callback)
@@ -606,7 +635,11 @@ namespace djv
             // meaning to, and a rendered sequence is expensive to lose.
             const auto options = p.settings->getExport();
             const OTIO_NS::TimeRange range = _getExportRange(fileType);
-            if (getExportExists(options, fileType, range))
+            // Of the markers' frames, only those files are written.
+            const bool exists = _isMarkerFrames(fileType) ?
+                getExportExists(options, _getMarkerFrames()) :
+                getExportExists(options, fileType, range);
+            if (exists)
             {
                 // The names are in the tool, a click away from the button
                 // that opened this, so the state of things is all the dialog
@@ -658,9 +691,18 @@ namespace djv
                 job.fileType = fileType;
                 job.sourceName = p.player->getPath().getFileName();
 
-                // Get the time range.
+                // Get the time range, and the frames of it when they are
+                // the markers' alone.
                 const auto options = p.settings->getExport();
                 job.range = _getExportRange(fileType);
+                if (_isMarkerFrames(fileType))
+                {
+                    job.frames = _getMarkerFrames();
+                    if (job.frames.empty())
+                    {
+                        throw std::runtime_error("No markers in the in/out range");
+                    }
+                }
 
                 // Get the render size.
                 ftk::ImageInfo info;
@@ -688,7 +730,9 @@ namespace djv
                 const std::string fileName = getExportFileName(
                     options,
                     fileType,
-                    static_cast<int64_t>(job.range.start_time().value()));
+                    static_cast<int64_t>(!job.frames.empty() ?
+                        job.frames.front().value() :
+                        job.range.start_time().value()));
                 job.path = models::getExportPath(options, fileType, fileName);
                 job.name = fileName;
                 // Two exports to one file would write over each other as

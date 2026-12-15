@@ -316,3 +316,8 @@ class ExportWidget(feather_tk._feather_tk.IContainer):
 
     def setPlayer(self, player: tlrender._tlrender.Player) -> None:
         """Set the player."""
+
+    def setMarkersModel(self, markersModel: djv._djv.models.MarkersModel) -> None:
+        """Set the markers: a sequence can be exported of their frames alone, a
+        still for each. Without them it has none to export.
+        """
