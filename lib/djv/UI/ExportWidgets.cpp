@@ -339,6 +339,8 @@ namespace djv
                 context,
                 "File > Export Still uses this directory and extension.",
                 p.layout);
+            stillLabel->setWrap(36);
+            stillLabel->setWrapToFit(true);
             stillLabel->setTextRole(ftk::ColorRole::TextDisabled);
             ftk::setScreenshotTag(stillLabel, "Export.StillNote");
 
@@ -895,6 +897,8 @@ namespace djv
                 context,
                 "Exports use additional memory, up to a few GB.",
                 p.layout);
+            memoryLabel->setWrap(36);
+            memoryLabel->setWrapToFit(true);
             memoryLabel->setTextRole(ftk::ColorRole::TextDisabled);
             ftk::setScreenshotTag(memoryLabel, "Export.MovieMemoryNote");
 

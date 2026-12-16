@@ -212,6 +212,8 @@ arguments a command takes follow its description.
 |---|---|---|---|
 | Enable OCIO | <kbd>Ctrl+N</kbd> | `Color/OCIO` | Toggle whether OCIO is enabled. Also takes "config" ("Built In", "Environment Variable", or "File"), "fileName", "input", "display", "view", and "look". |
 | Enable LUT | <kbd>Ctrl+K</kbd> | `Color/LUT` | Toggle whether the LUT is enabled. Also takes "fileName" and "order" ("Post-Config" or "Pre-Config"). |
+| Previous LUT |  | `Color/PrevLUT` | Change to the previous LUT in the same folder. |
+| Next LUT |  | `Color/NextLUT` | Change to the next LUT in the same folder. |
 | Enable Color |  | `Color/Enabled` | Toggle all of the color settings. |
 | Reset Color |  | `Color/Reset` | Reset the color settings to their defaults. Takes "ocio", "lut", "color", and "levels" to leave a section as it is with false; e.g., { "lut": false }. |
 

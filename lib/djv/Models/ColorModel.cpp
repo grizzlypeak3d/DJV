@@ -11,8 +11,11 @@
 #include <ftk/Core/Path.h>
 #include <ftk/Core/String.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
+#include <set>
 #include <sstream>
 
 #if defined(TLRENDER_OCIO)
@@ -92,6 +95,46 @@ namespace djv
                 }
 #endif // TLRENDER_OCIO
             }
+        }
+
+        std::vector<std::string> getLUTFiles(const std::string& fileName)
+        {
+            std::vector<std::string> out;
+            std::set<std::string> exts;
+            for (const auto& ext : tl::getLUTFormatExts())
+            {
+                const std::string s = ftk::toLower(ext);
+                exts.insert(!s.empty() && '.' == s[0] ? s : "." + s);
+            }
+            // The files are listed beside the name given, so that the paths
+            // are written the way it is.
+            const std::filesystem::path path = ftk::toFileSystem(fileName);
+            std::error_code ec;
+            for (std::filesystem::directory_iterator
+                i(path.has_parent_path() ? path.parent_path() : std::filesystem::path("."), ec), end;
+                !ec && i != end;
+                i.increment(ec))
+            {
+                const auto name = i->path().filename();
+                if (exts.find(ftk::toLower(ftk::fromFileSystem(name.extension()))) != exts.end())
+                {
+                    out.push_back(ftk::fromFileSystem(path.parent_path() / name));
+                }
+            }
+            if (std::find(out.begin(), out.end(), fileName) == out.end())
+            {
+                out.push_back(fileName);
+            }
+            std::sort(
+                out.begin(),
+                out.end(),
+                [](const std::string& a, const std::string& b)
+                {
+                    const std::string a2 = ftk::toLower(a);
+                    const std::string b2 = ftk::toLower(b);
+                    return a2 != b2 ? a2 < b2 : a < b;
+                });
+            return out;
         }
 
         struct ColorModel::Private
@@ -262,6 +305,15 @@ namespace djv
             }
         }
 
+        std::string ColorModel::resolveInputLabel(
+            const std::string& path,
+            const ftk::ImageTags& tags) const
+        {
+            std::string out;
+            _resolveInput(path, tags, &out);
+            return out;
+        }
+
         std::string ColorModel::resolveInput(
             const std::string& path,
             const ftk::ImageTags& tags) const
@@ -309,6 +361,20 @@ namespace djv
         void ColorModel::setLUTOptions(const tl::LUTOptions& value)
         {
             _p->lutOptions->setIfChanged(value);
+        }
+
+        void ColorModel::stepLUT(int value)
+        {
+            tl::LUTOptions options = getLUTOptions();
+            if (options.fileName.empty())
+                return;
+            const auto files = getLUTFiles(options.fileName);
+            const int count = static_cast<int>(files.size());
+            const int index = static_cast<int>(
+                std::find(files.begin(), files.end(), options.fileName) - files.begin());
+            options.fileName = files[((index + value) % count + count) % count];
+            options.enabled = true;
+            setLUTOptions(options);
         }
 
         std::shared_ptr<ftk::IObservable<std::string> > ColorModel::observeResolvedInput() const

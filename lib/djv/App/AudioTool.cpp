@@ -61,6 +61,7 @@ namespace djv
             FTK_P();
 
             p.deviceComboBox = ftk::ComboBox::create(context);
+            p.deviceComboBox->setHStretch(ftk::Stretch::Expanding);
             p.deviceComboBox->setTooltip(ui::tooltip("Audio/Device"));
             ftk::setScreenshotTag(p.deviceComboBox, "Audio.Device");
 
@@ -74,6 +75,7 @@ namespace djv
             ftk::setScreenshotTag(p.muteCheckBox, "Audio.Mute");
 
             p.channelComboBox = ftk::ComboBox::create(context);
+            p.channelComboBox->setHStretch(ftk::Stretch::Expanding);
             p.channelComboBox->setTooltip(ui::tooltip("Audio/Channel"));
             ftk::setScreenshotTag(p.channelComboBox, "Audio.Channel");
 

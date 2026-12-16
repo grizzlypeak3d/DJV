@@ -177,6 +177,21 @@ namespace djv
                     }
                 });
 
+            for (const int step : { -1, 1 })
+            {
+                const std::string name = step < 0 ? "PrevLUT" : "NextLUT";
+                _addCommand(
+                    name,
+                    step < 0 ? ui::tooltip("Color/PrevLUT") : ui::tooltip("Color/NextLUT"),
+                    [appWeak, step](const nlohmann::json&)
+                    {
+                        if (auto app = appWeak.lock())
+                        {
+                            app->getColorModel()->stepLUT(step);
+                        }
+                    });
+            }
+
             _addCheckCommand(
                 "Enabled",
                 ui::tooltip("Color/Enabled"),
@@ -246,6 +261,12 @@ namespace djv
             _actions["LUT"] = ftk::Action::create(
                 "Enable LUT",
                 _checkCommand("LUT"));
+            _actions["PrevLUT"] = ftk::Action::create(
+                "Previous LUT",
+                _command("PrevLUT"));
+            _actions["NextLUT"] = ftk::Action::create(
+                "Next LUT",
+                _command("NextLUT"));
             _actions["Enabled"] = ftk::Action::create(
                 "Enable Color",
                 _checkCommand("Enabled"));
@@ -268,6 +289,8 @@ namespace djv
             // Register the shortcuts.
             _addShortcut("OCIO");
             _addShortcut("LUT");
+            _addShortcut("PrevLUT", "Previous LUT");
+            _addShortcut("NextLUT", "Next LUT");
             _addShortcut("Enabled");
             _addShortcut("Reset");
 

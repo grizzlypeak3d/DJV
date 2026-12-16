@@ -26,18 +26,11 @@ The configuration, the color spaces, and the extension assignments.
 
 ## Color/ResetButton22
 
-The color controls, exposure, and soft clip.
+Everything added to Adjust.
 
 ## Color/ResetButton222
 
 Already at its defaults.
-
-## Color/Resolved
-
-The path the picture takes to the viewport: the input color space resolved for
-the current file and where it came from, the look, the display and view, the
-LUT where it is applied, and whether the screen is told the picture is HDR.
-The clips of a timeline are each resolved from their own media.
 
 ## Color/Extension
 
@@ -58,18 +51,6 @@ precedence over the configuration's file rules.
 
 Remove the assignment.
 
-## Color/LUTDirection
-
-The direction the LUT is applied in.
-
-Forward is the direction the file itself reads. An ICC monitor profile reads
-from the monitor's code values, so correcting the display with one takes
-Inverse.
-
-## Color/ColorEnabled
-
-Toggle whether the color controls, exposure, and soft clip are enabled.
-
 ## Color/Exposure
 
 Adjust the exposure in stops. Each stop doubles the brightness, and zero
@@ -79,12 +60,70 @@ leaves the image unchanged.
 
 Roll off values approaching white instead of clipping them.
 
-## Color/Levels
+## Color/Input
 
-Toggle whether levels are enabled.
+The color space the file is in.
+
+"Automatic" resolves it for each file: from the extension assignments, then
+what the file declares, then the configuration's file rules.
+
+## Color/RowMenu
+
+Change or remove this.
 
 ## Color/LUTFile
+
+{0}
+
+The other LUTs are the ones in the same folder. With the keyboard, the up and
+down arrows go through them.
+
+Supported LUT formats:
+
+{1}
+
+## Color/LUTInverse
+
+Apply the LUT backwards.
+
+An ICC monitor profile reads from the monitor's code values, so correcting the
+display with one takes the inverse.
+
+## Color/LUTAdd
+
+Add a LUT, or a CDL, to the look. It is applied before the adjustments.
 
 Supported LUT formats:
 
 {0}
+
+## Color/LookAdd
+
+Add a LUT or an OpenColorIO look.
+
+## Color/CalibrationAdd
+
+Add a LUT that corrects the display. It is applied last, after the display
+and view.
+
+There is one LUT, for the display or for the look.
+
+## Color/AdjustEnabled
+
+Turn the adjustments on and off, to see the picture with and without them.
+
+## Color/AdjustReset
+
+Reset the adjustments.
+
+## Color/AdjustAdd
+
+Add an adjustment. They are applied in the order they are shown.
+
+## Color/PrevLUT
+
+Change to the previous LUT in the same folder.
+
+## Color/NextLUT
+
+Change to the next LUT in the same folder.

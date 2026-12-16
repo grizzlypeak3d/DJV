@@ -124,10 +124,12 @@ namespace djv
             vLayout2->setMarginRole(ftk::SizeRole::Margin);
 #if defined(FTK_GPU)
             // Only where there is a choice of renderer to make.
-            ftk::Label::create(
+            auto label = ftk::Label::create(
                 context,
                 "The renderer changes when the application is restarted.",
                 vLayout2);
+            label->setWrap(36);
+            label->setWrapToFit(true);
 #endif // FTK_GPU
             ui::GraphicsSettingsWidget::create(context, app, vLayout2);
             p.bellows["Graphics"]->setWidget(vLayout2);

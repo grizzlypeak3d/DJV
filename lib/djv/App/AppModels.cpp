@@ -86,11 +86,11 @@ namespace djv
                 !p.colorModel->getExtColorSpaces().empty();
             set.lut = p.colorModel->getLUTOptions() != tl::LUTOptions();
 #endif // TLRENDER_OCIO
-            set.color =
+            set.adjust =
                 display.color != defaults.color ||
+                display.levels != defaults.levels ||
                 display.exposure != defaults.exposure ||
                 display.softClip != defaults.softClip;
-            set.levels = display.levels != defaults.levels;
 
             p.colorResetDialog = ui::ColorResetDialog::create(_context, set);
             p.colorResetDialog->open(p.mainWindow);
@@ -105,8 +105,8 @@ namespace djv
                             {
                                 { "ocio", value.ocio },
                                 { "lut", value.lut },
-                                { "color", value.color },
-                                { "levels", value.levels }
+                                { "color", value.adjust },
+                                { "levels", value.adjust }
                             });
                     }
                 });

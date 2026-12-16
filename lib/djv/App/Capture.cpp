@@ -161,9 +161,18 @@ namespace djv
             if (step.contains("tool"))
             {
                 const std::string toolStr = step.at("tool").get<std::string>();
+                // Every section, once there is a tool to ask for them:
+                // { "tool": "View", "expand": true }.
+                if (step.contains("expand") && step.at("expand").is_boolean())
+                {
+                    if (step.at("expand").get<bool>())
+                    {
+                        _addLateStep({ { "expandTool", toolStr } });
+                    }
+                }
                 // Pre-seed the tool's bellows-open settings so it expands the
                 // requested sections when it loads (IToolWidget::_loadSettings).
-                if (step.contains("expand"))
+                else if (step.contains("expand"))
                 {
                     const std::string key =
                         ftk::Format("/{0}/Bellows").arg(toolStr);
@@ -212,6 +221,21 @@ namespace djv
                 app->getCommandsModel()->exec(
                     ftk::Format("Tools/{0}").arg(toolStr),
                     { { "value", true } });
+            }
+            else if (step.contains("expandTool"))
+            {
+                // Deferred: see the tool verb above.
+                if (auto mainWindow = app->getMainWindow())
+                {
+                    if (auto tool = mainWindow->getToolWidget(
+                        step.at("expandTool").get<std::string>()))
+                    {
+                        for (const auto& section : tool->getSections())
+                        {
+                            tool->openSection(section);
+                        }
+                    }
+                }
             }
             else if (step.contains("scrollTool"))
             {

@@ -41,6 +41,8 @@ namespace djv
             p.muteButton->setTooltip(tooltip("Audio/MuteButton"));
 
             p.volumeSlider = ftk::IntEditSlider::create(context);
+            // The popup is only as wide as what is in it asks for.
+            p.volumeSlider->setSliderOptional(false);
             p.volumeSlider->setRange(0, 100);
             p.volumeSlider->setStep(1);
             p.volumeSlider->setLargeStep(10);

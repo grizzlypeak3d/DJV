@@ -9,6 +9,7 @@
 #include <ftk/UI/Label.h>
 #include <ftk/UI/ToolButton.h>
 #include <ftk/UI/RowLayout.h>
+#include <ftk/UI/ScreenshotTag.h>
 #include <ftk/UI/Bellows.h>
 #include <ftk/UI/Settings.h>
 #include <ftk/Core/Format.h>
@@ -58,6 +59,7 @@ namespace djv
 
             p.settings = app->getSettings();
             p.name = name;
+            ftk::setScreenshotTag(shared_from_this(), "Tool." + name);
 
             p.icon = ftk::Icon::create(context, icon);
 
@@ -111,6 +113,16 @@ namespace djv
 
         void IToolWidget::scrollTo(const std::string&)
         {}
+
+        std::vector<std::string> IToolWidget::getSections() const
+        {
+            std::vector<std::string> out;
+            for (const auto& i : _p->bellows)
+            {
+                out.push_back(i.first);
+            }
+            return out;
+        }
 
         void IToolWidget::openSection(const std::string& section)
         {

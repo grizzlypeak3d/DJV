@@ -1,4 +1,5 @@
 set(HEADERS
+    Adjustments.h
     AnnotationsModel.h
     AppInfoModel.h
     AudioModel.h
@@ -34,6 +35,7 @@ set(HEADERS
 set(HEADERS_PRIVATE)
 
 set(SOURCE
+    Adjustments.cpp
     AnnotationsModel.cpp
     AppInfoModel.cpp
     AudioModel.cpp

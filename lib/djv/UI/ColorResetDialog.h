@@ -16,8 +16,7 @@ namespace djv
         {
             bool ocio   = true;
             bool lut    = true;
-            bool color  = true;
-            bool levels = true;
+            bool adjust = true;
 
             bool operator == (const ColorResetGroups&) const = default;
         };

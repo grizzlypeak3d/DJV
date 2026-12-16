@@ -38,12 +38,9 @@ namespace djv
                         "Reset these color settings to their defaults:");
                     label->setAlign(ftk::HAlign::Left, ftk::VAlign::Center);
 
-                    // The same sections, in the same order, as the color
-                    // tool.
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "OCIO"));
                     _checkBoxes.push_back(ftk::CheckBox::create(context, "LUT"));
-                    _checkBoxes.push_back(ftk::CheckBox::create(context, "Color"));
-                    _checkBoxes.push_back(ftk::CheckBox::create(context, "Levels"));
+                    _checkBoxes.push_back(ftk::CheckBox::create(context, "Adjustments"));
                     _checkBoxes[0]->setTooltip(
                         tooltip("Color/ResetButton2"));
                     _checkBoxes[2]->setTooltip(
@@ -62,12 +59,11 @@ namespace djv
                     // already at its default cannot be ticked: resetting it
                     // would do nothing, and leaving it ticked said the
                     // opposite (DJV #687).
-                    const std::array<bool, 4> setGroups =
+                    const std::array<bool, 3> setGroups =
                     {
                         set.ocio,
                         set.lut,
-                        set.color,
-                        set.levels
+                        set.adjust
                     };
                     for (size_t i = 0; i < _checkBoxes.size(); ++i)
                     {
@@ -106,8 +102,7 @@ namespace djv
                                 ColorResetGroups groups;
                                 groups.ocio = _checkBoxes[0]->isChecked();
                                 groups.lut = _checkBoxes[1]->isChecked();
-                                groups.color = _checkBoxes[2]->isChecked();
-                                groups.levels = _checkBoxes[3]->isChecked();
+                                groups.adjust = _checkBoxes[2]->isChecked();
                                 _callback(groups);
                             }
                         });

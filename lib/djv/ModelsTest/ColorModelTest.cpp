@@ -9,6 +9,10 @@
 #include <djv/Models/OCIOModel.h>
 
 #include <ftk/Core/Assert.h>
+#include <ftk/Core/Path.h>
+
+#include <filesystem>
+#include <fstream>
 
 namespace djv
 {
@@ -28,6 +32,7 @@ namespace djv
         {
             _resolve();
             _labels();
+            _lut();
             _fitToConfig();
             _ocioIndexes();
             _defaults();
@@ -208,6 +213,59 @@ namespace djv
 #endif // TLRENDER_OCIO
         }
 
+        // The LUTs beside the one in use, and stepping through them.
+        void ColorModelTest::_lut()
+        {
+            auto settings = createTestSettings(_context);
+            auto model = models::ColorModel::create(_context, settings);
+
+            // Nothing to step from.
+            model->stepLUT(1);
+            FTK_CHECK(tl::LUTOptions() == model->getLUTOptions());
+
+#if defined(TLRENDER_OCIO)
+            const std::filesystem::path dir = ftk::createTmpDir();
+            for (const std::string name : { "b.cube", "A.CUBE", "c.cc", "notes.txt", "d.exr" })
+            {
+                std::ofstream(dir / name).put(' ');
+            }
+            const auto file =
+                [&dir](const std::string& name)
+                {
+                    return ftk::fromFileSystem(dir / name);
+                };
+
+            // By name whatever the case, and only LUTs.
+            FTK_CHECK(
+                (std::vector<std::string>{ file("A.CUBE"), file("b.cube"), file("c.cc") }) ==
+                models::getLUTFiles(file("b.cube")));
+
+            // One that is not there is in the list, so that it can be
+            // stepped away from; so is one whose directory is not.
+            FTK_CHECK(4 == models::getLUTFiles(file("gone.cube")).size());
+            const std::string gone = ftk::fromFileSystem(dir / "gone" / "a.cube");
+            FTK_CHECK(std::vector<std::string>{ gone } == models::getLUTFiles(gone));
+
+            // Around at the ends, turning the LUT on and leaving the rest
+            // of its options alone.
+            tl::LUTOptions options;
+            options.fileName = file("b.cube");
+            options.order = tl::LUTOrder::PreConfig;
+            options.direction = tl::LUTDirection::Inverse;
+            model->setLUTOptions(options);
+            model->stepLUT(1);
+            options.enabled = true;
+            options.fileName = file("c.cc");
+            FTK_CHECK(options == model->getLUTOptions());
+            model->stepLUT(1);
+            FTK_CHECK(file("A.CUBE") == model->getLUTOptions().fileName);
+            model->stepLUT(-1);
+            FTK_CHECK(file("c.cc") == model->getLUTOptions().fileName);
+
+            std::filesystem::remove_all(dir);
+#endif // TLRENDER_OCIO
+        }
+
         // The resolved input label names the resolution and its source, or
         // says why nothing resolved.
         void ColorModelTest::_labels()
@@ -249,6 +307,13 @@ namespace djv
             FTK_CHECK(
                 "not_a_color_space (not in the configuration)" ==
                 model->observeResolvedInput()->get());
+
+            // Any file's, whichever is active: a timeline's current clip.
+            FTK_CHECK(
+                rec709 + " (file)" ==
+                model->resolveInputLabel(
+                    "clip.0001.exr", { { "colorInteropID", "lin_rec709" } }));
+            FTK_CHECK("Per clip" == model->resolveInputLabel("timeline.otio"));
 
             // A timeline has no input of its own; the label says why,
             // rather than being empty.

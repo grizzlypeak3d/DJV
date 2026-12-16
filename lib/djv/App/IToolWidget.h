@@ -49,6 +49,9 @@ namespace djv
 
             DJV_APP_API void tickEvent(bool, bool, const ftk::TickEvent&) override;
 
+            //! Get the names of the tool's sections.
+            DJV_APP_API std::vector<std::string> getSections() const;
+
             //! Open the named section and scroll to it.
             DJV_APP_API void openSection(const std::string& section);
 

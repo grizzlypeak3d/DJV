@@ -826,17 +826,19 @@
       "crop": "MainWindow.Tools",
       "setup": [
         {
-          "ocio": {
-            "config": "Built In",
-            "input": "ACES2065-1",
-            "display": "sRGB - Display",
-            "view": "ACES 2.0 - SDR 100 nits (Rec.709)"
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "command": "Color/OCIO",
+          "args": {
+            "value": true
           }
         },
         {
           "tool": "Color",
           "expand": [
-            "OCIO"
+            "OCIO",
+            "Input"
           ]
         }
       ],
@@ -846,65 +848,87 @@
           "caption": "Enable"
         },
         {
+          "id": "Color.OCIO.Value",
+          "caption": "The configuration"
+        },
+        {
           "id": "Color.OCIO.Config",
-          "caption": "Configuration"
+          "caption": "Which configuration"
         },
         {
-          "id": "Color.OCIO.Name",
-          "caption": "Configuration name"
+          "id": "Color.Input.Value",
+          "caption": "What was resolved"
         },
         {
-          "id": "Color.OCIO.Input",
+          "id": "Color.Input.ColorSpace",
           "caption": "Input color space"
-        },
-        {
-          "id": "Color.OCIO.Display",
-          "caption": "Display color space"
-        },
-        {
-          "id": "Color.OCIO.View",
-          "caption": "View color space"
-        },
-        {
-          "id": "Color.OCIO.Look",
-          "caption": "Look color space"
         }
-      ]
+      ],
+      "layout": "columns"
     },
     {
-      "id": "color-lut",
+      "id": "color-look",
       "window": {
         "w": 900,
         "h": 600,
         "splitter2": 0.5
       },
-      "layout": "columns",
       "crop": "MainWindow.Tools",
       "setup": [
         {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "command": "Color/OCIO",
+          "args": {
+            "value": true,
+            "look": "ACES 1.3 Reference Gamut Compression"
+          }
+        },
+        {
+          "command": "Color/LUT",
+          "args": {
+            "fileName": "tests/capture/luts/Warm.cc",
+            "order": "Pre-Config"
+          }
+        },
+        {
           "tool": "Color",
           "expand": [
-            "LUT"
+            "Look"
           ]
         }
       ],
       "annotate": [
         {
+          "id": "Color.Look.Value",
+          "caption": "What the look is"
+        },
+        {
           "id": "Color.LUT.Enabled",
-          "caption": "Enable"
+          "caption": "Enable the LUT"
         },
         {
           "id": "Color.LUT.File",
-          "caption": "File"
+          "caption": "The LUTs in the folder"
         },
         {
-          "id": "Color.LUT.Order",
-          "caption": "Order"
+          "id": "Color.LUT.Menu",
+          "caption": "The LUT's menu"
+        },
+        {
+          "id": "Color.Look.OCIO",
+          "caption": "OpenColorIO look"
+        },
+        {
+          "id": "Color.Look.Add",
+          "caption": "Add to the look"
         }
-      ]
+      ],
+      "layout": "columns"
     },
     {
-      "id": "color-controls",
+      "id": "color-adjust",
       "window": {
         "w": 900,
         "h": 600,
@@ -913,45 +937,69 @@
       "crop": "MainWindow.Tools",
       "setup": [
         {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
           "tool": "Color",
           "expand": [
-            "Color"
+            "Adjust"
+          ]
+        },
+        {
+          "click": "Color.Adjust.Exposure"
+        },
+        {
+          "click": "Color.Adjust.Add"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Return"
+        },
+        {
+          "wait": 0.3
+        },
+        {
+          "hover": [
+            10,
+            600
           ]
         }
       ],
       "annotate": [
         {
-          "id": "Color.Controls.Add",
-          "caption": "Add"
+          "id": "Color.Adjust.Enabled",
+          "caption": "Turn off and on"
         },
         {
-          "id": "Color.Controls.Brightness",
-          "caption": "Brightness"
+          "id": "Color.Adjust.Value",
+          "caption": "What is adjusted"
         },
         {
-          "id": "Color.Controls.Contrast",
-          "caption": "Contrast"
+          "id": "Color.Adjust.Reset",
+          "caption": "Reset"
         },
         {
-          "id": "Color.Controls.Saturation",
-          "caption": "Saturation"
-        },
-        {
-          "id": "Color.Controls.Hue",
-          "caption": "Hue"
-        },
-        {
-          "id": "Color.Controls.Exposure",
+          "id": "Color.Adjust.Exposure",
           "caption": "Exposure"
         },
         {
-          "id": "Color.Controls.SoftClip",
-          "caption": "Soft clip"
+          "id": "Color.Adjust.Exposure.Menu",
+          "caption": "Reset or remove"
+        },
+        {
+          "id": "Color.Adjust.Add",
+          "caption": "Add an adjustment"
         }
-      ]
+      ],
+      "layout": "columns"
     },
     {
-      "id": "color-levels",
+      "id": "color-display",
       "window": {
         "w": 900,
         "h": 600,
@@ -960,30 +1008,40 @@
       "crop": "MainWindow.Tools",
       "setup": [
         {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "command": "Color/OCIO",
+          "args": {
+            "value": true
+          }
+        },
+        {
           "tool": "Color",
           "expand": [
-            "Levels"
+            "Display"
           ]
         }
       ],
       "annotate": [
         {
-          "id": "Color.Levels.Enabled",
-          "caption": "Enable"
+          "id": "Color.Display.Value",
+          "caption": "The display and view"
         },
         {
-          "id": "Color.Levels.In",
-          "caption": "In low/high"
+          "id": "Color.Display.Display",
+          "caption": "Display"
         },
         {
-          "id": "Color.Levels.Gamma",
-          "caption": "Gamma"
+          "id": "Color.Display.View",
+          "caption": "View"
         },
         {
-          "id": "Color.Levels.Out",
-          "caption": "Out low/high"
+          "id": "Color.Display.Add",
+          "caption": "Add a calibration LUT"
         }
-      ]
+      ],
+      "layout": "columns"
     },
     {
       "id": "audio-tool",
@@ -1531,15 +1589,29 @@
               "text": "Exposure jumps between these frames."
             },
             {
-              "range": [30, 55],
+              "range": [
+                30,
+                55
+              ],
               "name": "Train pass",
-              "color": [0.3, 0.5, 0.9],
+              "color": [
+                0.3,
+                0.5,
+                0.9
+              ],
               "text": "Hold the timing through the platform."
             },
             {
-              "range": [70, 85],
+              "range": [
+                70,
+                85
+              ],
               "name": "Sky",
-              "color": [1.0, 0.6, 0.1]
+              "color": [
+                1.0,
+                0.6,
+                0.1
+              ]
             }
           ]
         },

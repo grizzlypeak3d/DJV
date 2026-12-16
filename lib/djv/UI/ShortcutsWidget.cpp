@@ -495,6 +495,7 @@ namespace djv
             // shortcuts share the rest.
             p.table->setColumnStretch(1, true);
             p.table->setColumnStretch(2, true);
+            p.table->setColumnElide(0);
         }
 
         void ShortcutsSettingsWidget::_edit(const ftk::TableIndex& index)

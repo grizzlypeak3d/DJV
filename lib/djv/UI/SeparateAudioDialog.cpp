@@ -7,6 +7,7 @@
 #include <ftk/UI/FileEdit.h>
 #include <ftk/UI/FormLayout.h>
 #include <ftk/UI/Label.h>
+#include <ftk/UI/LineEdit.h>
 #include <ftk/UI/PushButton.h>
 #include <ftk/UI/RowLayout.h>
 #include <ftk/UI/Spacer.h>
@@ -43,6 +44,11 @@ namespace djv
             p.videoFileEdit = ftk::FileEdit::create(context);
 
             p.audioFileEdit = ftk::FileEdit::create(context);
+            // The dialog is as wide as they ask for.
+            for (const auto& edit : { p.videoFileEdit, p.audioFileEdit })
+            {
+                edit->getLineEdit()->setFormat(std::string(20, '0'));
+            }
 
             p.okButton = ftk::PushButton::create(context, "OK");
             p.cancelButton = ftk::PushButton::create(context, "Cancel");

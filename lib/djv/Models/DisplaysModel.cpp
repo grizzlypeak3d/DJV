@@ -9,6 +9,7 @@
 
 #include <ftk/UI/Settings.h>
 #include <ftk/Core/Path.h>
+#include <ftk/Core/String.h>
 
 #include <nlohmann/json.hpp>
 
@@ -76,14 +77,71 @@ namespace djv
             {
                 out.lut = ftk::Path(lut.fileName).getFileName();
                 out.lutFirst = tl::LUTOrder::PreConfig == lut.order;
+                out.lutInverse = tl::LUTDirection::Inverse == lut.direction;
             }
             return out;
+        }
+
+        namespace
+        {
+            std::string getLUTLabel(const ColorChain& value)
+            {
+                return value.lut + (value.lutInverse ? " (inverse)" : "");
+            }
+        }
+
+        bool isCalibration(const tl::OCIOOptions& ocio, const tl::LUTOptions& lut)
+        {
+            return
+                ocio.enabled &&
+                !lut.fileName.empty() &&
+                tl::LUTOrder::PostConfig == lut.order;
+        }
+
+        std::string getLookLabel(const ColorChain& value)
+        {
+            std::vector<std::string> out;
+            if (!value.lut.empty() && (value.lutFirst || !value.managed))
+            {
+                out.push_back(getLUTLabel(value));
+            }
+            if (value.managed && !value.look.empty())
+            {
+                out.push_back(value.look);
+            }
+            return ftk::join(out, ", ");
+        }
+
+        std::string getDisplayLabel(const ColorChain& value)
+        {
+            std::vector<std::string> out;
+            if (value.managed)
+            {
+                for (const auto& i : { value.display, value.view })
+                {
+                    if (!i.empty())
+                    {
+                        out.push_back(i);
+                    }
+                }
+                if (!value.lut.empty() && !value.lutFirst)
+                {
+                    out.push_back(getLUTLabel(value));
+                }
+            }
+            if (!value.hdr.empty())
+            {
+                out.push_back(value.hdr);
+            }
+            return ftk::join(out, ", ");
         }
 
         std::vector<std::string> getChainLabels(const ColorChain& value)
         {
             std::vector<std::string> out;
-            const std::string lut = !value.lut.empty() ? "LUT: " + value.lut : std::string();
+            const std::string lut = !value.lut.empty() ?
+                "LUT: " + getLUTLabel(value) :
+                std::string();
             if (!lut.empty() && value.lutFirst)
             {
                 out.push_back(lut);

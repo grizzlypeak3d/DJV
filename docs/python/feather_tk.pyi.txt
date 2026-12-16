@@ -7253,6 +7253,13 @@ class Bellows(IContainer):
     @toolWidget.setter
     def toolWidget(self, arg: IWidget, /) -> None: ...
 
+    @property
+    def valueWidget(self) -> IWidget:
+        """Get the value widget."""
+
+    @valueWidget.setter
+    def valueWidget(self, arg: IWidget, /) -> None: ...
+
     def setOpenCallback(self, arg: Callable[[bool], None], /) -> None:
         """Set the open callback."""
 
@@ -7466,11 +7473,15 @@ class ComboBox(IWidget):
     def currentIndex(self, arg: int, /) -> None: ...
 
     def setElide(self, max: int, mode: ElideMode = ElideMode.Right) -> None:
-        """Set the number of characters shown when the box is closed, and which
-        end of a longer item to keep. Zero, the default, shows the whole of the
-        longest item, which is what makes the box as wide as its longest item
-        however short the current one is. The menu is never elided, so the
-        whole of each item can still be read when choosing.
+        """Set the number of characters the box asks for room for, and which
+        end of a longer item to keep. The item is elided to the width the box
+        is given, so more of it shows where there is room.
+
+        Zero, the default, asks for the whole of the longest item, or for an
+        expanding box no more than expandingElide characters: it is given what
+        room there is, and one long item does not set how narrow everything
+        around it can be. The menu is never elided, so the whole of each item
+        can still be read when choosing.
         """
 
     def setIndexCallback(self, arg: Callable[[int], None], /) -> None:
@@ -8027,6 +8038,20 @@ class DoubleEditSlider(IContainer):
 
     @precision.setter
     def precision(self, arg: int, /) -> None: ...
+
+    @property
+    def sliderOptional(self) -> bool:
+        """Get whether the slider is optional."""
+
+    @sliderOptional.setter
+    def sliderOptional(self, arg: bool, /) -> None: ...
+
+    @property
+    def popupButton(self) -> bool:
+        """Get whether there is a button for the reset and range popup."""
+
+    @popupButton.setter
+    def popupButton(self, arg: bool, /) -> None: ...
 
     @property
     def font(self) -> FontType:
@@ -9062,6 +9087,20 @@ class FloatEditSlider(IContainer):
     def precision(self, arg: int, /) -> None: ...
 
     @property
+    def sliderOptional(self) -> bool:
+        """Get whether the slider is optional."""
+
+    @sliderOptional.setter
+    def sliderOptional(self, arg: bool, /) -> None: ...
+
+    @property
+    def popupButton(self) -> bool:
+        """Get whether there is a button for the reset and range popup."""
+
+    @popupButton.setter
+    def popupButton(self, arg: bool, /) -> None: ...
+
+    @property
     def font(self) -> FontType:
         """Get the font."""
 
@@ -9760,6 +9799,20 @@ class IntEditSlider(IContainer):
         """Set the value callback with a flag for whether the slider is
         pressed.
         """
+
+    @property
+    def sliderOptional(self) -> bool:
+        """Get whether the slider is optional."""
+
+    @sliderOptional.setter
+    def sliderOptional(self, arg: bool, /) -> None: ...
+
+    @property
+    def popupButton(self) -> bool:
+        """Get whether there is a button for the reset and range popup."""
+
+    @popupButton.setter
+    def popupButton(self, arg: bool, /) -> None: ...
 
     @property
     def font(self) -> FontType:
@@ -11971,6 +12024,13 @@ class TableWidget(IMouseWidget):
     @property
     def columnCount(self) -> int:
         """Get the number of columns."""
+
+    @property
+    def columnElide(self) -> int:
+        """Get the column that is elided, or -1 for none."""
+
+    @columnElide.setter
+    def columnElide(self, arg: int, /) -> None: ...
 
     def getColumnStretch(self, column: int) -> bool:
         """Get whether a column takes a share of the spare width."""

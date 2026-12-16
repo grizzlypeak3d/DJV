@@ -8,10 +8,17 @@ Locations: **Tools** menu, **Tools** toolbar
 
 Open it with **Tools > Color** (<kbd>F4</kbd>).
 
-The tool is divided into collapsible sections — **OCIO**, **LUT**, **Color**,
-and **Levels** — and each can be turned on or off independently using the
-checkbox in its header. This makes it easy to compare the image with and without
-a given adjustment.
+Each section is one part of what is done to the picture, and its title says what
+that is, so the tool can be read without opening anything:
+
+- **OCIO** — The OpenColorIO configuration, and whether color management is on.
+- **Input** — The color space the file is in.
+- **Look** — A LUT or CDL, and an OpenColorIO look.
+- **Adjust** — Adjustments made for viewing, such as the exposure.
+- **Display** — The display and view, and a LUT that calibrates the display.
+
+**Input** and **Display** are there when OpenColorIO is on. For a timeline they
+are the current clip's, changing as it plays.
 
 > [!NOTE]
 > When any of the color controls are active, a status bar indicator is shown as
@@ -21,26 +28,20 @@ a given adjustment.
 **Color > Reset Color** and the **Reset** button at the bottom of the tool reset
 the color settings.
 
-A slider marks its default value with a vertical line. Double click the slider
-to reset it. The triangle at the end of the slider opens a popup with the reset
-and the range.
-
 ## OpenColorIO (OCIO)
 
 ![OpenColorIO](assets/color-ocio.svg)
 
-The OpenColorIO configuration can be set to a built-in configuration, the
-**OCIO** environment variable, or a specific file path. When the **OCIO**
-environment variable is set, OCIO is turned on with that configuration by
-default.
+The check box in the title turns color management on and off. The OpenColorIO
+configuration can be set to a built-in configuration, the **OCIO** environment
+variable, or a specific file path. When the **OCIO** environment variable is
+set, OCIO is turned on with that configuration by default.
 
-The display and view here refer to the viewport. The secondary window can be
-given a display and view of its own in the **Displays** tool; see
-[Secondary window](main-window.html#secondary-window).
+**Color > Enable OCIO** (<kbd>Ctrl+N</kbd>) turns it on and off.
 
-### Input color spaces
+## Input
 
-The **Input** color space can be named explicitly, or left at **Automatic** and
+The **Color space** can be named explicitly, or left at **Automatic** and
 resolved for each file from the first of these that applies:
 
 - The file extension assignments in the **Color** tool.
@@ -52,27 +53,34 @@ resolved for each file from the first of these that applies:
   to their extension. The built-in configuration uses ACES2065-1 for OpenEXR
   files that don't declare a color space.
 
-**Resolved** in the **Color** tool shows what was resolved and where it came
-from, first in the path the picture takes to the viewport: the input, the look,
-the display and view, and the LUT. Files being compared are each shown through
-their own input color space. The clips of a timeline are each resolved from
-their own media, and the **Color** tool shows **Per clip**; the log records how each file's color was decided, the clips of a
+The section's title says what was resolved and where it came from. Files being
+compared are each shown through their own input color space, and the clips of a
+timeline are each resolved from their own media: the title is for the clip at
+the current frame, or **Per clip** when several tracks that differ make up the
+picture. The log records how each file's color was decided, the clips of a
 timeline included, in the **Messages** tool.
 
-**Color > Enable OCIO** (<kbd>Ctrl+N</kbd>) turns the OCIO section on and off.
+**Extensions** assigns a color space to a file name extension.
 
-## LUT
+## Look
 
-![LUT](assets/color-lut.svg)
+![Look](assets/color-look.svg)
 
-A LUT can be applied either before or after the OpenColorIO pass — set the LUT
-**Order** option to **PreColorConfig** or **PostColorConfig** as needed.
+**Add** adds a LUT or CDL file, or one of the configuration's looks. The check
+box turns the LUT off and on, and the three dots at the end of a row have the
+rest:
 
-The **Direction** option applies the LUT forward or inverted. An ICC monitor
-profile reads from the monitor's code values, so correcting the display with one
-takes **Inverse**.
+- **Inverse** — Apply the LUT backwards. An ICC monitor profile reads from the
+  monitor's code values, so correcting the display with one takes the inverse.
+- **Choose File** — Choose a LUT from another folder.
+- **Remove** — Take it away.
 
-**Color > Enable LUT** (<kbd>Ctrl+K</kbd>) turns the LUT section on and off.
+The LUT's name is a list of the LUTs in the same folder. Choosing another shows
+it straight away, and with the keyboard the <kbd>Up</kbd> and <kbd>Down</kbd>
+arrows go through them. **Color > Previous LUT** and **Color > Next LUT** do the
+same with the tool closed; they can be given shortcuts in the **Settings** tool.
+
+**Color > Enable LUT** (<kbd>Ctrl+K</kbd>) turns the LUT on and off.
 
 ### Supported LUT formats
 
@@ -105,32 +113,43 @@ The following LUT formats are supported:
 
 Different formats may be available depending on how DJV was built.
 
-## Color
+## Adjust
 
-![Color controls](assets/color-controls.svg)
+![Adjustments](assets/color-adjust.svg)
 
-Basic color adjustments:
+Adjustments are for looking at the picture: lifting the shadows to check them,
+say. **Exposure** is there to begin with, and **Add** adds the others one at a
+time. They are applied in the order they are listed:
 
-- **Add** — Add a constant value to each channel.
+- **Offset** — Add a constant value to each channel.
 - **Brightness** — Scale the overall brightness.
 - **Contrast** — Increase or decrease contrast around the midpoint.
 - **Saturation** — Adjust color intensity, from grayscale up to oversaturated.
-- **Hue** — Rotate the hue.
-- **Invert** — Invert the image colors.
+- **Hue** — Rotate the hue, in degrees.
+- **Levels** — Remap the tonal range: **In low** and **In high** are the black
+  and white points of the input, and **Out low** and **Out high** of the output.
+- **Gamma** — A midtone adjustment, between the levels' input and output.
 - **Exposure** — Adjust the image in stops; each stop doubles the brightness.
 - **Soft clip** — Roll off values approaching white instead of clipping them,
   which helps preserve detail in bright highlights.
 
-The check box in the header turns all of them on or off. For gamma see
-[Levels](#levels).
+The check box in the title turns the adjustments off and on, to see the picture
+with and without them, and the arrow at the end of the title resets them. The
+three dots at the end of a row reset or remove that one.
 
-## Levels
+A slider marks its default value with a vertical line. Double click the slider
+to reset it. In a narrow tool the sliders make way for the values.
 
-![Levels](assets/color-levels.svg)
+To invert the picture, see **Negative** in the [View tool](view.html).
 
-Levels remap the input tonal range to an output range, similar to the levels
-control in an image editor:
+## Display
 
-- **In low** / **In high** — The black and white points of the input.
-- **Gamma** — A midtone adjustment applied between the input and output ranges.
-- **Out low** / **Out high** — The black and white points of the output.
+![Display](assets/color-display.svg)
+
+The display and view are the viewport's. The secondary window can be given a
+display and view of its own in the **Displays** tool; see
+[Secondary window](main-window.html#secondary-window).
+
+**Add Calibration LUT** adds a LUT that corrects the display. It is applied
+last, after the display and view. There is one LUT, for the look or for the
+display.

@@ -1,4 +1,5 @@
 set(HEADERS
+    AdjustmentsTest.h
     AnnotationsModelTest.h
     AudioModelTest.h
     ColorModelTest.h
@@ -24,6 +25,7 @@ set(HEADERS
     ViewportModelTest.h)
 
 set(SOURCE
+    AdjustmentsTest.cpp
     AnnotationsModelTest.cpp
     AudioModelTest.cpp
     ColorModelTest.cpp

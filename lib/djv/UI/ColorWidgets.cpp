@@ -3,39 +3,36 @@
 
 #include <djv/UI/ColorWidgets.h>
 
-#include <djv/UI/DisplayColorWidget.h>
-
+#include <djv/UI/FolderAccess.h>
 #include <djv/UI/Tooltips.h>
 
+#include <djv/Models/Adjustments.h>
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/DisplaysModel.h>
+#include <djv/Models/OCIOModel.h>
 #include <djv/Models/SettingsKeys.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <tlRender/Timeline/Util.h>
 
-#include <ftk/UI/Bellows.h>
-#include <ftk/UI/ButtonGroup.h>
+#include <ftk/UI/Action.h>
 #include <ftk/UI/CheckBox.h>
 #include <ftk/UI/ComboBox.h>
-#include <djv/UI/FolderAccess.h>
-
+#include <ftk/UI/FileBrowser.h>
 #include <ftk/UI/FileEdit.h>
-#include <ftk/UI/FloatEdit.h>
 #include <ftk/UI/FloatEditSlider.h>
 #include <ftk/UI/FormLayout.h>
-#include <ftk/UI/IntEditSlider.h>
 #include <ftk/UI/Label.h>
-#include <ftk/UI/ToolButton.h>
+#include <ftk/UI/Menu.h>
 #include <ftk/UI/RowLayout.h>
 #include <ftk/UI/ScreenshotTag.h>
-#include <ftk/UI/ScrollWidget.h>
 #include <ftk/UI/Settings.h>
-#include <ftk/UI/StackLayout.h>
+#include <ftk/UI/ToolButton.h>
 #include <ftk/Core/Format.h>
+#include <ftk/Core/Path.h>
 #include <ftk/Core/String.h>
 
 #include <algorithm>
-#include <cmath>
 #include <set>
 
 namespace djv
@@ -57,49 +54,91 @@ namespace djv
                 ".mp4", ".mxf", ".png", ".psd", ".sgi", ".tga", ".tif",
                 ".tiff", ".webm", ".webp"
             };
+
+            // Choose a LUT file, for the look or for the display: which is
+            // where it is applied.
+            void chooseLUT(
+                const std::shared_ptr<ftk::Context>& context,
+                const std::shared_ptr<ftk::IWindow>& window,
+                const std::shared_ptr<models::ColorModel>& colorModel,
+                tl::LUTOrder order)
+            {
+                ftk::FileBrowserOpenOptions options;
+                options.title = "Open LUT";
+                const std::string& fileName = colorModel->getLUTOptions().fileName;
+                if (!fileName.empty())
+                {
+                    options.path = ftk::toFileSystem(fileName).parent_path();
+                }
+                context->getSystem<ftk::FileBrowserSystem>()->open(
+                    window,
+                    [colorModel, order](const ftk::Path& value)
+                    {
+                        auto options = colorModel->getLUTOptions();
+                        options.enabled = true;
+                        options.fileName = value.get();
+                        options.order = order;
+                        colorModel->setLUTOptions(options);
+                    },
+                    options);
+            }
+
+            // The formats a LUT can be in, for a tooltip.
+            std::string getLUTFormats()
+            {
+                std::vector<std::string> out;
+                const auto names = tl::getLUTFormatNames();
+                const auto exts = tl::getLUTFormatExts();
+                for (size_t i = 0; i < names.size() && i < exts.size(); ++i)
+                {
+                    out.push_back(ftk::Format("* {0}: {1}").arg(names[i]).arg(exts[i]));
+                }
+                return ftk::join(out, '\n');
+            }
+
+            std::shared_ptr<ftk::ToolButton> createMenuButton(
+                const std::shared_ptr<ftk::Context>& context,
+                const std::shared_ptr<ftk::IWidget>& parent)
+            {
+                auto out = ftk::ToolButton::create(context, parent);
+                out->setIcon("More");
+                out->setTooltip(tooltip("Color/RowMenu"));
+                return out;
+            }
+
+            std::shared_ptr<ftk::ToolButton> createAddButton(
+                const std::shared_ptr<ftk::Context>& context,
+                const std::string& text,
+                const std::string& tooltip,
+                const std::shared_ptr<ftk::IWidget>& parent)
+            {
+                // In a row, so that it is as wide as its text.
+                auto layout = ftk::HorizontalLayout::create(context, parent);
+                auto out = ftk::ToolButton::create(context, layout);
+                out->setIcon("AddSmall");
+                out->setText(text);
+                out->setTooltip(tooltip);
+                return out;
+            }
         }
 
-        struct OCIOWidget::Private
+        struct OCIOConfigWidget::Private
         {
-            std::shared_ptr<models::ColorModel> colorModel;
-            std::shared_ptr<models::OCIOModel> ocioModel;
-            std::map<std::string, std::string> extColorSpaces;
-            std::vector<std::string> colorSpaces;
-            std::vector<std::string> exts;
-
             std::shared_ptr<ftk::CheckBox> enabledCheckBox;
             std::shared_ptr<ftk::ComboBox> configComboBox;
             std::shared_ptr<ftk::FileEdit> fileEdit;
-            std::shared_ptr<ftk::Label> nameLabel;
-            std::shared_ptr<ftk::ComboBox> inputComboBox;
-            std::shared_ptr<ftk::Label> resolvedLabel;
-            std::shared_ptr<ftk::ComboBox> displayComboBox;
-            std::shared_ptr<ftk::ComboBox> viewComboBox;
-            std::shared_ptr<ftk::ComboBox> lookComboBox;
-            std::shared_ptr<ftk::ComboBox> extAddExtComboBox;
-            std::shared_ptr<ftk::ComboBox> extAddColorSpaceComboBox;
-            std::shared_ptr<ftk::ToolButton> extAddButton;
-            std::shared_ptr<ftk::HorizontalLayout> extAddLayout;
-            std::vector<std::shared_ptr<ftk::IWidget> > extRows;
-            std::shared_ptr<ftk::FormLayout> formLayout;
-            std::shared_ptr<ftk::VerticalLayout> layout;
+            std::shared_ptr<ftk::FormLayout> layout;
 
-            std::shared_ptr<ftk::Observer<tl::OCIOOptions> > optionsObserver;
-            std::shared_ptr<ftk::Observer<tl::OCIOOptions> > optionsObserver2;
             std::shared_ptr<ftk::Observer<models::OCIOModelData> > dataObserver;
-            std::shared_ptr<ftk::Observer<std::map<std::string, std::string> > > extObserver;
         };
 
-        void OCIOWidget::_init(
+        void OCIOConfigWidget::_init(
             const std::shared_ptr<ftk::Context>& context,
-            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
             const std::shared_ptr<ftk::IWidget>& parent)
         {
-            ftk::IContainer::_init(context, "djv::ui::OCIOWidget", parent);
+            ftk::IContainer::_init(context, "djv::ui::OCIOConfigWidget", parent);
             FTK_P();
-
-            p.colorModel = colorModel;
-            p.ocioModel = models::OCIOModel::create(context);
 
             p.enabledCheckBox = ftk::CheckBox::create(context);
             p.enabledCheckBox->setTooltip(tooltip("Color/OCIO"));
@@ -110,30 +149,114 @@ namespace djv
             ftk::setScreenshotTag(p.configComboBox, "Color.OCIO.Config");
 
             p.fileEdit = ftk::FileEdit::create(context);
+            ftk::setScreenshotTag(p.fileEdit, "Color.OCIO.File");
 
-            p.nameLabel = ftk::Label::create(context);
-            ftk::setScreenshotTag(p.nameLabel, "Color.OCIO.Name");
+            p.layout = ftk::FormLayout::create(context);
+            _setWidget(p.layout);
+            p.layout->setMarginRole(ftk::SizeRole::Margin);
+            p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.layout->addRow("Configuration:", p.configComboBox);
+            p.layout->addRow("File name:", p.fileEdit);
+
+            p.dataObserver = ftk::Observer<models::OCIOModelData>::create(
+                ocioModel->observeData(),
+                [this](const models::OCIOModelData& value)
+                {
+                    FTK_P();
+                    p.enabledCheckBox->setChecked(value.enabled);
+                    p.configComboBox->setCurrentIndex(static_cast<int>(value.config));
+                    p.fileEdit->setPath(ftk::Path(value.fileName));
+                    p.layout->setRowVisible(p.fileEdit, tl::OCIOConfig::File == value.config);
+                });
+
+            p.enabledCheckBox->setCheckedCallback(
+                [ocioModel](bool value)
+                {
+                    ocioModel->setEnabled(value);
+                });
+
+            p.configComboBox->setIndexCallback(
+                [ocioModel](int value)
+                {
+                    ocioModel->setConfig(static_cast<tl::OCIOConfig>(value));
+                });
+
+            p.fileEdit->setCallback(
+                [this, ocioModel](const ftk::Path& value)
+                {
+                    // A configuration refers to its transforms by path; on
+                    // a tablet those need the folder's grant.
+                    requestFolderAccess(
+                        getContext(),
+                        getWindow(),
+                        ftk::toFileSystem(value.get()),
+                        "{0} may refer to transforms beside it\n"
+                        "which need additional permission to open.\n"
+                        "\n"
+                        "Pick the folder containing the configuration?",
+                        [ocioModel, value]
+                        {
+                            ocioModel->setFileName(value.get());
+                        });
+                });
+        }
+
+        OCIOConfigWidget::OCIOConfigWidget() :
+            _p(new Private)
+        {}
+
+        OCIOConfigWidget::~OCIOConfigWidget()
+        {}
+
+        std::shared_ptr<OCIOConfigWidget> OCIOConfigWidget::create(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
+            const std::shared_ptr<IWidget>& parent)
+        {
+            auto out = std::shared_ptr<OCIOConfigWidget>(new OCIOConfigWidget);
+            out->_init(context, ocioModel, parent);
+            return out;
+        }
+
+        std::shared_ptr<ftk::CheckBox> OCIOConfigWidget::getEnabledCheckBox() const
+        {
+            return _p->enabledCheckBox;
+        }
+
+        struct ColorInputWidget::Private
+        {
+            std::shared_ptr<models::ColorModel> colorModel;
+            std::map<std::string, std::string> extColorSpaces;
+            std::vector<std::string> colorSpaces;
+            std::vector<std::string> exts;
+
+            std::shared_ptr<ftk::ComboBox> inputComboBox;
+            std::shared_ptr<ftk::ComboBox> extAddExtComboBox;
+            std::shared_ptr<ftk::ComboBox> extAddColorSpaceComboBox;
+            std::shared_ptr<ftk::ToolButton> extAddButton;
+            std::shared_ptr<ftk::HorizontalLayout> extAddLayout;
+            std::vector<std::shared_ptr<ftk::IWidget> > extRows;
+            std::shared_ptr<ftk::FormLayout> formLayout;
+
+            std::shared_ptr<ftk::Observer<models::OCIOModelData> > dataObserver;
+            std::shared_ptr<ftk::Observer<std::map<std::string, std::string> > > extObserver;
+        };
+
+        void ColorInputWidget::_init(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
+            const std::shared_ptr<ftk::IWidget>& parent)
+        {
+            ftk::IContainer::_init(context, "djv::ui::ColorInputWidget", parent);
+            FTK_P();
+
+            p.colorModel = colorModel;
 
             p.inputComboBox = ftk::ComboBox::create(context);
             p.inputComboBox->setHStretch(ftk::Stretch::Expanding);
-            ftk::setScreenshotTag(p.inputComboBox, "Color.OCIO.Input");
-
-            p.resolvedLabel = createColorChainLabel(context);
-            p.resolvedLabel->setTooltip(
-                tooltip("Color/Resolved"));
-            ftk::setScreenshotTag(p.resolvedLabel, "Color.OCIO.Resolved");
-
-            p.displayComboBox = ftk::ComboBox::create(context);
-            p.displayComboBox->setHStretch(ftk::Stretch::Expanding);
-            ftk::setScreenshotTag(p.displayComboBox, "Color.OCIO.Display");
-
-            p.viewComboBox = ftk::ComboBox::create(context);
-            p.viewComboBox->setHStretch(ftk::Stretch::Expanding);
-            ftk::setScreenshotTag(p.viewComboBox, "Color.OCIO.View");
-
-            p.lookComboBox = ftk::ComboBox::create(context);
-            p.lookComboBox->setHStretch(ftk::Stretch::Expanding);
-            ftk::setScreenshotTag(p.lookComboBox, "Color.OCIO.Look");
+            p.inputComboBox->setTooltip(tooltip("Color/Input"));
+            ftk::setScreenshotTag(p.inputComboBox, "Color.Input.ColorSpace");
 
             // Audio has no color, and timelines are containers of other
             // files, so an input color space for either would name nothing
@@ -163,7 +286,7 @@ namespace djv
             p.extAddExtComboBox->setHStretch(ftk::Stretch::Expanding);
             p.extAddExtComboBox->setTooltip(
                 tooltip("Color/Extension"));
-            ftk::setScreenshotTag(p.extAddExtComboBox, "Color.OCIO.ExtAdd");
+            ftk::setScreenshotTag(p.extAddExtComboBox, "Color.Input.ExtAdd");
 
             p.extAddColorSpaceComboBox = ftk::ComboBox::create(context);
             p.extAddColorSpaceComboBox->setHStretch(ftk::Stretch::Expanding);
@@ -172,24 +295,15 @@ namespace djv
 
             p.extAddButton = ftk::ToolButton::create(context);
             p.extAddButton->setIcon("AddSmall");
-            ftk::setScreenshotTag(p.extAddButton, "Color.OCIO.ExtAddButton");
+            ftk::setScreenshotTag(p.extAddButton, "Color.Input.ExtAddButton");
             p.extAddButton->setTooltip(
                 tooltip("Color/ExtensionAdd"));
 
-            p.layout = ftk::VerticalLayout::create(context);
-            _setWidget(p.layout);
-            p.layout->setMarginRole(ftk::SizeRole::Margin);
-            p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            p.formLayout = ftk::FormLayout::create(context, p.layout);
+            p.formLayout = ftk::FormLayout::create(context);
+            _setWidget(p.formLayout);
+            p.formLayout->setMarginRole(ftk::SizeRole::Margin);
             p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            p.formLayout->addRow("Configuration:", p.configComboBox);
-            p.formLayout->addRow("File name:", p.fileEdit);
-            p.formLayout->addRow("Name:", p.nameLabel);
-            p.formLayout->addRow("Input:", p.inputComboBox);
-            p.formLayout->addRow("Display:", p.displayComboBox);
-            p.formLayout->addRow("View:", p.viewComboBox);
-            p.formLayout->addRow("Look:", p.lookComboBox);
-            p.formLayout->addRow("Resolved:", p.resolvedLabel);
+            p.formLayout->addRow("Color space:", p.inputComboBox);
             // The extension and its color space are on two rows. On one,
             // with the button, they made the tool wider than anything else
             // in it; this way an assignment is no wider than the rows of
@@ -201,38 +315,13 @@ namespace djv
             p.formLayout->addRow("Extensions:", p.extAddExtComboBox);
             p.formLayout->addRow(std::string(), p.extAddLayout);
 
-            p.optionsObserver = ftk::Observer<tl::OCIOOptions>::create(
-                colorModel->observeOCIOOptions(),
-                [this](const tl::OCIOOptions& value)
-                {
-                    _p->ocioModel->setOptions(value);
-                });
-
-            p.optionsObserver2 = ftk::Observer<tl::OCIOOptions>::create(
-                p.ocioModel->observeOptions(),
-                [colorModel](const tl::OCIOOptions& value)
-                {
-                    colorModel->setOCIOOptions(value);
-                });
-
             p.dataObserver = ftk::Observer<models::OCIOModelData>::create(
-                p.ocioModel->observeData(),
+                ocioModel->observeData(),
                 [this](const models::OCIOModelData& value)
                 {
                     FTK_P();
-                    p.enabledCheckBox->setChecked(value.enabled);
-                    p.configComboBox->setCurrentIndex(static_cast<int>(value.config));
-                    p.fileEdit->setPath(ftk::Path(value.fileName));
-                    p.nameLabel->setText(value.name);
-                    p.formLayout->setRowVisible(p.fileEdit, tl::OCIOConfig::File == value.config);
                     p.inputComboBox->setItems(value.inputs);
                     p.inputComboBox->setCurrentIndex(value.inputIndex);
-                    p.displayComboBox->setItems(value.displays);
-                    p.displayComboBox->setCurrentIndex(value.displayIndex);
-                    p.viewComboBox->setItems(value.views);
-                    p.viewComboBox->setCurrentIndex(value.viewIndex);
-                    p.lookComboBox->setItems(value.looks);
-                    p.lookComboBox->setCurrentIndex(value.lookIndex);
                     // The first input is "Automatic", which is not a color
                     // space an extension can be assigned to.
                     std::vector<std::string> colorSpaces;
@@ -248,57 +337,10 @@ namespace djv
                     }
                 });
 
-            p.enabledCheckBox->setCheckedCallback(
-                [this](bool value)
-                {
-                    _p->ocioModel->setEnabled(value);
-                });
-
-            p.configComboBox->setIndexCallback(
-                [this](int value)
-                {
-                    _p->ocioModel->setConfig(static_cast<tl::OCIOConfig>(value));
-                });
-
-            p.fileEdit->setCallback(
-                [this](const ftk::Path& value)
-                {
-                    // A configuration refers to its transforms by path; on
-                    // a tablet those need the folder's grant.
-                    auto ocioModel = _p->ocioModel;
-                    requestFolderAccess(
-                        getContext(),
-                        getWindow(),
-                        ftk::toFileSystem(value.get()),
-                        "{0} may refer to transforms beside it\n"
-                        "which need additional permission to open.\n"
-                        "\n"
-                        "Pick the folder containing the configuration?",
-                        [ocioModel, value]
-                        {
-                            ocioModel->setFileName(value.get());
-                        });
-                });
-
             p.inputComboBox->setIndexCallback(
-                [this](int index)
+                [ocioModel](int index)
                 {
-                    _p->ocioModel->setInputIndex(index);
-                });
-            p.displayComboBox->setIndexCallback(
-                [this](int index)
-                {
-                    _p->ocioModel->setDisplayIndex(index);
-                });
-            p.viewComboBox->setIndexCallback(
-                [this](int index)
-                {
-                    _p->ocioModel->setViewIndex(index);
-                });
-            p.lookComboBox->setIndexCallback(
-                [this](int index)
-                {
-                    _p->ocioModel->setLookIndex(index);
+                    ocioModel->setInputIndex(index);
                 });
 
             p.extAddButton->setClickedCallback(
@@ -327,34 +369,25 @@ namespace djv
                 });
         }
 
-        OCIOWidget::OCIOWidget() :
+        ColorInputWidget::ColorInputWidget() :
             _p(new Private)
         {}
 
-        OCIOWidget::~OCIOWidget()
+        ColorInputWidget::~ColorInputWidget()
         {}
 
-        std::shared_ptr<OCIOWidget> OCIOWidget::create(
+        std::shared_ptr<ColorInputWidget> ColorInputWidget::create(
             const std::shared_ptr<ftk::Context>& context,
             const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
             const std::shared_ptr<IWidget>& parent)
         {
-            auto out = std::shared_ptr<OCIOWidget>(new OCIOWidget);
-            out->_init(context, colorModel, parent);
+            auto out = std::shared_ptr<ColorInputWidget>(new ColorInputWidget);
+            out->_init(context, colorModel, ocioModel, parent);
             return out;
         }
 
-        std::shared_ptr<ftk::CheckBox> OCIOWidget::getEnabledCheckBox() const
-        {
-            return _p->enabledCheckBox;
-        }
-
-        void OCIOWidget::setChain(const models::ColorChain& value)
-        {
-            _p->resolvedLabel->setText(models::getChainLabel(value));
-        }
-
-        void OCIOWidget::_extUpdate()
+        void ColorInputWidget::_extUpdate()
         {
             FTK_P();
             // The rows share the form layout with the rest of the widgets
@@ -416,13 +449,15 @@ namespace djv
 
         struct LUTWidget::Private
         {
-            std::shared_ptr<ftk::CheckBox> enabledCheckBox;
-            std::shared_ptr<ftk::FileEdit> fileEdit;
-            std::shared_ptr<ftk::ComboBox> directionComboBox;
-            std::shared_ptr<ftk::ComboBox> orderComboBox;
-            std::shared_ptr<ftk::FormLayout> layout;
+            std::shared_ptr<models::ColorModel> colorModel;
+            std::vector<std::string> files;
 
-            std::shared_ptr<ftk::Observer<tl::LUTOptions> > optionsObservers;
+            std::shared_ptr<ftk::CheckBox> checkBox;
+            std::shared_ptr<ftk::ComboBox> comboBox;
+            std::shared_ptr<ftk::ToolButton> menuButton;
+            std::shared_ptr<ftk::Menu> menu;
+
+            std::shared_ptr<ftk::Observer<tl::LUTOptions> > optionsObserver;
         };
 
         void LUTWidget::_init(
@@ -433,52 +468,58 @@ namespace djv
             ftk::IContainer::_init(context, "djv::ui::LUTWidget", parent);
             FTK_P();
 
-            p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip(tooltip("Color/LUT"));
-            ftk::setScreenshotTag(p.enabledCheckBox, "Color.LUT.Enabled");
+            p.colorModel = colorModel;
 
-            p.fileEdit = ftk::FileEdit::create(context);
-            std::vector<std::string> s;
-            const auto lutFormatNames = tl::getLUTFormatNames();
-            const auto lutFormatExts = tl::getLUTFormatExts();
-            for (size_t i = 0; i < lutFormatNames.size() && i < lutFormatExts.size(); ++i)
-            {
-                s.push_back(ftk::Format("* {0}: {1}").
-                    arg(lutFormatNames[i]).
-                    arg(lutFormatExts[i]));
-            }
-            p.fileEdit->setTooltip(ftk::Format(tooltip("Color/LUTFile")).arg(ftk::join(s, '\n')));
-            ftk::setScreenshotTag(p.fileEdit, "Color.LUT.File");
+            auto layout = ftk::HorizontalLayout::create(context);
+            _setWidget(layout);
+            layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
 
-            p.directionComboBox = ftk::ComboBox::create(context, tl::getLUTDirectionLabels());
-            p.directionComboBox->setHStretch(ftk::Stretch::Expanding);
-            p.directionComboBox->setTooltip(
-                tooltip("Color/LUTDirection"));
-            ftk::setScreenshotTag(p.directionComboBox, "Color.LUT.Direction");
+            p.checkBox = ftk::CheckBox::create(context, layout);
+            p.checkBox->setTooltip(tooltip("Color/LUT"));
+            ftk::setScreenshotTag(p.checkBox, "Color.LUT.Enabled");
 
-            p.orderComboBox = ftk::ComboBox::create(context, tl::getLUTOrderLabels());
-            p.orderComboBox->setHStretch(ftk::Stretch::Expanding);
-            ftk::setScreenshotTag(p.orderComboBox, "Color.LUT.Order");
+            // Both ends of the name: a LUT's says what it is from, what it
+            // is to, and which version it is.
+            p.comboBox = ftk::ComboBox::create(context, layout);
+            p.comboBox->setElide(0, ftk::ElideMode::Middle);
+            p.comboBox->setHStretch(ftk::Stretch::Expanding);
+            ftk::setScreenshotTag(p.comboBox, "Color.LUT.File");
 
-            p.layout = ftk::FormLayout::create(context);
-            _setWidget(p.layout);
-            p.layout->setMarginRole(ftk::SizeRole::Margin);
-            p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            p.layout->addRow("File name:", p.fileEdit);
-            p.layout->addRow("Direction:", p.directionComboBox);
-            p.layout->addRow("Order:", p.orderComboBox);
+            p.menuButton = createMenuButton(context, layout);
+            ftk::setScreenshotTag(p.menuButton, "Color.LUT.Menu");
 
-            p.optionsObservers = ftk::Observer<tl::LUTOptions>::create(
+            p.optionsObserver = ftk::Observer<tl::LUTOptions>::create(
                 colorModel->observeLUTOptions(),
                 [this](const tl::LUTOptions& value)
                 {
-                    _p->enabledCheckBox->setChecked(value.enabled);
-                    _p->fileEdit->setPath(ftk::Path(value.fileName));
-                    _p->directionComboBox->setCurrentIndex(static_cast<size_t>(value.direction));
-                    _p->orderComboBox->setCurrentIndex(static_cast<size_t>(value.order));
+                    FTK_P();
+                    p.checkBox->setChecked(value.enabled);
+                    std::vector<std::string> files;
+                    if (!value.fileName.empty())
+                    {
+                        files = models::getLUTFiles(value.fileName);
+                    }
+                    if (files != p.files)
+                    {
+                        p.files = files;
+                        std::vector<std::string> names;
+                        for (const auto& file : files)
+                        {
+                            names.push_back(ftk::Path(file).getFileName());
+                        }
+                        p.comboBox->setItems(names);
+                    }
+                    const auto i = std::find(p.files.begin(), p.files.end(), value.fileName);
+                    if (i != p.files.end())
+                    {
+                        p.comboBox->setCurrentIndex(static_cast<int>(i - p.files.begin()));
+                    }
+                    p.comboBox->setTooltip(ftk::Format(tooltip("Color/LUTFile")).
+                        arg(value.fileName).
+                        arg(getLUTFormats()));
                 });
 
-            p.enabledCheckBox->setCheckedCallback(
+            p.checkBox->setCheckedCallback(
                 [colorModel](bool value)
                 {
                     auto options = colorModel->getLUTOptions();
@@ -486,31 +527,23 @@ namespace djv
                     colorModel->setLUTOptions(options);
                 });
 
-            p.fileEdit->setCallback(
-                [colorModel](const ftk::Path& value)
+            p.comboBox->setIndexCallback(
+                [this](int value)
                 {
-                    auto options = colorModel->getLUTOptions();
-                    options.enabled = true;
-                    options.fileName = value.get();
-                    colorModel->setLUTOptions(options);
+                    FTK_P();
+                    if (value >= 0 && value < static_cast<int>(p.files.size()))
+                    {
+                        auto options = p.colorModel->getLUTOptions();
+                        options.enabled = true;
+                        options.fileName = p.files[value];
+                        p.colorModel->setLUTOptions(options);
+                    }
                 });
 
-            p.directionComboBox->setIndexCallback(
-                [colorModel](int value)
+            p.menuButton->setPressedCallback(
+                [this]
                 {
-                    auto options = colorModel->getLUTOptions();
-                    options.enabled = true;
-                    options.direction = static_cast<tl::LUTDirection>(value);
-                    colorModel->setLUTOptions(options);
-                });
-
-            p.orderComboBox->setIndexCallback(
-                [colorModel](int value)
-                {
-                    auto options = colorModel->getLUTOptions();
-                    options.enabled = true;
-                    options.order = static_cast<tl::LUTOrder>(value);
-                    colorModel->setLUTOptions(options);
+                    _showMenu();
                 });
         }
 
@@ -531,468 +564,610 @@ namespace djv
             return out;
         }
 
-        std::shared_ptr<ftk::CheckBox> LUTWidget::getEnabledCheckBox() const
+        void LUTWidget::_showMenu()
         {
-            return _p->enabledCheckBox;
-        }
-
-        struct ColorWidget::Private
-        {
-            std::shared_ptr<ftk::CheckBox> enabledCheckBox;
-            std::map<std::string, std::shared_ptr<ftk::FloatEditSlider> > sliders;
-            std::shared_ptr<ftk::IntEditSlider> hueSlider;
-            std::shared_ptr<ftk::FloatEditSlider> exposureSlider;
-            std::shared_ptr<ftk::FloatEditSlider> softClipSlider;
-            std::shared_ptr<ftk::FormLayout> layout;
-
-            std::shared_ptr<ftk::Observer<tl::DisplayOptions> > optionsObservers;
-        };
-
-        void ColorWidget::_init(
-            const std::shared_ptr<ftk::Context>& context,
-            const std::shared_ptr<models::ViewportModel>& viewportModel,
-            const std::shared_ptr<ftk::IWidget>& parent)
-        {
-            ftk::IContainer::_init(context, "djv::ui::ColorWidget", parent);
             FTK_P();
-
-            p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip(
-                tooltip("Color/ColorEnabled"));
-
-            p.sliders["Add"] = ftk::FloatEditSlider::create(context);
-            p.sliders["Add"]->setRange(-1.F, 1.F);
-            p.sliders["Add"]->setDefault(0.F);
-            p.sliders["Add"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["Add"], "Color.Controls.Add");
-
-            p.sliders["Brightness"] = ftk::FloatEditSlider::create(context);
-            p.sliders["Brightness"]->setRange(0.F, 4.F);
-            p.sliders["Brightness"]->setDefault(1.F);
-            p.sliders["Brightness"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["Brightness"], "Color.Controls.Brightness");
-
-            p.sliders["Contrast"] = ftk::FloatEditSlider::create(context);
-            p.sliders["Contrast"]->setRange(0.F, 4.F);
-            p.sliders["Contrast"]->setDefault(1.F);
-            p.sliders["Contrast"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["Contrast"], "Color.Controls.Contrast");
-
-            p.sliders["Saturation"] = ftk::FloatEditSlider::create(context);
-            p.sliders["Saturation"]->setRange(0.F, 4.F);
-            p.sliders["Saturation"]->setDefault(1.F);
-            p.sliders["Saturation"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["Saturation"], "Color.Controls.Saturation");
-
-            p.hueSlider = ftk::IntEditSlider::create(context);
-            p.hueSlider->setRange(0, 360);
-            p.hueSlider->setStep(10);
-            p.hueSlider->setLargeStep(60);
-            p.hueSlider->setDefault(0);
-            ftk::setScreenshotTag(p.hueSlider, "Color.Controls.Hue");
-
-            p.exposureSlider = ftk::FloatEditSlider::create(context);
-            p.exposureSlider->setRange(-10.F, 10.F);
-            p.exposureSlider->setDefault(0.F);
-            p.exposureSlider->getModel()->setRangeSoft(true);
-            p.exposureSlider->setTooltip(
-                tooltip("Color/Exposure"));
-            ftk::setScreenshotTag(p.exposureSlider, "Color.Controls.Exposure");
-
-            p.softClipSlider = ftk::FloatEditSlider::create(context);
-            p.softClipSlider->setDefault(0.F);
-            p.softClipSlider->setTooltip(
-                tooltip("Color/SoftClip"));
-            ftk::setScreenshotTag(p.softClipSlider, "Color.Controls.SoftClip");
-
-            p.layout = ftk::FormLayout::create(context);
-            _setWidget(p.layout);
-            p.layout->setMarginRole(ftk::SizeRole::Margin);
-            p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            p.layout->addRow("Add:", p.sliders["Add"]);
-            p.layout->addRow("Brightness:", p.sliders["Brightness"]);
-            p.layout->addRow("Contrast:", p.sliders["Contrast"]);
-            p.layout->addRow("Saturation:", p.sliders["Saturation"]);
-            p.layout->addRow("Hue:", p.hueSlider);
-            p.layout->addRow("Exposure:", p.exposureSlider);
-            p.layout->addRow("Soft clip:", p.softClipSlider);
-
-            // One check box for adjustments the display options keep apart:
-            // checked when any is on, and turning it on or off turns all.
-            p.optionsObservers = ftk::Observer<tl::DisplayOptions>::create(
-                viewportModel->observeDisplayOptions(),
-                [this](const tl::DisplayOptions& value)
+            auto context = getContext();
+            if (!context)
+                return;
+            auto colorModel = p.colorModel;
+            p.menu = ftk::Menu::create(context);
+            auto inverse = ftk::Action::create(
+                "Inverse",
+                [colorModel](bool value)
+                {
+                    auto options = colorModel->getLUTOptions();
+                    options.direction = value ?
+                        tl::LUTDirection::Inverse :
+                        tl::LUTDirection::Forward;
+                    colorModel->setLUTOptions(options);
+                });
+            inverse->setTooltip(tooltip("Color/LUTInverse"));
+            p.menu->addAction(inverse);
+            p.menu->setChecked(
+                inverse,
+                tl::LUTDirection::Inverse == colorModel->getLUTOptions().direction);
+            p.menu->addAction(ftk::Action::create(
+                "Choose File...",
+                [this]
                 {
                     FTK_P();
-                    p.enabledCheckBox->setChecked(
-                        value.color.enabled ||
-                        value.exposure.enabled ||
-                        value.softClip.enabled);
-                    p.sliders["Add"]->setValue(value.color.add.x);
-                    p.sliders["Brightness"]->setValue(value.color.brightness.x);
-                    p.sliders["Contrast"]->setValue(value.color.contrast.x);
-                    p.sliders["Saturation"]->setValue(value.color.saturation.x);
-                    p.hueSlider->setValue(std::round(value.color.hue * 360.F));
-                    p.exposureSlider->setValue(value.exposure.exposure);
-                    p.softClipSlider->setValue(value.softClip.value);
-                });
-
-            p.enabledCheckBox->setCheckedCallback(
-                [viewportModel](bool value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    options.color.enabled = value;
-                    options.exposure.enabled = value;
-                    options.softClip.enabled = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.exposureSlider->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.exposure.exposure)
+                    if (auto context = getContext())
                     {
-                        return;
+                        chooseLUT(
+                            context,
+                            getWindow(),
+                            p.colorModel,
+                            p.colorModel->getLUTOptions().order);
                     }
-                    options.exposure.enabled = true;
-                    options.exposure.exposure = value;
-                    viewportModel->setDisplayOptions(options);
+                }));
+            p.menu->addDivider();
+            p.menu->addAction(ftk::Action::create(
+                "Remove",
+                [colorModel]
+                {
+                    colorModel->setLUTOptions(tl::LUTOptions());
+                }));
+            p.menu->open(getWindow(), p.menuButton->getGeometry());
+        }
+
+        struct LookWidget::Private
+        {
+            std::shared_ptr<models::ColorModel> colorModel;
+            models::OCIOModelData data;
+            std::shared_ptr<models::OCIOModel> ocioModel;
+
+            std::shared_ptr<LUTWidget> lutWidget;
+            std::shared_ptr<ftk::ComboBox> lookComboBox;
+            std::shared_ptr<ftk::ToolButton> lookMenuButton;
+            std::shared_ptr<ftk::HorizontalLayout> lookLayout;
+            std::shared_ptr<ftk::ToolButton> addButton;
+            std::shared_ptr<ftk::Menu> menu;
+
+            std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutObserver;
+            std::shared_ptr<ftk::Observer<models::OCIOModelData> > dataObserver;
+        };
+
+        void LookWidget::_init(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
+            const std::shared_ptr<ftk::IWidget>& parent)
+        {
+            ftk::IContainer::_init(context, "djv::ui::LookWidget", parent);
+            FTK_P();
+
+            p.colorModel = colorModel;
+            p.ocioModel = ocioModel;
+
+            auto layout = ftk::VerticalLayout::create(context);
+            _setWidget(layout);
+            layout->setMarginRole(ftk::SizeRole::Margin);
+            layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+
+            p.lutWidget = LUTWidget::create(context, colorModel, layout);
+
+            p.lookLayout = ftk::HorizontalLayout::create(context, layout);
+            p.lookLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            ftk::Label::create(context, "OCIO look:", p.lookLayout);
+            p.lookComboBox = ftk::ComboBox::create(context, p.lookLayout);
+            p.lookComboBox->setElide(0, ftk::ElideMode::Middle);
+            p.lookComboBox->setHStretch(ftk::Stretch::Expanding);
+            ftk::setScreenshotTag(p.lookComboBox, "Color.Look.OCIO");
+            p.lookMenuButton = createMenuButton(context, p.lookLayout);
+            ftk::setScreenshotTag(p.lookMenuButton, "Color.Look.OCIOMenu");
+
+            p.addButton = createAddButton(context, "Add", tooltip("Color/LookAdd"), layout);
+            ftk::setScreenshotTag(p.addButton, "Color.Look.Add");
+
+            p.lutObserver = ftk::Observer<tl::LUTOptions>::create(
+                colorModel->observeLUTOptions(),
+                [this](const tl::LUTOptions&)
+                {
+                    _widgetUpdate();
                 });
 
-            p.softClipSlider->setCallback(
-                [viewportModel](float value)
+            p.dataObserver = ftk::Observer<models::OCIOModelData>::create(
+                ocioModel->observeData(),
+                [this](const models::OCIOModelData& value)
                 {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.softClip.value)
-                    {
-                        return;
-                    }
-                    options.softClip.enabled = true;
-                    options.softClip.value = value;
-                    viewportModel->setDisplayOptions(options);
+                    _p->data = value;
+                    _widgetUpdate();
                 });
 
-            p.sliders["Add"]->setCallback(
-                [viewportModel](float value)
+            // The first look is "None", which is what removing it is.
+            p.lookComboBox->setIndexCallback(
+                [ocioModel](int value)
                 {
-                    auto options = viewportModel->getDisplayOptions();
-                    // A value echoed back by the options observer
-                    // changes nothing; without this check the echo
-                    // would enable the stage.
-                    if (value == options.color.add.x)
-                    {
-                        return;
-                    }
-                    options.color.enabled = true;
-                    options.color.add.x = value;
-                    options.color.add.y = value;
-                    options.color.add.z = value;
-                    viewportModel->setDisplayOptions(options);
+                    ocioModel->setLookIndex(value + 1);
                 });
 
-            p.sliders["Brightness"]->setCallback(
-                [viewportModel](float value)
+            p.lookMenuButton->setPressedCallback(
+                [this]
                 {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.color.brightness.x)
+                    FTK_P();
+                    if (auto context = getContext())
                     {
-                        return;
+                        auto ocioModel = p.ocioModel;
+                        p.menu = ftk::Menu::create(context);
+                        p.menu->addAction(ftk::Action::create(
+                            "Remove",
+                            [ocioModel]
+                            {
+                                ocioModel->setLookIndex(0);
+                            }));
+                        p.menu->open(getWindow(), p.lookMenuButton->getGeometry());
                     }
-                    options.color.enabled = true;
-                    options.color.brightness.x = value;
-                    options.color.brightness.y = value;
-                    options.color.brightness.z = value;
-                    viewportModel->setDisplayOptions(options);
                 });
 
-            p.sliders["Contrast"]->setCallback(
-                [viewportModel](float value)
+            p.addButton->setPressedCallback(
+                [this]
                 {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.color.contrast.x)
-                    {
-                        return;
-                    }
-                    options.color.enabled = true;
-                    options.color.contrast.x = value;
-                    options.color.contrast.y = value;
-                    options.color.contrast.z = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.sliders["Saturation"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.color.saturation.x)
-                    {
-                        return;
-                    }
-                    options.color.enabled = true;
-                    options.color.saturation.x = value;
-                    options.color.saturation.y = value;
-                    options.color.saturation.z = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.hueSlider->setCallback(
-                [viewportModel](int value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == static_cast<int>(std::round(options.color.hue * 360.F)))
-                    {
-                        return;
-                    }
-                    options.color.enabled = true;
-                    options.color.hue = value / 360.F;
-                    viewportModel->setDisplayOptions(options);
+                    _showAddMenu();
                 });
         }
 
-        ColorWidget::ColorWidget() :
+        LookWidget::LookWidget() :
             _p(new Private)
         {}
 
-        ColorWidget::~ColorWidget()
+        LookWidget::~LookWidget()
         {}
 
-        std::shared_ptr<ColorWidget> ColorWidget::create(
+        std::shared_ptr<LookWidget> LookWidget::create(
             const std::shared_ptr<ftk::Context>& context,
-            const std::shared_ptr<models::ViewportModel>& viewportModel,
+            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
             const std::shared_ptr<IWidget>& parent)
         {
-            auto out = std::shared_ptr<ColorWidget>(new ColorWidget);
-            out->_init(context, viewportModel, parent);
+            auto out = std::shared_ptr<LookWidget>(new LookWidget);
+            out->_init(context, colorModel, ocioModel, parent);
             return out;
         }
 
-        std::shared_ptr<ftk::CheckBox> ColorWidget::getEnabledCheckBox() const
+        void LookWidget::_widgetUpdate()
         {
-            return _p->enabledCheckBox;
+            FTK_P();
+            const auto& lut = p.colorModel->getLUTOptions();
+            p.lutWidget->setVisible(
+                !lut.fileName.empty() &&
+                !models::isCalibration(p.colorModel->getOCIOOptions(), lut));
+            if (!p.data.looks.empty())
+            {
+                p.lookComboBox->setItems(std::vector<std::string>(
+                    p.data.looks.begin() + 1,
+                    p.data.looks.end()));
+            }
+            if (p.data.lookIndex > 0)
+            {
+                p.lookComboBox->setCurrentIndex(static_cast<int>(p.data.lookIndex) - 1);
+            }
+            p.lookLayout->setVisible(p.data.enabled && p.data.lookIndex > 0);
         }
 
-        struct LevelsWidget::Private
+        void LookWidget::_showAddMenu()
+        {
+            FTK_P();
+            auto context = getContext();
+            if (!context)
+                return;
+            p.menu = ftk::Menu::create(context);
+            auto lut = ftk::Action::create(
+                "LUT or CDL File...",
+                [this]
+                {
+                    if (auto context = getContext())
+                    {
+                        chooseLUT(
+                            context,
+                            getWindow(),
+                            _p->colorModel,
+                            tl::LUTOrder::PreConfig);
+                    }
+                });
+            lut->setTooltip(ftk::Format(tooltip("Color/LUTAdd")).arg(getLUTFormats()));
+            p.menu->addAction(lut);
+            // There is one LUT, here or for the display.
+            p.menu->setEnabled(lut, p.colorModel->getLUTOptions().fileName.empty());
+            auto looks = p.menu->addSubMenu("OCIO Look");
+            auto ocioModel = p.ocioModel;
+            for (size_t i = 1; i < p.data.looks.size(); ++i)
+            {
+                const int index = static_cast<int>(i);
+                looks->addAction(ftk::Action::create(
+                    p.data.looks[i],
+                    [ocioModel, index]
+                    {
+                        ocioModel->setLookIndex(index);
+                    }));
+            }
+            p.menu->setSubMenuEnabled(
+                looks,
+                p.data.enabled && p.data.looks.size() > 1 && 0 == p.data.lookIndex);
+            p.menu->open(getWindow(), p.addButton->getGeometry());
+        }
+
+        struct AdjustWidget::Private
         {
             std::shared_ptr<ftk::Settings> settings;
+            std::shared_ptr<models::ViewportModel> viewportModel;
+            // The ones there is a row for, adjusted or not.
+            std::set<models::Adjustment> added;
 
-            std::shared_ptr<ftk::CheckBox> enabledCheckBox;
-            std::map<std::string, std::shared_ptr<ftk::FloatEditSlider> > sliders;
-            std::shared_ptr<ftk::FormLayout> layout;
+            struct Row
+            {
+                std::shared_ptr<ftk::FloatEditSlider> slider;
+                std::shared_ptr<ftk::ToolButton> menuButton;
+                std::shared_ptr<ftk::HorizontalLayout> layout;
+            };
+            //! The same as the adjustments' values.
+            std::vector<Row> rows;
+            std::shared_ptr<ftk::FormLayout> formLayout;
+            std::shared_ptr<ftk::ToolButton> addButton;
+            std::shared_ptr<ftk::Menu> menu;
 
-            std::shared_ptr<ftk::Observer<tl::DisplayOptions> > optionsObservers;
-            std::map<std::string, std::shared_ptr<ftk::Observer<ftk::RangeF> > > rangeObservers;
+            std::shared_ptr<ftk::Observer<tl::DisplayOptions> > optionsObserver;
         };
 
-        void LevelsWidget::_init(
+        void AdjustWidget::_init(
             const std::shared_ptr<ftk::Context>& context,
             const std::shared_ptr<ftk::Settings>& settings,
             const std::shared_ptr<models::ViewportModel>& viewportModel,
             const std::shared_ptr<ftk::IWidget>& parent)
         {
-            ftk::IContainer::_init(context, "djv::ui::LevelsWidget", parent);
+            ftk::IContainer::_init(context, "djv::ui::AdjustWidget", parent);
             FTK_P();
 
             p.settings = settings;
+            p.viewportModel = viewportModel;
 
-            p.enabledCheckBox = ftk::CheckBox::create(context);
-            p.enabledCheckBox->setTooltip(tooltip("Color/Levels"));
-            ftk::setScreenshotTag(p.enabledCheckBox, "Color.Levels.Enabled");
+            // The exposure is there to begin with: it is the one reached
+            // for most.
+            std::vector<std::string> names = { models::to_string(models::Adjustment::Exposure) };
+            p.settings->getT(models::settingsKeys::colorAdjustments, names);
+            for (const auto& name : names)
+            {
+                models::Adjustment adjustment = models::Adjustment::First;
+                if (models::from_string(name, adjustment))
+                {
+                    p.added.insert(adjustment);
+                }
+            }
 
-            // The in and out sliders get soft ranges so that values
-            // typed or set beyond the range extend it, the way the
-            // dedicated range edits used to.
-            ftk::RangeF range(0.F, 1.F);
-            p.settings->getT(models::settingsKeys::colorLevelsInRange, range);
-            p.sliders["InLow"] = ftk::FloatEditSlider::create(context);
-            p.sliders["InLow"]->setRange(range);
-            p.sliders["InLow"]->setDefault(0.F);
-            p.sliders["InLow"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["InLow"], "Color.Levels.In");
+            auto layout = ftk::VerticalLayout::create(context);
+            _setWidget(layout);
+            layout->setMarginRole(ftk::SizeRole::Margin);
+            layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
 
-            p.sliders["InHigh"] = ftk::FloatEditSlider::create(context);
-            p.sliders["InHigh"]->setRange(range);
-            p.sliders["InHigh"]->setDefault(1.F);
-            p.sliders["InHigh"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["InHigh"], "Color.Levels.In");
+            p.formLayout = ftk::FormLayout::create(context, layout);
+            p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            const auto& values = models::getAdjustmentValues();
+            for (size_t i = 0; i < values.size(); ++i)
+            {
+                const auto& value = values[i];
+                Private::Row row;
+                row.layout = ftk::HorizontalLayout::create(context);
+                row.layout->setHStretch(ftk::Stretch::Expanding);
+                row.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+                row.slider = ftk::FloatEditSlider::create(context, row.layout);
+                row.slider->setRange(value.range);
+                row.slider->setDefault(value.defaultValue);
+                // A value typed beyond the range extends it.
+                row.slider->getModel()->setRangeSoft(true);
+                if (models::Adjustment::Hue == value.adjustment)
+                {
+                    row.slider->setPrecision(0);
+                    row.slider->setStep(10.F);
+                    row.slider->setLargeStep(60.F);
+                }
+                // The row's menu has the reset.
+                row.slider->setPopupButton(false);
+                switch (value.adjustment)
+                {
+                case models::Adjustment::Exposure:
+                    row.slider->setTooltip(tooltip("Color/Exposure"));
+                    break;
+                case models::Adjustment::SoftClip:
+                    row.slider->setTooltip(tooltip("Color/SoftClip"));
+                    break;
+                default: break;
+                }
+                ftk::setScreenshotTag(row.slider, "Color.Adjust." + value.name);
+                row.slider->setCallback(
+                    [viewportModel, i](float v)
+                    {
+                        auto options = viewportModel->getDisplayOptions();
+                        models::setAdjustmentValue(
+                            options, models::getAdjustmentValues()[i], v);
+                        viewportModel->setDisplayOptions(options);
+                    });
+                row.menuButton = createMenuButton(context, row.layout);
+                ftk::setScreenshotTag(row.menuButton, "Color.Adjust." + value.name + ".Menu");
+                row.menuButton->setPressedCallback(
+                    [this, i]
+                    {
+                        _showRowMenu(i);
+                    });
+                p.formLayout->addRow(value.name + ":", row.layout);
+                p.rows.push_back(row);
+            }
 
-            p.sliders["Gamma"] = ftk::FloatEditSlider::create(context);
-            p.sliders["Gamma"]->setRange(.1F, 4.F);
-            p.sliders["Gamma"]->setDefault(1.F);
-            p.sliders["Gamma"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["Gamma"], "Color.Levels.Gamma");
+            p.addButton = createAddButton(context, "Add", tooltip("Color/AdjustAdd"), layout);
+            ftk::setScreenshotTag(p.addButton, "Color.Adjust.Add");
+            p.addButton->setPressedCallback(
+                [this]
+                {
+                    _showAddMenu();
+                });
 
-            p.settings->getT(models::settingsKeys::colorLevelsOutRange, range);
-            p.sliders["OutLow"] = ftk::FloatEditSlider::create(context);
-            p.sliders["OutLow"]->setRange(range);
-            p.sliders["OutLow"]->setDefault(0.F);
-            p.sliders["OutLow"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["OutLow"], "Color.Levels.Out");
-
-            p.sliders["OutHigh"] = ftk::FloatEditSlider::create(context);
-            p.sliders["OutHigh"]->setRange(range);
-            p.sliders["OutHigh"]->setDefault(1.F);
-            p.sliders["OutHigh"]->getModel()->setRangeSoft(true);
-            ftk::setScreenshotTag(p.sliders["OutHigh"], "Color.Levels.Out");
-
-            p.layout = ftk::FormLayout::create(context);
-            _setWidget(p.layout);
-            p.layout->setMarginRole(ftk::SizeRole::Margin);
-            p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            p.layout->addRow("In low:", p.sliders["InLow"]);
-            p.layout->addRow("In high:", p.sliders["InHigh"]);
-            p.layout->addRow("Gamma:", p.sliders["Gamma"]);
-            p.layout->addRow("Out low:", p.sliders["OutLow"]);
-            p.layout->addRow("Out high:", p.sliders["OutHigh"]);
-
-            p.optionsObservers = ftk::Observer<tl::DisplayOptions>::create(
+            p.optionsObserver = ftk::Observer<tl::DisplayOptions>::create(
                 viewportModel->observeDisplayOptions(),
-                [this](const tl::DisplayOptions& value)
+                [this](const tl::DisplayOptions& options)
                 {
-                    _p->enabledCheckBox->setChecked(value.levels.enabled);
-                    _p->sliders["InLow"]->setValue(value.levels.inLow);
-                    _p->sliders["InHigh"]->setValue(value.levels.inHigh);
-                    _p->sliders["Gamma"]->setValue(value.levels.gamma);
-                    _p->sliders["OutLow"]->setValue(value.levels.outLow);
-                    _p->sliders["OutHigh"]->setValue(value.levels.outHigh);
-                });
-
-            p.enabledCheckBox->setCheckedCallback(
-                [viewportModel](bool value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    options.levels.enabled = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.sliders["InLow"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.levels.inLow)
+                    FTK_P();
+                    const auto& values = models::getAdjustmentValues();
+                    for (size_t i = 0; i < values.size(); ++i)
                     {
-                        return;
+                        p.rows[i].slider->setValue(values[i].get(options));
                     }
-                    options.levels.enabled = true;
-                    options.levels.inLow = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.sliders["InHigh"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.levels.inHigh)
+                    // One made some other way, such as by a review that was
+                    // opened, has a row as well.
+                    const auto added = p.added;
+                    for (const auto adjustment : models::getAdjustmentEnums())
                     {
-                        return;
+                        if (models::isAdjusted(options, adjustment))
+                        {
+                            p.added.insert(adjustment);
+                        }
                     }
-                    options.levels.enabled = true;
-                    options.levels.inHigh = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            // Keep the low and high sliders of a pair on the same range,
-            // the way the shared range edits used to; extending one
-            // extends the other. The observers do not loop because
-            // setting an unchanged range does not notify. The range goes
-            // through the model, not the composite: the composite blocks
-            // its callbacks around programmatic changes, so when a
-            // shrinking range clamps the sibling's value, the new value
-            // would never reach the display options.
-            p.rangeObservers["InLow"] = ftk::Observer<ftk::RangeF>::create(
-                p.sliders["InLow"]->getModel()->observeRange(),
-                [this](const ftk::RangeF& value)
-                {
-                    _p->sliders["InHigh"]->getModel()->setRange(value);
-                });
-
-            p.rangeObservers["InHigh"] = ftk::Observer<ftk::RangeF>::create(
-                p.sliders["InHigh"]->getModel()->observeRange(),
-                [this](const ftk::RangeF& value)
-                {
-                    _p->sliders["InLow"]->getModel()->setRange(value);
-                });
-
-            p.sliders["Gamma"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.levels.gamma)
+                    if (added != p.added)
                     {
-                        return;
+                        _save();
                     }
-                    options.levels.enabled = true;
-                    options.levels.gamma = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.sliders["OutLow"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.levels.outLow)
-                    {
-                        return;
-                    }
-                    options.levels.enabled = true;
-                    options.levels.outLow = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.sliders["OutHigh"]->setCallback(
-                [viewportModel](float value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    if (value == options.levels.outHigh)
-                    {
-                        return;
-                    }
-                    options.levels.enabled = true;
-                    options.levels.outHigh = value;
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.rangeObservers["OutLow"] = ftk::Observer<ftk::RangeF>::create(
-                p.sliders["OutLow"]->getModel()->observeRange(),
-                [this](const ftk::RangeF& value)
-                {
-                    _p->sliders["OutHigh"]->getModel()->setRange(value);
-                });
-
-            p.rangeObservers["OutHigh"] = ftk::Observer<ftk::RangeF>::create(
-                p.sliders["OutHigh"]->getModel()->observeRange(),
-                [this](const ftk::RangeF& value)
-                {
-                    _p->sliders["OutLow"]->getModel()->setRange(value);
+                    _rowsUpdate();
                 });
         }
 
-        LevelsWidget::LevelsWidget() :
+        AdjustWidget::AdjustWidget() :
             _p(new Private)
         {}
 
-        LevelsWidget::~LevelsWidget()
-        {
-            FTK_P();
-            p.settings->setT(models::settingsKeys::colorLevelsInRange, p.sliders["InLow"]->getRange());
-            p.settings->setT(models::settingsKeys::colorLevelsOutRange, p.sliders["OutLow"]->getRange());
-        }
+        AdjustWidget::~AdjustWidget()
+        {}
 
-        std::shared_ptr<LevelsWidget> LevelsWidget::create(
+        std::shared_ptr<AdjustWidget> AdjustWidget::create(
             const std::shared_ptr<ftk::Context>& context,
             const std::shared_ptr<ftk::Settings>& settings,
             const std::shared_ptr<models::ViewportModel>& viewportModel,
             const std::shared_ptr<IWidget>& parent)
         {
-            auto out = std::shared_ptr<LevelsWidget>(new LevelsWidget);
+            auto out = std::shared_ptr<AdjustWidget>(new AdjustWidget);
             out->_init(context, settings, viewportModel, parent);
             return out;
         }
 
-        std::shared_ptr<ftk::CheckBox> LevelsWidget::getEnabledCheckBox() const
+        void AdjustWidget::_rowsUpdate()
         {
-            return _p->enabledCheckBox;
+            FTK_P();
+            const auto& values = models::getAdjustmentValues();
+            for (size_t i = 0; i < values.size(); ++i)
+            {
+                p.formLayout->setRowVisible(
+                    p.rows[i].layout,
+                    p.added.find(values[i].adjustment) != p.added.end());
+            }
+            p.formLayout->setVisible(!p.added.empty());
         }
 
+        void AdjustWidget::_save()
+        {
+            FTK_P();
+            std::vector<std::string> names;
+            for (const auto adjustment : p.added)
+            {
+                names.push_back(models::to_string(adjustment));
+            }
+            p.settings->setT(models::settingsKeys::colorAdjustments, names);
+        }
+
+        void AdjustWidget::_showRowMenu(size_t index)
+        {
+            FTK_P();
+            auto context = getContext();
+            if (!context)
+                return;
+            const auto& value = models::getAdjustmentValues()[index];
+            const models::Adjustment adjustment = value.adjustment;
+            const std::string name = models::getLabel(adjustment);
+            auto viewportModel = p.viewportModel;
+            p.menu = ftk::Menu::create(context);
+            p.menu->addAction(ftk::Action::create(
+                "Reset",
+                [viewportModel, index]
+                {
+                    const auto& value = models::getAdjustmentValues()[index];
+                    auto options = viewportModel->getDisplayOptions();
+                    if (!models::isAdjusted(options, value.adjustment))
+                        return;
+                    value.set(options, value.defaultValue);
+                    if (!models::isAdjusted(options, value.adjustment))
+                    {
+                        models::resetAdjustment(options, value.adjustment);
+                    }
+                    viewportModel->setDisplayOptions(options);
+                }));
+            // An adjustment with several values is removed whole.
+            p.menu->addAction(ftk::Action::create(
+                name == value.name ? "Remove" : "Remove " + name,
+                [this, adjustment]
+                {
+                    FTK_P();
+                    auto options = p.viewportModel->getDisplayOptions();
+                    models::resetAdjustment(options, adjustment);
+                    p.viewportModel->setDisplayOptions(options);
+                    p.added.erase(adjustment);
+                    _save();
+                    _rowsUpdate();
+                }));
+            p.menu->open(getWindow(), p.rows[index].menuButton->getGeometry());
+        }
+
+        void AdjustWidget::_showAddMenu()
+        {
+            FTK_P();
+            auto context = getContext();
+            if (!context)
+                return;
+            p.menu = ftk::Menu::create(context);
+            const auto add =
+                [this](models::Adjustment adjustment)
+                {
+                    FTK_P();
+                    auto action = ftk::Action::create(
+                        models::getLabel(adjustment),
+                        [this, adjustment]
+                        {
+                            _p->added.insert(adjustment);
+                            _save();
+                            _rowsUpdate();
+                        });
+                    p.menu->addAction(action);
+                    p.menu->setEnabled(action, p.added.find(adjustment) == p.added.end());
+                };
+            // The ones for a quick look at a picture first.
+            add(models::Adjustment::Exposure);
+            add(models::Adjustment::Gamma);
+            add(models::Adjustment::Saturation);
+            add(models::Adjustment::Contrast);
+            p.menu->addDivider();
+            add(models::Adjustment::Brightness);
+            add(models::Adjustment::Offset);
+            add(models::Adjustment::Hue);
+            add(models::Adjustment::SoftClip);
+            add(models::Adjustment::Levels);
+            p.menu->open(getWindow(), p.addButton->getGeometry());
+        }
+
+        struct ColorDisplayWidget::Private
+        {
+            std::shared_ptr<models::ColorModel> colorModel;
+
+            std::shared_ptr<ftk::ComboBox> displayComboBox;
+            std::shared_ptr<ftk::ComboBox> viewComboBox;
+            std::shared_ptr<LUTWidget> lutWidget;
+            std::shared_ptr<ftk::ToolButton> addButton;
+
+            std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutObserver;
+            std::shared_ptr<ftk::Observer<models::OCIOModelData> > dataObserver;
+        };
+
+        void ColorDisplayWidget::_init(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
+            const std::shared_ptr<ftk::IWidget>& parent)
+        {
+            ftk::IContainer::_init(context, "djv::ui::ColorDisplayWidget", parent);
+            FTK_P();
+
+            p.colorModel = colorModel;
+
+            p.displayComboBox = ftk::ComboBox::create(context);
+            p.displayComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.displayComboBox->setTooltip(tooltip("View/ViewportDisplay"));
+            ftk::setScreenshotTag(p.displayComboBox, "Color.Display.Display");
+
+            p.viewComboBox = ftk::ComboBox::create(context);
+            p.viewComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.viewComboBox->setTooltip(tooltip("View/ViewportView"));
+            ftk::setScreenshotTag(p.viewComboBox, "Color.Display.View");
+
+            auto layout = ftk::VerticalLayout::create(context);
+            _setWidget(layout);
+            layout->setMarginRole(ftk::SizeRole::Margin);
+            layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            auto formLayout = ftk::FormLayout::create(context, layout);
+            formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            formLayout->addRow("Display:", p.displayComboBox);
+            formLayout->addRow("View:", p.viewComboBox);
+            p.lutWidget = LUTWidget::create(context, colorModel, layout);
+            p.addButton = createAddButton(
+                context,
+                "Add Calibration LUT",
+                tooltip("Color/CalibrationAdd"),
+                layout);
+            ftk::setScreenshotTag(p.addButton, "Color.Display.Add");
+
+            p.lutObserver = ftk::Observer<tl::LUTOptions>::create(
+                colorModel->observeLUTOptions(),
+                [this](const tl::LUTOptions& value)
+                {
+                    FTK_P();
+                    const bool calibration = models::isCalibration(
+                        p.colorModel->getOCIOOptions(), value);
+                    p.lutWidget->setVisible(calibration);
+                    p.addButton->setVisible(!calibration);
+                    // There is one LUT, here or for the look.
+                    p.addButton->setEnabled(value.fileName.empty());
+                });
+
+            p.dataObserver = ftk::Observer<models::OCIOModelData>::create(
+                ocioModel->observeData(),
+                [this](const models::OCIOModelData& value)
+                {
+                    FTK_P();
+                    p.displayComboBox->setItems(value.displays);
+                    p.displayComboBox->setCurrentIndex(value.displayIndex);
+                    p.viewComboBox->setItems(value.views);
+                    p.viewComboBox->setCurrentIndex(value.viewIndex);
+                    const bool calibration = models::isCalibration(
+                        p.colorModel->getOCIOOptions(),
+                        p.colorModel->getLUTOptions());
+                    p.lutWidget->setVisible(calibration);
+                    p.addButton->setVisible(!calibration);
+                });
+
+            p.displayComboBox->setIndexCallback(
+                [ocioModel](int index)
+                {
+                    ocioModel->setDisplayIndex(index);
+                });
+            p.viewComboBox->setIndexCallback(
+                [ocioModel](int index)
+                {
+                    ocioModel->setViewIndex(index);
+                });
+
+            p.addButton->setClickedCallback(
+                [this]
+                {
+                    if (auto context = getContext())
+                    {
+                        chooseLUT(
+                            context,
+                            getWindow(),
+                            _p->colorModel,
+                            tl::LUTOrder::PostConfig);
+                    }
+                });
+        }
+
+        ColorDisplayWidget::ColorDisplayWidget() :
+            _p(new Private)
+        {}
+
+        ColorDisplayWidget::~ColorDisplayWidget()
+        {}
+
+        std::shared_ptr<ColorDisplayWidget> ColorDisplayWidget::create(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<models::ColorModel>& colorModel,
+            const std::shared_ptr<models::OCIOModel>& ocioModel,
+            const std::shared_ptr<IWidget>& parent)
+        {
+            auto out = std::shared_ptr<ColorDisplayWidget>(new ColorDisplayWidget);
+            out->_init(context, colorModel, ocioModel, parent);
+            return out;
+        }
     }
 }

@@ -96,7 +96,7 @@ namespace djv
             const std::shared_ptr<ftk::IWidget>& parent)
         {
             auto out = ftk::Label::create(context, parent);
-            out->setWrap(30);
+            out->setWrap(26);
             out->setWrapToFit(true);
             return out;
         }

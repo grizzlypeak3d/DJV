@@ -22,11 +22,10 @@ def initIcons(context: feather_tk._feather_tk.Context) -> None:
     compiled into the resource library, generated from the files in etc/Icons.
     """
 
-class OCIOWidget(feather_tk._feather_tk.IContainer):
-    """The OCIO section of the Color tool: the configuration, the input color
-    space, the display, the view and the look.
-    """
-    def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
+class OCIOConfigWidget(feather_tk._feather_tk.IContainer):
+    """The OpenColorIO configuration."""
+
+    def __init__(self, context: feather_tk._feather_tk.Context, ocioModel: djv._djv.models.OCIOModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
     @property
     def enabledCheckBox(self) -> feather_tk._feather_tk.CheckBox:
@@ -34,40 +33,30 @@ class OCIOWidget(feather_tk._feather_tk.IContainer):
         tool puts in the section's title.
         """
 
+class ColorInputWidget(feather_tk._feather_tk.IContainer):
+    """The input color space, and the ones assigned to extensions."""
+
+    def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, ocioModel: djv._djv.models.OCIOModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
+
 class LUTWidget(feather_tk._feather_tk.IContainer):
-    """The LUT section of the Color tool: the LUT file, and the order and
-    direction it is applied in.
-    """
+    """The LUT, of those in its directory."""
+
     def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
-    @property
-    def enabledCheckBox(self) -> feather_tk._feather_tk.CheckBox:
-        """Get the check box that turns the LUT on and off, which the Color
-        tool puts in the section's title.
-        """
+class LookWidget(feather_tk._feather_tk.IContainer):
+    """The look: the LUT and the OpenColorIO look."""
 
-class ColorWidget(feather_tk._feather_tk.IContainer):
-    """The Color section of the Color tool: the color values, exposure and soft
-    clip.
-    """
-    def __init__(self, context: feather_tk._feather_tk.Context, viewportModel: djv._djv.models.ViewportModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
+    def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, ocioModel: djv._djv.models.OCIOModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
-    @property
-    def enabledCheckBox(self) -> feather_tk._feather_tk.CheckBox:
-        """Get the check box that turns the color values, exposure and soft
-        clip on and off together, which the Color tool puts in the section's
-        title.
-        """
+class AdjustWidget(feather_tk._feather_tk.IContainer):
+    """The adjustments, added one at a time."""
 
-class LevelsWidget(feather_tk._feather_tk.IContainer):
-    """The Levels section of the Color tool."""
     def __init__(self, context: feather_tk._feather_tk.Context, settings: feather_tk._feather_tk.Settings, viewportModel: djv._djv.models.ViewportModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
-    @property
-    def enabledCheckBox(self) -> feather_tk._feather_tk.CheckBox:
-        """Get the check box that turns the levels on and off, which the Color
-        tool puts in the section's title.
-        """
+class ColorDisplayWidget(feather_tk._feather_tk.IContainer):
+    """The viewport's display and view, and a calibration LUT."""
+
+    def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, ocioModel: djv._djv.models.OCIOModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
 class ViewOptionsWidget(feather_tk._feather_tk.IContainer):
     def __init__(self, context: feather_tk._feather_tk.Context, viewportModel: djv._djv.models.ViewportModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...

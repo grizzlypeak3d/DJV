@@ -104,9 +104,11 @@ namespace djv
             std::string view;
 
             //! The LUT's file name, or empty for none, and whether it is
-            //! applied before the configuration rather than after.
+            //! applied before the configuration rather than after, and
+            //! inverted.
             std::string lut;
             bool lutFirst = false;
+            bool lutInverse = false;
 
             //! What a video output is sent, where that is said: its mode
             //! and pixel type.
@@ -129,6 +131,20 @@ namespace djv
             const std::string& resolvedInput,
             const tl::LUTOptions&,
             const DisplayColor& = DisplayColor());
+
+        //! Get whether a LUT is the display's calibration: it is applied
+        //! after the display and view. With OpenColorIO off there is no
+        //! display to calibrate, and a LUT is the picture's look.
+        DJV_MODELS_API bool isCalibration(const tl::OCIOOptions&, const tl::LUTOptions&);
+
+        //! What is done to the picture for its look, in a line: the LUT and
+        //! the look. Empty for nothing.
+        DJV_MODELS_API std::string getLookLabel(const ColorChain&);
+
+        //! What is done to it for the display, in a line: the display, the
+        //! view, a calibration LUT, and what the screen is told of HDR.
+        //! Empty for nothing.
+        DJV_MODELS_API std::string getDisplayLabel(const ColorChain&);
 
         //! The chain as it is said, a step a line, each after the first
         //! led by an arrow.

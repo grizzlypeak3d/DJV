@@ -1199,6 +1199,7 @@ namespace djv
             p.settings = settings;
 
             p.authorEdit = ftk::LineEdit::create(context);
+            p.authorEdit->setHStretch(ftk::Stretch::Expanding);
             p.authorEdit->setTooltip(
                 tooltip("Settings/Author"));
 

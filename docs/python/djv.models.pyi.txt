@@ -722,6 +722,11 @@ class ColorModel:
         when nothing resolves.
         """
 
+    def resolveInputLabel(self, path: str, tags: Mapping[str, str] = {}) -> str:
+        """As resolveInput(), but with where it came from, for display; e.g.,
+        "sRGB (extension)".
+        """
+
     @property
     def observeResolvedInputs(self) -> IObservableStringVector:
         """Observe the input color space resolved for each of the active files,
@@ -756,6 +761,16 @@ class ColorModel:
     @property
     def observeLUTOptions(self) -> tlrender._tlrender.IObservableLUTOptions:
         """Observe the LUT options."""
+
+    def stepLUT(self, value: int) -> None:
+        """Change the LUT to another in its directory: the next for 1, the
+        previous for -1, going around at the ends. Does nothing without a LUT.
+        """
+
+def getLUTFiles(fileName: str) -> list[str]:
+    """Get the LUT files in the directory of the one given, itself included,
+    sorted by name. Only itself when the directory cannot be listed.
+    """
 
 class CommandInfo:
     """Command information."""

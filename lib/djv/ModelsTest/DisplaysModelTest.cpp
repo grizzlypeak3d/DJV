@@ -126,7 +126,26 @@ namespace djv
                 arrow + "ACEScg (file)",
                 arrow + "Look: Show",
                 arrow + "sRGB / ACES 2.0" }) == models::getChainLabels(chain));
+
+            // A LUT is a part of the look where it comes first, and the
+            // display's calibration where it comes last; without
+            // OpenColorIO there is only the look.
+            FTK_CHECK("grade.cube, Show" == models::getLookLabel(chain));
+            FTK_CHECK("sRGB, ACES 2.0" == models::getDisplayLabel(chain));
+            FTK_CHECK(!models::isCalibration(managed, lut));
+            lut.order = tl::LUTOrder::PostConfig;
+            lut.direction = tl::LUTDirection::Inverse;
+            chain = models::getColorChain(managed, "ACEScg (file)", lut);
+            FTK_CHECK("Show" == models::getLookLabel(chain));
+            FTK_CHECK("sRGB, ACES 2.0, grade.cube (inverse)" == models::getDisplayLabel(chain));
+            FTK_CHECK(arrow + "LUT: grade.cube (inverse)" == models::getChainLabels(chain).back());
+            FTK_CHECK(models::isCalibration(managed, lut));
+            chain = models::getColorChain(off, std::string(), lut);
+            FTK_CHECK("grade.cube (inverse)" == models::getLookLabel(chain));
+            FTK_CHECK(models::getDisplayLabel(chain).empty());
+            FTK_CHECK(!models::isCalibration(off, lut));
             lut = tl::LUTOptions();
+            FTK_CHECK(!models::isCalibration(managed, lut));
 
             // A file that declares a color space the configuration does not
             // have is not color managed; a timeline, whose clips resolve one

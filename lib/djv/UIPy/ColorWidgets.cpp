@@ -11,6 +11,7 @@
 #include <djv/UI/ColorWidgets.h>
 
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/OCIOModel.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <ftk/UI/CheckBox.h>
@@ -37,38 +38,64 @@ namespace djv
         {
             using namespace ui;
 
-            nb::class_<OCIOWidget, ftk::IContainer>(m, "OCIOWidget")
+            nb::class_<OCIOConfigWidget, ftk::IContainer>(
+                m, "OCIOConfigWidget",
+                "The OpenColorIO configuration.")
                 .def(
-                    nb::new_(&OCIOWidget::create),
+                    nb::new_(&OCIOConfigWidget::create),
+                    nb::arg("context"),
+                    nb::arg("ocioModel"),
+                    nb::arg("parent") = nullptr)
+                .def_prop_ro("enabledCheckBox", &OCIOConfigWidget::getEnabledCheckBox);
+
+            nb::class_<ColorInputWidget, ftk::IContainer>(
+                m, "ColorInputWidget",
+                "The input color space, and the ones assigned to extensions.")
+                .def(
+                    nb::new_(&ColorInputWidget::create),
                     nb::arg("context"),
                     nb::arg("colorModel"),
-                    nb::arg("parent") = nullptr)
-                .def_prop_ro("enabledCheckBox", &OCIOWidget::getEnabledCheckBox);
+                    nb::arg("ocioModel"),
+                    nb::arg("parent") = nullptr);
 
-            nb::class_<LUTWidget, ftk::IContainer>(m, "LUTWidget")
+            nb::class_<LUTWidget, ftk::IContainer>(
+                m, "LUTWidget",
+                "The LUT, of those in its directory.")
                 .def(
                     nb::new_(&LUTWidget::create),
                     nb::arg("context"),
                     nb::arg("colorModel"),
-                    nb::arg("parent") = nullptr)
-                .def_prop_ro("enabledCheckBox", &LUTWidget::getEnabledCheckBox);
+                    nb::arg("parent") = nullptr);
 
-            nb::class_<ColorWidget, ftk::IContainer>(m, "ColorWidget")
+            nb::class_<LookWidget, ftk::IContainer>(
+                m, "LookWidget",
+                "The look: the LUT and the OpenColorIO look.")
                 .def(
-                    nb::new_(&ColorWidget::create),
+                    nb::new_(&LookWidget::create),
                     nb::arg("context"),
-                    nb::arg("viewportModel"),
-                    nb::arg("parent") = nullptr)
-                .def_prop_ro("enabledCheckBox", &ColorWidget::getEnabledCheckBox);
+                    nb::arg("colorModel"),
+                    nb::arg("ocioModel"),
+                    nb::arg("parent") = nullptr);
 
-            nb::class_<LevelsWidget, ftk::IContainer>(m, "LevelsWidget")
+            nb::class_<AdjustWidget, ftk::IContainer>(
+                m, "AdjustWidget",
+                "The adjustments, added one at a time.")
                 .def(
-                    nb::new_(&LevelsWidget::create),
+                    nb::new_(&AdjustWidget::create),
                     nb::arg("context"),
                     nb::arg("settings"),
                     nb::arg("viewportModel"),
-                    nb::arg("parent") = nullptr)
-                .def_prop_ro("enabledCheckBox", &LevelsWidget::getEnabledCheckBox);
+                    nb::arg("parent") = nullptr);
+
+            nb::class_<ColorDisplayWidget, ftk::IContainer>(
+                m, "ColorDisplayWidget",
+                "The viewport's display and view, and a calibration LUT.")
+                .def(
+                    nb::new_(&ColorDisplayWidget::create),
+                    nb::arg("context"),
+                    nb::arg("colorModel"),
+                    nb::arg("ocioModel"),
+                    nb::arg("parent") = nullptr);
         }
     }
 }

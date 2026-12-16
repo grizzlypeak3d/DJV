@@ -7,11 +7,14 @@
 #include <djv/App/IToolWidget.h>
 #include <djv/Models/Export.h>
 
+#include <tlRender/Timeline/Video.h>
+
 namespace djv
 {
     namespace app
     {
-        //! Color tool.
+        //! Color tool. Each section says what it does to the picture in its
+        //! title, in the order of the picture's path.
         class DJV_APP_API_TYPE ColorTool : public IToolWidget
         {
             FTK_NON_COPYABLE(ColorTool);
@@ -35,6 +38,12 @@ namespace djv
                 const std::shared_ptr<IWidget>& parent = nullptr);
 
         private:
+            std::shared_ptr<ftk::Bellows> _addSection(
+                const std::string& name,
+                const std::shared_ptr<ftk::IWidget>&,
+                const std::shared_ptr<ftk::IWidget>& parent);
+            void _setValue(const std::string& name, const std::string&);
+            void _mediaUpdate(const std::vector<tl::VideoFrame>&);
             void _chainUpdate();
 
             FTK_PRIVATE();

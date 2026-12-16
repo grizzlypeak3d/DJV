@@ -18,6 +18,13 @@ Changes:
   the size of the current frame's file (#1000).
 * The duration is highlighted in the in/out range's color while it shows
   the range's duration (#989).
+* The Color tool is arranged by what each setting is for: OCIO, Input, Look,
+  Adjust, and Display. Each section's title says what it does to the picture,
+  and for a timeline the input is the current clip's.
+* The LUT is chosen from the ones in its folder, and the arrow keys go
+  through them. Color > Previous LUT and Next LUT do the same (#694).
+* Color adjustments are added one at a time.
+* Every tool fits in a panel 280 points wide.
 * A sequence export can write the markers' frames alone, a still for each
   marker (#1001).
 * Detect Cuts also marks the first frame, so that every clip starts with a

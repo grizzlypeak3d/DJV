@@ -24,6 +24,11 @@ namespace djv
 {
     namespace models
     {
+        //! Get the LUT files in the directory of the one given, itself
+        //! included, sorted by name. Only itself when the directory cannot
+        //! be listed.
+        DJV_MODELS_API std::vector<std::string> getLUTFiles(const std::string& fileName);
+
         //! Color model.
         class DJV_MODELS_API_TYPE ColorModel : public std::enable_shared_from_this<ColorModel>
         {
@@ -87,6 +92,12 @@ namespace djv
                 const std::string& path,
                 const ftk::ImageTags& = {}) const;
 
+            //! As resolveInput(), but with where it came from, for display;
+            //! e.g., "sRGB (extension)".
+            DJV_MODELS_API std::string resolveInputLabel(
+                const std::string& path,
+                const ftk::ImageTags& = {}) const;
+
             //! Observe the input color space resolved for each of the
             //! active files, in their order; empty entries resolve
             //! nothing and use the options' input. For the per item
@@ -123,6 +134,11 @@ namespace djv
 
             //! Set the LUT options.
             DJV_MODELS_API void setLUTOptions(const tl::LUTOptions&);
+
+            //! Change the LUT to another in its directory: the next for 1,
+            //! the previous for -1, going around at the ends. Does nothing
+            //! without a LUT.
+            DJV_MODELS_API void stepLUT(int);
 
         private:
             //! Fit the options to the configuration: an input, a display, a

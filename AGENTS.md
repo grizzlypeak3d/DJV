@@ -123,6 +123,10 @@ Rules that matter in Python:
   the widget or the iPad uses it from there.
 - A new menu item is a command first (`*Actions.cpp`); the menu, tool bar,
   command line and scripts all reach it that way.
+- Aim for a tool to fit in a panel 280 points wide with its sections open. The
+  `tools-width` capture test fails past 300 and says what is too wide. Combo
+  boxes, line edits and edit sliders give way when they expand; a long label
+  wraps (`Label::setWrapToFit()`).
 - `ChangeLog.md` lists user-visible changes, one short line each.
 
 ## Contributions

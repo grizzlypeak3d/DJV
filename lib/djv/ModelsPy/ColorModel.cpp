@@ -49,12 +49,17 @@ namespace djv
                 .def("resolveInput", &ColorModel::resolveInput,
                     nb::arg("path"),
                     nb::arg("tags") = ftk::ImageTags())
+                .def("resolveInputLabel", &ColorModel::resolveInputLabel,
+                    nb::arg("path"),
+                    nb::arg("tags") = ftk::ImageTags())
                 .def_prop_ro("observeResolvedInputs", &ColorModel::observeResolvedInputs)
                 .def_prop_ro("observeResolvedInput", &ColorModel::observeResolvedInput)
                 .def_prop_rw("extColorSpaces", &ColorModel::getExtColorSpaces, &ColorModel::setExtColorSpaces)
                 .def_prop_ro("observeExtColorSpaces", &ColorModel::observeExtColorSpaces)
                 .def_prop_rw("lutOptions", &ColorModel::getLUTOptions, &ColorModel::setLUTOptions, nb::rv_policy::copy)
-                .def_prop_ro("observeLUTOptions", &ColorModel::observeLUTOptions);
+                .def_prop_ro("observeLUTOptions", &ColorModel::observeLUTOptions)
+                .def("stepLUT", &ColorModel::stepLUT, nb::arg("value"));
+            m.def("getLUTFiles", &getLUTFiles, nb::arg("fileName"));
         }
     }
 }

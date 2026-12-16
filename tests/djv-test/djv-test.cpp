@@ -3,6 +3,7 @@
 
 #include "djv-test.h"
 
+#include <djv/ModelsTest/AdjustmentsTest.h>
 #include <djv/ModelsTest/AnnotationsModelTest.h>
 #include <djv/ModelsTest/AudioModelTest.h>
 #include <djv/ModelsTest/ColorModelTest.h>
@@ -69,6 +70,7 @@ namespace djv
             tl::init(context);
 
             // Models tests.
+            p.tests.push_back(models_tests::AdjustmentsTest::create(context));
             p.tests.push_back(models_tests::AnnotationsModelTest::create(context));
             p.tests.push_back(models_tests::AudioModelTest::create(context));
             p.tests.push_back(models_tests::ColorModelTest::create(context));
