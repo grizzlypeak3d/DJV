@@ -24,7 +24,10 @@
 #include <tlRender/IO/Plugin.h>
 #include <tlRender/IO/System.h>
 
+#include <ftk/GL/Util.h>
 #include <ftk/GL/Window.h>
+#include <ftk/GPU/System.h>
+#include <ftk/GPU/Texture.h>
 #include <ftk/UI/Settings.h>
 #include <ftk/Core/CmdLine.h>
 #include <ftk/Core/Format.h>
@@ -942,6 +945,36 @@ namespace djv
             _closeFailedLater();
         }
 
+        namespace
+        {
+            //! Refuse a picture larger than the GPU can draw. A timeline is
+            //! opened whatever its clips are: one that cannot be drawn is
+            //! black, and the others are shown.
+            void checkSize(const ftk::Path& path, const tl::IOInfo& info)
+            {
+                const std::string ext = ftk::toLower(path.getExt());
+                if (".otio" == ext || ".otioz" == ext)
+                {
+                    return;
+                }
+                const int max = ftk::gpu::isEnabled() ?
+                    ftk::gpu::getMaxTextureSize() :
+                    ftk::gl::getMaxTextureSize();
+                for (const auto& video : info.video)
+                {
+                    if (std::max(video.size.w, video.size.h) > max)
+                    {
+                        throw std::runtime_error(ftk::Format(
+                            "{0}x{1} is larger than the GPU can display ({2}): \"{3}\"").
+                            arg(video.size.w).
+                            arg(video.size.h).
+                            arg(max).
+                            arg(path.get()));
+                    }
+                }
+            }
+        }
+
         std::shared_ptr<tl::Timeline> App::_getTimeline(size_t index)
         {
             FTK_P();
@@ -991,6 +1024,7 @@ namespace djv
                     path,
                     item->audioPath,
                     options);
+                checkSize(item->path, timeline->getIOInfo());
                 p.timelines[index] = timeline;
 
                 // What the file turned out to be, which is worth more than
