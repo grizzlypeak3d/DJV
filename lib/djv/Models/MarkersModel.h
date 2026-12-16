@@ -43,13 +43,18 @@ namespace djv
         //! markers about no frame in particular first, so every reader shows
         //! the same feedback in the same order.
         //!
-        //! A marker is about frames of the file, and is kept at their own
-        //! times, so that it stays with them however the file is being
-        //! played: a sequence read with its missing frames left out plays
-        //! only the frames it has, and its 25th is not frame 25. The times
-        //! given and taken here are the player's, converted with the time
-        //! map of what is playing (see setTimeMap()); the times as kept are
-        //! what a review file holds (see getStoredMarkers()).
+        //! A marker is about frames of a file, and belongs to that file:
+        //! the markers given here are those of the file that is playing
+        //! (see setSource()), with the ones about every file. All of them,
+        //! every file's, are what a review file holds (see
+        //! getStoredMarkers()).
+        //!
+        //! A marker is kept at its frames' own times, so that it stays with
+        //! them however the file is being played: a sequence read with its
+        //! missing frames left out plays only the frames it has, and its
+        //! 25th is not frame 25. The times given and taken here are the
+        //! player's, converted with the time map of what is playing (see
+        //! setTimeMap()).
         class DJV_MODELS_API_TYPE MarkersModel : public std::enable_shared_from_this<MarkersModel>
         {
             FTK_NON_COPYABLE(MarkersModel);
@@ -65,22 +70,43 @@ namespace djv
             //! Create a new model.
             DJV_MODELS_API static std::shared_ptr<MarkersModel> create();
 
-            //! Get the markers.
+            //! Get the markers of the file that is playing, and the ones
+            //! about every file.
             DJV_MODELS_API const std::vector<ReviewMarker>& getMarkers() const;
 
             //! Observe the markers.
             DJV_MODELS_API std::shared_ptr<ftk::IObservableList<ReviewMarker> > observeMarkers() const;
 
-            //! Replace all the markers, at the player's times.
+            //! Replace the markers of the file that is playing, and the ones
+            //! about every file, with these, at the player's times. Other
+            //! files' markers stay. Each belongs to the file its
+            //! ReviewMarker::sourceId says, as given: see getSource().
             DJV_MODELS_API void setMarkers(const std::vector<ReviewMarker>&);
 
-            //! Get the markers as they are kept, at their frames' own times:
-            //! what a review file holds.
+            //! Get every file's markers as they are kept, at their frames'
+            //! own times: what a review file holds.
             DJV_MODELS_API const std::vector<ReviewMarker>& getStoredMarkers() const;
 
-            //! Replace all the markers with ones at their frames' own times,
-            //! e.g. when a review is opened.
+            //! Replace every file's markers with ones at their frames' own
+            //! times, e.g. when a review is opened.
             DJV_MODELS_API void setStoredMarkers(const std::vector<ReviewMarker>&);
+
+            //! Get the file that is playing, by ReviewFile::id.
+            DJV_MODELS_API const std::string& getSource() const;
+
+            //! Set the file that is playing, by ReviewFile::id: the markers
+            //! given are its own, and new ones belong to it.
+            DJV_MODELS_API void setSource(const std::string&);
+
+            //! Set the file that is playing and its time map together, so
+            //! that the markers are given once.
+            DJV_MODELS_API void setSource(const std::string&, const tl::MediaTimeMap&);
+
+            //! Get whether a file has markers of its own.
+            DJV_MODELS_API bool hasSource(const std::string&) const;
+
+            //! Remove a file's markers, e.g. when it is closed.
+            DJV_MODELS_API void removeSource(const std::string&);
 
             //! Get the time map.
             DJV_MODELS_API const tl::MediaTimeMap& getTimeMap() const;
@@ -92,7 +118,8 @@ namespace djv
 
             //! Add a marker, returning its identifier. The identifier,
             //! creation time and author are filled in here, so callers only
-            //! provide the rest.
+            //! provide the rest. A marker about frames belongs to the file
+            //! that is playing.
             DJV_MODELS_API std::string add(
                 const std::optional<OTIO_NS::TimeRange>&,
                 const std::string& name,
@@ -121,14 +148,15 @@ namespace djv
             //! Remove the marker with the given identifier.
             DJV_MODELS_API void remove(const std::string& id);
 
-            //! Remove all the markers.
+            //! Remove all the markers, every file's.
             DJV_MODELS_API void clear();
 
             //! Mark the cuts at the given times, as Detect Cuts finds them: an
             //! ordinary one-frame marker at each, with the given name and
             //! color, and none at a frame that has a marker already, so
             //! finding the cuts again adds only the new ones and leaves what
-            //! anybody wrote alone. Returns how many were added.
+            //! anybody wrote alone. They belong to the file that is playing.
+            //! Returns how many were added.
             DJV_MODELS_API size_t addCuts(
                 const std::vector<OTIO_NS::RationalTime>&,
                 const CutMarkerOptions& = CutMarkerOptions());
@@ -136,6 +164,9 @@ namespace djv
         private:
             //! Sort into time order, then set.
             DJV_MODELS_API void _set(std::vector<ReviewMarker>);
+
+            //! Give the markers of the file that is playing.
+            DJV_MODELS_API void _markersUpdate();
 
             FTK_PRIVATE();
         };

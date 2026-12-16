@@ -76,7 +76,7 @@
     "duration": { "value": 476.0, "rate": 24.0 }
   }
 }</code></pre>
-<p><code>id</code> is what the rest of the document refers to a source by: <code>compare.aId</code>, <code>compare.bIds</code>, and <code>annotations[].sourceId</code>. Indices are not used.</p>
+<p><code>id</code> is what the rest of the document refers to a source by: <code>compare.aId</code>, <code>compare.bIds</code>, <code>annotations[].sourceId</code> and <code>markers[].sourceId</code>. Indices are not used.</p>
 <p>Paths are stored twice. <code>path</code> is relative to the <code>.djvr</code> and is tried first; <code>pathAbsolute</code> is the fallback for media outside the review's folder. Separate audio uses the same pair, <code>audioPath</code> and <code>audioPathAbsolute</code>. <strong>All four are stored with forward slashes</strong>, on every platform, so a document moves between them unchanged.</p>
 <p>When neither form resolves, DJV reports the missing sources and offers to look for them in a folder you choose.</p>
 <h3 id="annotations">Annotations</h3>
@@ -119,6 +119,7 @@
 <h3 id="markers">Markers</h3>
 <pre><code>{
   "id": "b1c2d3e4f5a6b7c800000001",
+  "sourceId": "ca708ac647f6600300000000",
   "name": "Intro",
   "range": {
     "start":    { "value": 96.0, "rate": 24.0 },
@@ -129,7 +130,8 @@
   "created": "2026-08-26T09:00:00Z",
   "author": "matthieu"
 }</code></pre>
-<p>A marker belongs to the review rather than to a source: the frames locate it. One type covers a comment on a frame (a one-frame <code>range</code> with <code>text</code>), a named span of frames (a wider <code>range</code> with a <code>name</code>), and both at once. <code>name</code>, <code>range</code>, <code>text</code>, <code>author</code> and <code>created</code> are each optional; a marker with no <code>range</code> speaks about the whole review. The fields map one to one onto OpenTimelineIO markers.</p>
+<p>One type covers a comment on a frame (a one-frame <code>range</code> with <code>text</code>), a named span of frames (a wider <code>range</code> with a <code>name</code>), and both at once. <code>name</code>, <code>range</code>, <code>text</code>, <code>author</code> and <code>created</code> are each optional; a marker with no <code>range</code> speaks about the whole review. The fields map one to one onto OpenTimelineIO markers.</p>
+<p><code>sourceId</code> is the file the marker's frames are frames of, by the file's <code>id</code>, and the marker is shown with that file. It is optional: a marker without one is shown with every file, as the markers of a document from before DJV 3.9 are.</p>
 <h3 id="times">Times</h3>
 <p>A marker's <code>range</code> and an annotation's <code>time</code> are about frames of a file. <code>times</code> says whose times they are:</p>
 <div class="table-wrap"><table><thead><tr><th><code>times</code></th><th>Meaning</th></tr></thead><tbody><tr><td><code>media</code></td><td>The frames' own times in their file. Written by DJV 3.9 and later.</td></tr><tr><td><code>timeline</code></td><td>The times of the timeline the file was played as.</td></tr><tr><td>absent</td><td><code>timeline</code>: the document is from before DJV 3.9.</td></tr></tbody></table></div>

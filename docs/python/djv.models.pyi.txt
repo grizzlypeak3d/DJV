@@ -1532,9 +1532,8 @@ class ReviewMarker:
     One type covers what used to be two: a note is a marker with text and a
     one-frame span, a named range is a marker with a name and a wider one, and
     a marker may be both. The fields map one to one onto OTIO markers, so
-    import and export are lossless by construction. Markers belong to the
-    review rather than to a source: the frames locate them. See
-    docs/review-format.md.
+    import and export are lossless by construction. A marker about frames
+    belongs to the file they are frames of. See docs/review-format.md.
     """
     def __init__(self) -> None: ...
 
@@ -1544,6 +1543,16 @@ class ReviewMarker:
 
     @id.setter
     def id(self, arg: str, /) -> None: ...
+
+    @property
+    def sourceId(self) -> str:
+        """The file the marker is about, by ReviewFile::id. Empty for a marker
+        about every file: one about no frame in particular, and the markers of
+        a review from before DJV 3.9.
+        """
+
+    @sourceId.setter
+    def sourceId(self, arg: str, /) -> None: ...
 
     @property
     def name(self) -> str:
@@ -1678,30 +1687,45 @@ class MarkersModel:
     no frame in particular first, so every reader shows the same feedback in
     the same order.
 
-    A marker is about frames of the file, and is kept at their own times, so
-    that it stays with them however the file is being played: a sequence read
-    with its missing frames left out plays only the frames it has, and its 25th
-    is not frame 25. The times given and taken here are the player's, converted
-    with the time map of what is playing (see setTimeMap()); the times as kept
-    are what a review file holds (see getStoredMarkers()).
+    A marker is about frames of a file, and belongs to that file: the markers
+    given here are those of the file that is playing (see setSource()), with
+    the ones about every file. All of them, every file's, are what a review
+    file holds (see getStoredMarkers()).
+
+    A marker is kept at its frames' own times, so that it stays with them
+    however the file is being played: a sequence read with its missing frames
+    left out plays only the frames it has, and its 25th is not frame 25. The
+    times given and taken here are the player's, converted with the time map of
+    what is playing (see setTimeMap()).
     """
     def __init__(self) -> None:
         """Create a new model."""
 
     @property
     def markers(self) -> list[ReviewMarker]:
-        """Get the markers."""
+        """Get the markers of the file that is playing, and the ones about
+        every file.
+        """
 
     @property
     def observeMarkers(self) -> IObservableReviewMarkerList:
         """Observe the markers."""
 
     def setMarkers(self, markers: Sequence[ReviewMarker]) -> None:
-        """Replace all the markers, at the player's times."""
+        """Replace the markers of the file that is playing, and the ones about
+        every file, with these, at the player's times. Other files' markers
+        stay. Each belongs to the file its ReviewMarker::sourceId says, as
+        given: see getSource().
+        """
+
+    @property
+    def source(self) -> str:
+        """Get the file that is playing, by ReviewFile::id."""
 
     def add(self, range: opentimelineio.opentime.TimeRange | None, name: str, text: str) -> str:
         """Add a marker, returning its identifier. The identifier, creation
-        time and author are filled in here, so callers only provide the rest.
+        time and author are filled in here, so callers only provide the rest. A
+        marker about frames belongs to the file that is playing.
         """
 
     def update(self, id: str, text: str) -> None:
@@ -1717,7 +1741,7 @@ class MarkersModel:
         """Remove the marker with the given identifier."""
 
     def clear(self) -> None:
-        """Remove all the markers."""
+        """Remove all the markers, every file's."""
 
 class OCIOModelData:
     """OpenColorIO model data."""

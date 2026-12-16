@@ -86,11 +86,22 @@ namespace djv
 
         struct MarkersModel::Private
         {
-            //! The markers as they are kept, at their frames' own times.
+            //! Every file's markers as they are kept, at their frames' own
+            //! times.
             std::vector<ReviewMarker> stored;
+            //! The file that is playing.
+            std::string source;
             tl::MediaTimeMap timeMap;
-            //! The markers as they are given, at the player's times.
+            //! The markers as they are given: the ones of the file that is
+            //! playing, at the player's times.
             std::shared_ptr<ftk::ObservableList<ReviewMarker> > markers;
+
+            //! Whether a marker is given: it is about every file, or about
+            //! the one that is playing.
+            bool shown(const ReviewMarker& marker) const
+            {
+                return marker.sourceId.empty() || marker.sourceId == source;
+            }
         };
 
         void MarkersModel::_init()
@@ -126,13 +137,21 @@ namespace djv
         void MarkersModel::setMarkers(const std::vector<ReviewMarker>& value)
         {
             FTK_P();
-            std::vector<ReviewMarker> markers = value;
-            for (auto& marker : markers)
+            std::vector<ReviewMarker> markers;
+            for (const auto& marker : p.stored)
+            {
+                if (!p.shown(marker))
+                {
+                    markers.push_back(marker);
+                }
+            }
+            for (auto marker : value)
             {
                 if (marker.range.has_value())
                 {
                     marker.range = p.timeMap.toMedia(*marker.range);
                 }
+                markers.push_back(marker);
             }
             _set(markers);
         }
@@ -158,7 +177,55 @@ namespace djv
             if (value == p.timeMap)
                 return;
             p.timeMap = value;
-            _set(p.stored);
+            _markersUpdate();
+        }
+
+        const std::string& MarkersModel::getSource() const
+        {
+            return _p->source;
+        }
+
+        void MarkersModel::setSource(const std::string& value)
+        {
+            FTK_P();
+            if (value == p.source)
+                return;
+            p.source = value;
+            _markersUpdate();
+        }
+
+        void MarkersModel::setSource(const std::string& source, const tl::MediaTimeMap& timeMap)
+        {
+            FTK_P();
+            if (source == p.source && timeMap == p.timeMap)
+                return;
+            p.source = source;
+            p.timeMap = timeMap;
+            _markersUpdate();
+        }
+
+        bool MarkersModel::hasSource(const std::string& value) const
+        {
+            FTK_P();
+            return !value.empty() && std::any_of(
+                p.stored.begin(),
+                p.stored.end(),
+                [&value](const ReviewMarker& marker) { return marker.sourceId == value; });
+        }
+
+        void MarkersModel::removeSource(const std::string& value)
+        {
+            FTK_P();
+            if (!hasSource(value))
+                return;
+            auto markers = p.stored;
+            markers.erase(
+                std::remove_if(
+                    markers.begin(),
+                    markers.end(),
+                    [&value](const ReviewMarker& marker) { return marker.sourceId == value; }),
+                markers.end());
+            _set(markers);
         }
 
         std::string MarkersModel::add(
@@ -172,6 +239,9 @@ namespace djv
             marker.name = name;
             if (range.has_value())
             {
+                // About frames of the file that is playing. One about no
+                // frame in particular speaks about the whole review.
+                marker.sourceId = p.source;
                 marker.range = p.timeMap.toMedia(*range);
             }
             marker.text = text;
@@ -292,9 +362,10 @@ namespace djv
                 const auto i = std::find_if(
                     markers.begin(),
                     markers.end(),
-                    [&time](const ReviewMarker& marker)
+                    [&p, &time](const ReviewMarker& marker)
                     {
-                        return marker.range.has_value() &&
+                        return p.shown(marker) &&
+                            marker.range.has_value() &&
                             marker.range->start_time().rescaled_to(time.rate()).round() ==
                                 time.round();
                     });
@@ -304,6 +375,7 @@ namespace djv
                 }
                 ReviewMarker marker;
                 marker.id = generateId();
+                marker.sourceId = p.source;
                 marker.name = options.name;
                 marker.color = options.color;
                 marker.range = OTIO_NS::TimeRange(
@@ -344,19 +416,28 @@ namespace djv
                     return a.range->start_time() < b.range->start_time();
                 });
             p.stored = value;
-            // Given at the player's times. The order is the same: the
-            // frames' times and the player's increase together.
-            if (!p.timeMap.isIdentity())
+            _markersUpdate();
+        }
+
+        void MarkersModel::_markersUpdate()
+        {
+            FTK_P();
+            // Those of the file that is playing, at the player's times. The
+            // order is the same: the frames' times and the player's increase
+            // together.
+            std::vector<ReviewMarker> markers;
+            for (const auto& marker : p.stored)
             {
-                for (auto& marker : value)
+                if (p.shown(marker))
                 {
-                    if (marker.range.has_value())
+                    markers.push_back(marker);
+                    if (markers.back().range.has_value() && !p.timeMap.isIdentity())
                     {
-                        marker.range = p.timeMap.fromMedia(*marker.range);
+                        markers.back().range = p.timeMap.fromMedia(*markers.back().range);
                     }
                 }
             }
-            p.markers->setIfChanged(value);
+            p.markers->setIfChanged(markers);
         }
     }
 }

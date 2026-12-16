@@ -18,7 +18,7 @@ Import an OTIO timeline as a review.
 
 ## Review/Export
 
-Write the review's markers to an OTIO file.
+Write the current file's markers to an OTIO file.
 
 ## Review/Close
 

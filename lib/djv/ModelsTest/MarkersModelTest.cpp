@@ -7,6 +7,7 @@
 
 #include <ftk/Core/Assert.h>
 #include <ftk/Core/Format.h>
+#include <ftk/Core/String.h>
 
 #include <nlohmann/json.hpp>
 
@@ -31,6 +32,7 @@ namespace djv
             _cuts();
             _move();
             _timeMap();
+            _source();
         }
 
         void MarkersModelTest::_markers()
@@ -273,6 +275,7 @@ namespace djv
             // since that is how it is persisted.
             models::ReviewMarker marker;
             marker.id = "abc123";
+            marker.sourceId = "file1";
             marker.name = "Intro";
             marker.range = OTIO_NS::TimeRange(
                 OTIO_NS::RationalTime(218.0, 24.0),
@@ -395,6 +398,124 @@ namespace djv
             model->setTimeMap(tl::MediaTimeMap());
             FTK_CHECK(range(156.0) == *model->getMarkers()[0].range);
             FTK_CHECK(model->getMarkers() == model->getStoredMarkers());
+        }
+
+        void MarkersModelTest::_source()
+        {
+            // A marker about frames belongs to the file it was made on: the
+            // markers given are those of the file that is playing, with the
+            // ones about every file.
+            const auto range = [](double start, double duration = 1.0)
+            {
+                return OTIO_NS::TimeRange(
+                    OTIO_NS::RationalTime(start, 24.0),
+                    OTIO_NS::RationalTime(duration, 24.0));
+            };
+            const auto ids = [](const std::vector<models::ReviewMarker>& markers)
+            {
+                std::vector<std::string> out;
+                for (const auto& marker : markers)
+                {
+                    out.push_back(marker.name);
+                }
+                return ftk::join(out, ' ');
+            };
+            auto model = models::MarkersModel::create();
+            model->setSource("movie");
+            FTK_CHECK("movie" == model->getSource());
+            model->add(range(10.0), "m10", "");
+            model->add(range(20.0), "m20", "");
+            // One about no frame in particular speaks about the whole
+            // review, whichever file is playing.
+            model->add(std::nullopt, "whole", "");
+            FTK_CHECK("movie" == model->getStoredMarkers()[1].sourceId);
+            FTK_CHECK(model->getStoredMarkers()[0].sourceId.empty());
+            FTK_CHECK("whole m10 m20" == ids(model->getMarkers()));
+            FTK_CHECK(model->hasSource("movie"));
+            FTK_CHECK(!model->hasSource("stills"));
+            FTK_CHECK(!model->hasSource(""));
+
+            // Another file has none of them, and its own.
+            int changes = 0;
+            auto observer = ftk::ListObserver<models::ReviewMarker>::create(
+                model->observeMarkers(),
+                [&changes](const std::vector<models::ReviewMarker>&) { ++changes; });
+            changes = 0;
+            model->setSource("stills");
+            FTK_CHECK(1 == changes);
+            FTK_CHECK("whole" == ids(model->getMarkers()));
+            model->add(range(15.0), "s15", "");
+            FTK_CHECK("whole s15" == ids(model->getMarkers()));
+            FTK_CHECK("whole m10 s15 m20" == ids(model->getStoredMarkers()));
+
+            // The cuts are the file's: a frame another file has a marker on
+            // is not taken as marked.
+            models::CutMarkerOptions options;
+            options.name = "cut";
+            FTK_CHECK(2 == model->addCuts(
+                {
+                    OTIO_NS::RationalTime(10.0, 24.0),
+                    OTIO_NS::RationalTime(15.0, 24.0),
+                    OTIO_NS::RationalTime(30.0, 24.0)
+                },
+                options));
+            FTK_CHECK("whole cut s15 cut" == ids(model->getMarkers()));
+            for (const auto& marker : model->getMarkers())
+            {
+                FTK_CHECK(!marker.range.has_value() || "stills" == marker.sourceId);
+            }
+
+            // Replacing the ones given leaves the other file's.
+            auto markers = model->getMarkers();
+            markers.erase(markers.begin() + 1);
+            model->setMarkers(markers);
+            FTK_CHECK("whole s15 cut" == ids(model->getMarkers()));
+            model->setSource("movie");
+            FTK_CHECK("whole m10 m20" == ids(model->getMarkers()));
+
+            // A file and its time map together, given once: the stills play
+            // their frames end to end.
+            tl::MediaTimeMap map;
+            map.rate = 24.0;
+            map.pieces = { { 0, 15, 1 }, { 1, 30, 1 } };
+            changes = 0;
+            model->setSource("stills", map);
+            FTK_CHECK(1 == changes);
+            const auto& given = model->getMarkers();
+            FTK_CHECK(3 == given.size());
+            if (3 == given.size())
+            {
+                FTK_CHECK(range(0.0) == *given[1].range);
+                FTK_CHECK(range(1.0) == *given[2].range);
+            }
+            model->setSource("stills", map);
+            FTK_CHECK(1 == changes);
+
+            // A marker with no file is about every file, as the markers of
+            // a review from before DJV 3.9 are.
+            model->setSource("movie", tl::MediaTimeMap());
+            models::ReviewMarker every;
+            every.id = "every";
+            every.name = "every";
+            every.range = range(5.0);
+            auto stored = model->getStoredMarkers();
+            stored.push_back(every);
+            model->setStoredMarkers(stored);
+            FTK_CHECK("whole every m10 m20" == ids(model->getMarkers()));
+            model->setSource("stills");
+            FTK_CHECK("whole every s15 cut" == ids(model->getMarkers()));
+            model->setSource("");
+            FTK_CHECK("whole every" == ids(model->getMarkers()));
+
+            // Closing a file takes its markers, and no others.
+            model->setSource("movie");
+            model->removeSource("stills");
+            FTK_CHECK(!model->hasSource("stills"));
+            FTK_CHECK("whole every m10 m20" == ids(model->getStoredMarkers()));
+            model->removeSource("");
+            FTK_CHECK(4 == model->getStoredMarkers().size());
+            model->clear();
+            FTK_CHECK(model->getStoredMarkers().empty());
         }
     }
 }

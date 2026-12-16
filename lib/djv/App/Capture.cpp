@@ -378,6 +378,11 @@ namespace djv
                                 c[1].get<float>(),
                                 c[2].get<float>());
                         }
+                        // The current file's, as when made by hand.
+                        if (marker.range.has_value())
+                        {
+                            marker.sourceId = app->getMarkersModel()->getSource();
+                        }
                         markers.push_back(marker);
                     }
                 }

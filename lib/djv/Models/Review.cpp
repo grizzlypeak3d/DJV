@@ -581,6 +581,7 @@ namespace djv
         {
             return
                 id == other.id &&
+                sourceId == other.sourceId &&
                 name == other.name &&
                 sameRange(range, other.range) &&
                 color == other.color &&
@@ -598,6 +599,10 @@ namespace djv
         {
             json = nlohmann::json::object();
             json["id"] = in.id;
+            if (!in.sourceId.empty())
+            {
+                json["sourceId"] = in.sourceId;
+            }
             if (!in.name.empty())
             {
                 json["name"] = in.name;
@@ -624,6 +629,7 @@ namespace djv
         void from_json(const nlohmann::json& json, ReviewMarker& out)
         {
             if (json.contains("id")) json.at("id").get_to(out.id);
+            if (json.contains("sourceId")) json.at("sourceId").get_to(out.sourceId);
             if (json.contains("name")) json.at("name").get_to(out.name);
             if (json.contains("range")) out.range = jsonToRange(json.at("range"));
             if (json.contains("color")) json.at("color").get_to(out.color);

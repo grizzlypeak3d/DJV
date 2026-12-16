@@ -671,7 +671,7 @@ namespace djv
             // markers or drawings, which exist nowhere but here -- without
             // ever saving. Opening loose media and only looking never asks.
             const bool hasFeedback =
-                !p.markersModel->getMarkers().empty() ||
+                !p.markersModel->getStoredMarkers().empty() ||
                 !p.annotationsModel->getAnnotations().empty();
             if (!p.reviewModified ||
                 (p.reviewPath.empty() && !hasFeedback) ||

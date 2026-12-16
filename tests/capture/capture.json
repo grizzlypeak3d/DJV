@@ -758,6 +758,32 @@
       ]
     },
     {
+      "id": "markers-per-file",
+      "strict": true,
+      "window": { "w": 1000, "h": 900, "splitter2": 0.55 },
+      "setup": [
+        { "open": "etc/SampleData/Counter.#.png" },
+        { "open": "etc/SampleData/BART_2021-02-07.#.jpg" },
+        { "a": 0 },
+        { "markers": [
+          { "frame": 2 },
+          { "frame": 5 } ] },
+        { "tool": "Export" },
+        { "tab": "Sequence" },
+        { "click": "Export.SeqFrames" },
+        { "key": "End" },
+        { "key": "Return" },
+        { "expect": "Export.SeqRange", "contains": "2 markers" },
+        { "a": 1 },
+        { "expect": "Export.SeqRange", "contains": "No markers" },
+        { "markers": [
+          { "frame": 10 } ] },
+        { "expect": "Export.SeqRange", "contains": "1 marker" },
+        { "a": 0 },
+        { "expect": "Export.SeqRange", "contains": "2 markers" }
+      ]
+    },
+    {
       "id": "export-remove",
       "strict": true,
       "window": { "w": 1000, "h": 900, "splitter2": 0.55 },

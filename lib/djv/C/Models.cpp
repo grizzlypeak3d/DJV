@@ -2458,6 +2458,8 @@ int djv_review_open(djv_models* models, const char* reviewPath, const char* medi
             models->review.compare.aId = models->fileId;
         }
     }
+    // The markers shown are this file's.
+    models->markersModel->setSource(models->fileId);
     // At their frames' own times; a review from before DJV 3.9 has the
     // timeline's, which for a timeline file are what is playing now.
     if (models::ReviewTimes::Timeline == models->review.times &&
@@ -2563,6 +2565,7 @@ void djv_review_close(djv_models* models)
     models->mediaReferenceChanged = false;
     models->annotationsModel->clear();
     models->markersModel->clear();
+    models->markersModel->setSource(std::string());
 }
 
 const char* djv_review_get_error(djv_models* models)
@@ -3156,7 +3159,8 @@ void djv_note_clear_all(djv_models* models)
 {
     if (models)
     {
-        models->markersModel->clear();
+        // The ones showing: another file's are not this one's to clear.
+        models->markersModel->setMarkers({});
     }
 }
 

@@ -74,12 +74,12 @@
 <p>To include the drawings in an export, turn on <strong>Burn in drawings</strong> in the <strong>Export</strong> tool. Drawings are signed with the <strong>Author</strong> from the settings, or the user name of the account when that is empty.</p>
 <p>Locations: <strong>Review</strong> menu, <strong>Review</strong> tool</p>
 <h2 id="markers">Markers</h2>
-<p>Feedback is written as <em>markers</em>, listed in the <strong>Review</strong> tool. Each marker is on a frame or a range of frames, with a color, and optionally a name and text.</p>
+<p>Feedback is written as <em>markers</em>, listed in the <strong>Review</strong> tool. Each marker is on a frame or a range of frames, with a color, and optionally a name and text. A marker belongs to the file it was made on: the <strong>Review</strong> tool and the timeline show the current file's markers, and closing a file removes its markers.</p>
 <ul><li><strong>Review &gt; Add Marker</strong> adds a marker on the current frame, and <strong>Review &gt; Add Range</strong> one for the timeline in/out points.</li><li><strong>Review &gt; Previous Marker</strong> and <strong>Review &gt; Next Marker</strong> (<kbd>Alt+Left</kbd> / <kbd>Alt+Right</kbd>) go from one to the next.</li><li>Click a marker to go to it, and double click to edit it. The arrow keys move through the list, <kbd>Return</kbd> edits, and <kbd>Delete</kbd> removes.</li><li>While editing, the marker's time and name can be changed as well as its text. A name is a short label, such as a scene number for a cut found by <strong>Timeline &gt; Detect Cuts</strong>.</li></ul>
 <p>Markers are drawn on the timeline in their colors.</p>
 <p>Locations: <strong>Review</strong> menu, <strong>Review</strong> tool</p>
 <h2 id="import-and-export">Import and export</h2>
-<p>Markers are standard OpenTimelineIO markers. <strong>Review &gt; Import</strong> opens a <code>.otio</code> timeline as a review, with its markers as the feedback. <strong>Review &gt; Export Markers (.otio)</strong> writes the review's markers to a <code>.otio</code> file, with each marker's text in its comment.</p>
+<p>Markers are standard OpenTimelineIO markers. <strong>Review &gt; Import</strong> opens a <code>.otio</code> timeline as a review, with its markers as the feedback. <strong>Review &gt; Export Markers (.otio)</strong> writes the current file's markers to a <code>.otio</code> file, with each marker's text in its comment.</p>
 <p>Locations: <strong>Review</strong> menu</p>
 </main>
 </body>

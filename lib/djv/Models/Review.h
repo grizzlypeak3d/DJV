@@ -307,12 +307,17 @@ namespace djv
         //! and a one-frame span, a named range is a marker with a name and a
         //! wider one, and a marker may be both. The fields map one to one
         //! onto OTIO markers, so import and export are lossless by
-        //! construction. Markers belong to the review rather than to a
-        //! source: the frames locate them. See docs/review-format.md.
+        //! construction. A marker about frames belongs to the file they
+        //! are frames of. See docs/review-format.md.
         struct DJV_MODELS_API_TYPE ReviewMarker
         {
             //! The marker's identifier.
             std::string id;
+
+            //! The file the marker is about, by ReviewFile::id. Empty for a
+            //! marker about every file: one about no frame in particular,
+            //! and the markers of a review from before DJV 3.9.
+            std::string sourceId;
 
             //! Short label. Optional: the interface shows the frames when
             //! there is no name to show.

@@ -509,13 +509,34 @@ namespace djv
                 closeAllFiles();
                 return;
             }
-            if (index >= 0)
+            // Its markers go with it: they are about its frames. Where that
+            // would lose work that is not saved, ask first, the way closing
+            // the review does.
+            const auto& files = p.filesModel->getFiles();
+            const auto item = index >= 0 && index < static_cast<int>(files.size()) ?
+                files[index] :
+                p.filesModel->getA();
+            const std::string id = item ? item->id : std::string();
+            auto close = [this, index, id]
+                {
+                    FTK_P();
+                    p.markersModel->removeSource(id);
+                    if (index >= 0)
+                    {
+                        p.filesModel->close(index);
+                    }
+                    else
+                    {
+                        p.filesModel->close();
+                    }
+                };
+            if (p.markersModel->hasSource(id))
             {
-                p.filesModel->close(index);
+                confirmClose(close);
             }
             else
             {
-                p.filesModel->close();
+                close();
             }
         }
 

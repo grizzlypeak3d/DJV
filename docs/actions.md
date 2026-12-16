@@ -44,7 +44,7 @@ arguments a command takes follow its description.
 | Save | <kbd>Ctrl/Cmd+Alt+S</kbd> | `Review/Save` | Save the current session as a review. |
 | Save As (.djvr)... |  | `Review/SaveAs` | Save the current session as a new review. |
 | Import... |  | `Review/Import` | Import an OTIO timeline as a review. |
-| Export Markers (.otio)... |  | `Review/Export` | Write the review's markers to an OTIO file. |
+| Export Markers (.otio)... |  | `Review/Export` | Write the current file's markers to an OTIO file. |
 | Close |  | `Review/Close` | Close the review and reset to the startup state. |
 | Select |  | `Review/Select` | Select an annotation to manipulate. |
 | Pen |  | `Review/Draw` | Draw strokes. |

@@ -676,9 +676,20 @@ namespace djv
             open(ftk::Path(ftk::fromFileSystem(path)));
             if (!p.timelines.empty() && p.timelines.front())
             {
-                p.markersModel->setMarkers(
-                    models::reviewMarkersFromTimeline(
-                        p.timelines.front()->getOTIOTimeline()));
+                // The timeline's own markers: they belong to it.
+                auto markers = models::reviewMarkersFromTimeline(
+                    p.timelines.front()->getOTIOTimeline());
+                if (const auto a = p.filesModel->getA())
+                {
+                    for (auto& marker : markers)
+                    {
+                        if (marker.range.has_value())
+                        {
+                            marker.sourceId = a->id;
+                        }
+                    }
+                }
+                p.markersModel->setMarkers(markers);
             }
             // The feedback still lives in the source file, so quitting
             // straight away has nothing to lose; the first change made
@@ -806,16 +817,17 @@ namespace djv
             // where its frames are: a sequence read with its missing frames
             // left out plays the frames it has end to end, and a marker on
             // its 25th belongs there, not at frame 25 (see
-            // tl::MediaTimeMap).
+            // tl::MediaTimeMap). And which file's markers to show: a marker
+            // belongs to the file it was made on.
             tl::MediaTimeMap map;
             if (player && player->getTimeline())
             {
                 map = player->getTimeline()->getMediaTimeMap();
             }
-            p.timeMapUpdating = true;
-            p.markersModel->setTimeMap(map);
-            p.annotationsModel->setTimeMap(map);
             const auto a = p.filesModel->getA();
+            p.timeMapUpdating = true;
+            p.markersModel->setSource(player && a ? a->id : std::string(), map);
+            p.annotationsModel->setTimeMap(map);
             if (p.reviewTimelineTimes && player && a && a->path == player->getPath())
             {
                 // A review from before DJV 3.9: its times are the timeline's.

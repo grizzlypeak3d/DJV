@@ -38,6 +38,7 @@ namespace djv
             nb::class_<ReviewMarker>(m, "ReviewMarker")
                 .def(nb::init())
                 .def_rw("id", &ReviewMarker::id)
+                .def_rw("sourceId", &ReviewMarker::sourceId)
                 .def_rw("name", &ReviewMarker::name)
                 .def_rw("range", &ReviewMarker::range)
                 .def_rw("color", &ReviewMarker::color)
@@ -54,6 +55,7 @@ namespace djv
                 .def_prop_ro("markers", &MarkersModel::getMarkers, nb::rv_policy::copy)
                 .def_prop_ro("observeMarkers", &MarkersModel::observeMarkers)
                 .def("setMarkers", &MarkersModel::setMarkers, nb::arg("markers"))
+                .def_prop_ro("source", &MarkersModel::getSource)
                 .def("add", &MarkersModel::add,
                     nb::arg("range"), nb::arg("name"), nb::arg("text"))
                 .def("update", &MarkersModel::update, nb::arg("id"), nb::arg("text"))

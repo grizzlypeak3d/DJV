@@ -110,6 +110,9 @@ Locations: **Review** menu, **Review** tool
 
 Feedback is written as *markers*, listed in the **Review** tool. Each marker is
 on a frame or a range of frames, with a color, and optionally a name and text.
+A marker belongs to the file it was made on: the **Review** tool and the
+timeline show the current file's markers, and closing a file removes its
+markers.
 
 - **Review > Add Marker** adds a marker on the current frame, and
   **Review > Add Range** one for the timeline in/out points.
@@ -129,7 +132,7 @@ Locations: **Review** menu, **Review** tool
 
 Markers are standard OpenTimelineIO markers. **Review > Import** opens a `.otio`
 timeline as a review, with its markers as the feedback.
-**Review > Export Markers (.otio)** writes the review's markers to a `.otio`
-file, with each marker's text in its comment.
+**Review > Export Markers (.otio)** writes the current file's markers to a
+`.otio` file, with each marker's text in its comment.
 
 Locations: **Review** menu

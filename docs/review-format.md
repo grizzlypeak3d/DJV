@@ -84,7 +84,8 @@ It is written back as it was found, after the items that were understood.
 ```
 
 `id` is what the rest of the document refers to a source by: `compare.aId`,
-`compare.bIds`, and `annotations[].sourceId`. Indices are not used.
+`compare.bIds`, `annotations[].sourceId` and `markers[].sourceId`. Indices are
+not used.
 
 Paths are stored twice. `path` is relative to the `.djvr` and is tried first;
 `pathAbsolute` is the fallback for media outside the review's folder. Separate
@@ -157,6 +158,7 @@ draw the item, and must keep it, per the rules above. An absent space means
 ```
 {
   "id": "b1c2d3e4f5a6b7c800000001",
+  "sourceId": "ca708ac647f6600300000000",
   "name": "Intro",
   "range": {
     "start":    { "value": 96.0, "rate": 24.0 },
@@ -169,12 +171,16 @@ draw the item, and must keep it, per the rules above. An absent space means
 }
 ```
 
-A marker belongs to the review rather than to a source: the frames locate it.
 One type covers a comment on a frame (a one-frame `range` with `text`), a named
 span of frames (a wider `range` with a `name`), and both at once. `name`,
 `range`, `text`, `author` and `created` are each optional; a marker with no
 `range` speaks about the whole review. The fields map one to one onto
 OpenTimelineIO markers.
+
+`sourceId` is the file the marker's frames are frames of, by the file's `id`,
+and the marker is shown with that file. It is optional: a marker without one
+is shown with every file, as the markers of a document from before DJV 3.9
+are.
 
 ### Times {#times}
 
