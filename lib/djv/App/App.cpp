@@ -1382,6 +1382,9 @@ namespace djv
                 markers.push_back(j);
             }
             review["markerList"] = markers;
+            // The frames the previous and next marker actions walk: the
+            // markers' and the drawings' of the files showing.
+            review["jumps"] = p.reviewMarkers->get();
             review["annotations"] = p.annotationsModel->getAnnotations().size();
             out["review"] = review;
 

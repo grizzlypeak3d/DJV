@@ -46,6 +46,7 @@ namespace djv
             _pick();
             _clearFrame();
             _clearSources();
+            _removeSource();
             _undo();
             _serialize();
             _liveStroke();
@@ -253,6 +254,55 @@ namespace djv
             model->clearSources({ "srcC" });
             model->undo();
             FTK_CHECK(1 == model->getStrokes("srcA", frame(100)).size());
+        }
+
+        void AnnotationsModelTest::_removeSource()
+        {
+            // A closed file's drawings go for good: no undo step, and the
+            // changes made before, undone and redone, do not bring them
+            // back. The other files' history stays.
+            auto model = models::AnnotationsModel::create();
+            model->addStroke("srcA", frame(100), makeStroke(0.F, 0.F, 10.F, 10.F));
+            model->addStroke("srcB", frame(100), makeStroke(20.F, 20.F, 30.F, 30.F));
+            model->addStroke("srcA", frame(101), makeStroke(40.F, 40.F, 50.F, 50.F));
+            model->addStroke("srcB", frame(101), makeStroke(60.F, 60.F, 70.F, 70.F));
+            FTK_CHECK(model->hasSource("srcA"));
+            FTK_CHECK(!model->hasSource("srcC"));
+
+            int changes = 0;
+            auto observer = ftk::ListObserver<models::ReviewAnnotation>::create(
+                model->observeAnnotations(),
+                [&changes](const std::vector<models::ReviewAnnotation>&) { ++changes; });
+            changes = 0;
+            model->removeSource("srcA");
+            FTK_CHECK(1 == changes);
+            FTK_CHECK(!model->hasSource("srcA"));
+            FTK_CHECK(2 == model->getAnnotations().size());
+            FTK_CHECK(2 == model->getStoredAnnotations().size());
+
+            // The last change was the other file's second stroke.
+            model->undo();
+            FTK_CHECK(model->getStrokes("srcB", frame(101)).empty());
+            FTK_CHECK(1 == model->getStrokes("srcB", frame(100)).size());
+            FTK_CHECK(!model->hasSource("srcA"));
+            // Before it, the closed file's: nothing to show for it.
+            model->undo();
+            FTK_CHECK(!model->hasSource("srcA"));
+            FTK_CHECK(1 == model->getStrokes("srcB", frame(100)).size());
+            model->redo();
+            model->redo();
+            FTK_CHECK(!model->hasSource("srcA"));
+            FTK_CHECK(1 == model->getStrokes("srcB", frame(101)).size());
+
+            // A review opened afterwards is its own: the same id is a file
+            // again.
+            models::ReviewAnnotation annotation;
+            annotation.id = "a";
+            annotation.sourceId = "srcA";
+            annotation.time = frame(100);
+            annotation.strokes.push_back(makeStroke(0.F, 0.F, 10.F, 10.F));
+            model->setStoredAnnotations({ annotation });
+            FTK_CHECK(model->hasSource("srcA"));
         }
 
         void AnnotationsModelTest::_undo()

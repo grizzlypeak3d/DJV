@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 namespace djv
 {
@@ -62,6 +63,9 @@ namespace djv
         {
             //! The annotations as they are kept, at their frames' own times.
             std::vector<ReviewAnnotation> stored;
+            //! The sources whose drawings are gone for good (see
+            //! removeSource()): the undo history still has them.
+            std::set<std::string> removed;
             tl::MediaTimeMap timeMap;
             //! The annotations as they are given, at the player's times: the
             //! same ones in the same order.
@@ -155,6 +159,7 @@ namespace djv
         {
             FTK_P();
             p.commandStack->clear();
+            p.removed.clear();
             std::vector<ReviewAnnotation> annotations = value;
             for (auto& annotation : annotations)
             {
@@ -175,6 +180,7 @@ namespace djv
         {
             FTK_P();
             p.commandStack->clear();
+            p.removed.clear();
             _set(value);
         }
 
@@ -389,10 +395,34 @@ namespace djv
             }
         }
 
+        bool AnnotationsModel::hasSource(const std::string& sourceId) const
+        {
+            FTK_P();
+            return std::any_of(
+                p.stored.begin(),
+                p.stored.end(),
+                [&sourceId](const ReviewAnnotation& value)
+                {
+                    return value.sourceId == sourceId;
+                });
+        }
+
+        void AnnotationsModel::removeSource(const std::string& sourceId)
+        {
+            FTK_P();
+            if (sourceId.empty())
+                return;
+            // The undo history is whole lists, the source's drawings among
+            // them: _set() leaves them out from here on.
+            p.removed.insert(sourceId);
+            _set(p.stored);
+        }
+
         void AnnotationsModel::clear()
         {
             FTK_P();
             p.commandStack->clear();
+            p.removed.clear();
             _set({});
         }
 
@@ -420,8 +450,20 @@ namespace djv
         {
             FTK_P();
             p.stored = value;
+            if (!p.removed.empty())
+            {
+                p.stored.erase(
+                    std::remove_if(
+                        p.stored.begin(),
+                        p.stored.end(),
+                        [&p](const ReviewAnnotation& annotation)
+                        {
+                            return p.removed.find(annotation.sourceId) != p.removed.end();
+                        }),
+                    p.stored.end());
+            }
             // Given at the player's times, one for one.
-            std::vector<ReviewAnnotation> given = value;
+            std::vector<ReviewAnnotation> given = p.stored;
             if (!p.timeMap.isIdentity())
             {
                 for (auto& annotation : given)

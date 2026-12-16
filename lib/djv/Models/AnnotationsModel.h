@@ -152,6 +152,15 @@ namespace djv
             //! one undo step: a file's drawings, the others' left.
             DJV_MODELS_API void clearSources(const std::vector<std::string>& sourceIds);
 
+            //! Get whether a source has drawings.
+            DJV_MODELS_API bool hasSource(const std::string& sourceId) const;
+
+            //! Remove a source's drawings for good, e.g. when its file is
+            //! closed: no undo step, and undoing or redoing the changes made
+            //! before does not bring them back. The other sources' undo
+            //! history stays.
+            DJV_MODELS_API void removeSource(const std::string& sourceId);
+
             //! Remove all the annotations, clearing the undo history.
             DJV_MODELS_API void clear();
 

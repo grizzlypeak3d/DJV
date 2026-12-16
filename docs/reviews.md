@@ -60,7 +60,10 @@ choosing a second **B** file replaces the first.
 
 ## Drawing
 
-The **Drawing** section of the **Review** tool draws on the current frame.
+The **Drawing** section of the **Review** tool draws on the current frame. A
+drawing belongs to the file it was made on: it is shown, and marked on the
+timeline, with that file, and closing a file removes its drawings.
+
 Selecting a tool turns drawing on, and clicking it again turns it off. The tools
 are the pen, line, arrow, rectangle, ellipse, text, eraser, and select; they are
 also in the **Review** menu. Hold <kbd>Shift</kbd> while dragging to keep lines

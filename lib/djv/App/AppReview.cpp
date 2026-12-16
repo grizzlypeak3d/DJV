@@ -879,12 +879,24 @@ namespace djv
                         static_cast<int>(marker.range->start_time().value()));
                 }
             }
-            // Every annotation is stamped with the player's time, which is the
-            // timeline's own clock, so a drawing made on a "B" source still
-            // marks the right place. Filtering on the source would drop those.
+            // The drawings of the files showing, "A" and the "B" files it is
+            // compared with: a drawing belongs to the file it was made on.
+            // Every annotation is stamped with the player's time, which is
+            // the timeline's own clock, so one made on a "B" file marks the
+            // right place.
+            const auto showing = [&p](const std::string& sourceId)
+                {
+                    return sourceId.empty() || std::any_of(
+                        p.activeFiles.begin(),
+                        p.activeFiles.end(),
+                        [&sourceId](const std::shared_ptr<models::FilesModelItem>& item)
+                        {
+                            return item && item->id == sourceId;
+                        });
+                };
             for (const auto& annotation : p.annotationsModel->getAnnotations())
             {
-                if (annotation.time.has_value())
+                if (annotation.time.has_value() && showing(annotation.sourceId))
                 {
                     const int frame =
                         static_cast<int>(annotation.time->value());

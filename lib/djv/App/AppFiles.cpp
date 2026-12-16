@@ -509,9 +509,9 @@ namespace djv
                 closeAllFiles();
                 return;
             }
-            // Its markers go with it: they are about its frames. Where that
-            // would lose work that is not saved, ask first, the way closing
-            // the review does.
+            // Its markers and drawings go with it: they are about its
+            // frames. Where that would lose work that is not saved, ask
+            // first, the way closing the review does.
             const auto& files = p.filesModel->getFiles();
             const auto item = index >= 0 && index < static_cast<int>(files.size()) ?
                 files[index] :
@@ -521,6 +521,7 @@ namespace djv
                 {
                     FTK_P();
                     p.markersModel->removeSource(id);
+                    p.annotationsModel->removeSource(id);
                     if (index >= 0)
                     {
                         p.filesModel->close(index);
@@ -530,7 +531,7 @@ namespace djv
                         p.filesModel->close();
                     }
                 };
-            if (p.markersModel->hasSource(id))
+            if (p.markersModel->hasSource(id) || p.annotationsModel->hasSource(id))
             {
                 confirmClose(close);
             }
@@ -1343,6 +1344,9 @@ namespace djv
                 std::nullopt);
             // And where its frames are, for the markers and the drawings.
             _timeMapUpdate(player);
+            // The drawings marked on the timeline are those of the files
+            // showing.
+            _markersUpdate();
             p.player->setIfChanged(player);
             p.reloading = false;
 

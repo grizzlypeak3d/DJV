@@ -26,6 +26,7 @@ namespace djv
             void _pick();
             void _clearFrame();
             void _clearSources();
+            void _removeSource();
             void _undo();
             void _serialize();
             void _liveStroke();
