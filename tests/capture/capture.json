@@ -763,7 +763,7 @@
       "window": { "w": 1000, "h": 900, "splitter2": 0.55 },
       "setup": [
         { "open": "etc/SampleData/Counter.#.png" },
-        { "open": "etc/SampleData/BART_2021-02-07.#.jpg" },
+        { "open": "etc/SampleData/ColorPattern.png" },
         { "a": 0 },
         { "markers": [
           { "frame": 2 },
@@ -777,7 +777,7 @@
         { "a": 1 },
         { "expect": "Export.SeqRange", "contains": "No markers" },
         { "markers": [
-          { "frame": 10 } ] },
+          { "frame": 0 } ] },
         { "expect": "Export.SeqRange", "contains": "1 marker" },
         { "a": 0 },
         { "expect": "Export.SeqRange", "contains": "2 markers" }
