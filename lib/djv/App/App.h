@@ -40,6 +40,7 @@ namespace djv
         class ExportQueue;
         class AudioModel;
         class ColorModel;
+        class ColorTabsModel;
         class DisplaysModel;
         class CommandsModel;
         class DrawModel;
@@ -109,6 +110,9 @@ namespace djv
 
             //! Get the color model.
             DJV_APP_API const std::shared_ptr<models::ColorModel>& getColorModel() const;
+
+            //! Get the color tabs model.
+            DJV_APP_API const std::shared_ptr<models::ColorTabsModel>& getColorTabsModel() const;
 
             //! Get the displays model: the secondary window's monitor and
             //! color.

@@ -127,3 +127,24 @@ Change to the previous LUT in the same folder.
 ## Color/NextLUT
 
 Change to the next LUT in the same folder.
+
+## Color/NewTab
+
+Add a tab of color settings, a copy of the current ones, to change something
+and go between the two.
+
+## Color/CloseTab
+
+Close the current tab of color settings.
+
+## Color/PrevTab
+
+Change to the previous tab of color settings.
+
+## Color/NextTab
+
+Change to the next tab of color settings.
+
+## Color/TabsMenu
+
+The tabs, and renaming, duplicating and closing them.

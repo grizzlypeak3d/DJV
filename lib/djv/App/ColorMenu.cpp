@@ -22,6 +22,11 @@ namespace djv
             addAction(actions["PrevLUT"]);
             addAction(actions["NextLUT"]);
             addDivider();
+            addAction(actions["NewTab"]);
+            addAction(actions["CloseTab"]);
+            addAction(actions["PrevTab"]);
+            addAction(actions["NextTab"]);
+            addDivider();
             addAction(actions["Enabled"]);
             addAction(actions["Reset"]);
         }

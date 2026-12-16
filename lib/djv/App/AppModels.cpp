@@ -206,6 +206,7 @@ namespace djv
             p.viewportModel->save();
             p.colorModel->save();
             p.displaysModel->save();
+            p.colorTabsModel->save();
             p.audioModel->save();
             p.toolsModel->save();
             p.drawModel->save();
@@ -438,6 +439,8 @@ namespace djv
 #endif // TLRENDER_OCIO
 
             p.viewportModel = models::ViewportModel::create(_context, getSettings());
+            p.colorTabsModel = models::ColorTabsModel::create(
+                getSettings(), p.colorModel, p.viewportModel);
 
             p.audioModel = models::AudioModel::create(_context, getSettings());
 

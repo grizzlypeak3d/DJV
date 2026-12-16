@@ -67,6 +67,9 @@ namespace djv
             void _bellowsSave();
             void _saveSettings(const std::map<std::string, std::shared_ptr<ftk::Bellows> >&);
 
+            //! Add a widget to the tool's header, before the close button.
+            DJV_APP_API void _addHeaderWidget(const std::shared_ptr<ftk::IWidget>&);
+
             DJV_APP_API void _setWidget(const std::shared_ptr<ftk::IWidget>&);
 
             std::weak_ptr<App> _app;

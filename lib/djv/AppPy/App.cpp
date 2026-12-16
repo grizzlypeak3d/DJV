@@ -11,6 +11,7 @@
 #include <djv/Models/AudioModel.h>
 #include <djv/Models/ExportQueue.h>
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/CommandsModel.h>
 #include <djv/Models/DrawModel.h>
 #include <djv/Models/FilesModel.h>
@@ -131,6 +132,7 @@ namespace djv
                 .def("getFilesModel", &App::getFilesModel)
                 .def("getRecentFilesModel", &App::getRecentFilesModel)
                 .def("getColorModel", &App::getColorModel)
+                .def("getColorTabsModel", &App::getColorTabsModel)
                 .def("getViewportModel", &App::getViewportModel)
                 .def("getAudioModel", &App::getAudioModel)
                 .def("getToolsModel", &App::getToolsModel)

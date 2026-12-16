@@ -8,6 +8,7 @@ set(SOURCE
     AudioModel.cpp
     Bindings.cpp
     ColorModel.cpp
+    ColorTabsModel.cpp
     CommandsModel.cpp
     DrawModel.cpp
     ExportQueue.cpp

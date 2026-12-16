@@ -56,6 +56,8 @@ namespace djv
             constexpr const char* colorOCIOExtColorSpaces = "/Color/OCIOExtColorSpaces";
             constexpr const char* colorLUT = "/Color/LUT";
             constexpr const char* colorAdjustments = "/Color/Adjustments";
+            constexpr const char* colorTabs = "/Color/Tabs";
+            constexpr const char* colorTab = "/Color/Tab";
             constexpr const char* colorWidgetMode = "/ColorWidget/Mode";
             constexpr const char* detectCuts = "/DetectCuts";
             constexpr const char* displaysSecondary = "/Displays/Secondary";

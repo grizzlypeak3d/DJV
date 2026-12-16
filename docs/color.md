@@ -28,6 +28,24 @@ are the current clip's, changing as it plays.
 **Color > Reset Color** and the **Reset** button at the bottom of the tool reset
 the color settings.
 
+## Tabs
+
+![Tabs](assets/color-tabs.svg)
+
+The **+** at the top of the tool, or **Color > New Color Tab**, copies the
+settings into another tab, to change something and go between the two. A tab
+keeps everything in the tool, and whatever is changed while it is the current
+one, so there is nothing to save. The tabs are there again the next time DJV is
+started.
+
+**Color > Previous Color Tab** and **Color > Next Color Tab** change the tab
+with the tool closed, to see the picture one way and then the other; they can be
+given shortcuts in the **Settings** tool. **Color > Close Color Tab** closes the
+current one.
+
+A tab is named for its look. The three dots beside the tabs have **Rename**, for
+a name of its own, **Duplicate**, **Close**, and **Close Others**.
+
 ## OpenColorIO (OCIO)
 
 ![OpenColorIO](assets/color-ocio.svg)

@@ -10,9 +10,11 @@
 
 #include <djv/Models/Adjustments.h>
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/DisplaysModel.h>
 #include <djv/Models/OCIOModel.h>
 #include <djv/Models/ViewportModel.h>
+#include <djv/UI/ColorTabsWidget.h>
 #include <djv/UI/ColorWidgets.h>
 
 #include <tlRender/Timeline/Player.h>
@@ -80,6 +82,19 @@ namespace djv
 
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::Border);
+
+            auto tabsModel = app->getColorTabsModel();
+            ui::ColorTabsWidget::create(context, tabsModel, layout);
+            auto addTabButton = ftk::ToolButton::create(context);
+            addTabButton->setIcon("Add");
+            addTabButton->setTooltip(ui::tooltip("Color/NewTab"));
+            ftk::setScreenshotTag(addTabButton, "Color.Tabs.Add");
+            addTabButton->setClickedCallback(
+                [tabsModel]
+                {
+                    tabsModel->add();
+                });
+            _addHeaderWidget(addTabButton);
 
 #if defined(TLRENDER_OCIO)
             p.colorModel = app->getColorModel();

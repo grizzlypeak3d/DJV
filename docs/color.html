@@ -40,6 +40,7 @@
 <h1>Color</h1>
 <div class="toc">
 <ul>
+<li><a href="#tabs">Tabs</a></li>
 <li><a href="#opencolorio-ocio">OpenColorIO (OCIO)</a></li>
 <li><a href="#input">Input</a></li>
 <li><a href="#look">Look</a></li>
@@ -55,6 +56,11 @@
 <p><strong>Input</strong> and <strong>Display</strong> are there when OpenColorIO is on. For a timeline they are the current clip's, changing as it plays.</p>
 <div class="note">When any of the color controls are active, a status bar indicator is shown as a reminder.</div>
 <p><strong>Color &gt; Enable Color</strong> toggles all of the color settings. <strong>Color &gt; Reset Color</strong> and the <strong>Reset</strong> button at the bottom of the tool reset the color settings.</p>
+<h2 id="tabs">Tabs</h2>
+<p><img src="assets/color-tabs.svg" alt="Tabs"></p>
+<p>The <strong>+</strong> at the top of the tool, or <strong>Color &gt; New Color Tab</strong>, copies the settings into another tab, to change something and go between the two. A tab keeps everything in the tool, and whatever is changed while it is the current one, so there is nothing to save. The tabs are there again the next time DJV is started.</p>
+<p><strong>Color &gt; Previous Color Tab</strong> and <strong>Color &gt; Next Color Tab</strong> change the tab with the tool closed, to see the picture one way and then the other; they can be given shortcuts in the <strong>Settings</strong> tool. <strong>Color &gt; Close Color Tab</strong> closes the current one.</p>
+<p>A tab is named for its look. The three dots beside the tabs have <strong>Rename</strong>, for a name of its own, <strong>Duplicate</strong>, <strong>Close</strong>, and <strong>Close Others</strong>.</p>
 <h2 id="opencolorio-ocio">OpenColorIO (OCIO)</h2>
 <p><img src="assets/color-ocio.svg" alt="OpenColorIO"></p>
 <p>The check box in the title turns color management on and off. The OpenColorIO configuration can be set to a built-in configuration, the <strong>OCIO</strong> environment variable, or a specific file path. When the <strong>OCIO</strong> environment variable is set, OCIO is turned on with that configuration by default.</p>

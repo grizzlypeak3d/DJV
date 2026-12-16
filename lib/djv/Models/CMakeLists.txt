@@ -4,6 +4,7 @@ set(HEADERS
     AppInfoModel.h
     AudioModel.h
     ColorModel.h
+    ColorTabsModel.h
     DisplaysModel.h
     CommandsModel.h
     DrawModel.h
@@ -40,6 +41,7 @@ set(SOURCE
     AppInfoModel.cpp
     AudioModel.cpp
     ColorModel.cpp
+    ColorTabsModel.cpp
     DisplaysModel.cpp
     CommandsModel.cpp
     DrawModel.cpp

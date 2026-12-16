@@ -11818,6 +11818,13 @@ class TabBar(IContainer):
         """Set the tab tooltip."""
 
     @property
+    def menuVisible(self) -> bool:
+        """Get whether the menu of the tabs is visible."""
+
+    @menuVisible.setter
+    def menuVisible(self, arg: bool, /) -> None: ...
+
+    @property
     def closable(self) -> bool:
         """Get whether the tabs are closable."""
 

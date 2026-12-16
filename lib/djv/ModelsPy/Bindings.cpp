@@ -37,6 +37,7 @@ namespace djv
             timeUnitsModel(mModels);
             toolsModel(mModels);
             viewportModel(mModels);
+            colorTabsModel(mModels);
         }
     }
 }

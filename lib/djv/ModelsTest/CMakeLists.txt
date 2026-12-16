@@ -3,6 +3,7 @@ set(HEADERS
     AnnotationsModelTest.h
     AudioModelTest.h
     ColorModelTest.h
+    ColorTabsModelTest.h
     DisplaysModelTest.h
     ExportQueueTest.h
     FilesModelTest.h
@@ -29,6 +30,7 @@ set(SOURCE
     AnnotationsModelTest.cpp
     AudioModelTest.cpp
     ColorModelTest.cpp
+    ColorTabsModelTest.cpp
     DisplaysModelTest.cpp
     ExportQueueTest.cpp
     FilesModelTest.cpp

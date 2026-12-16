@@ -49,6 +49,8 @@ namespace djv
                 settingsKeys::colorOCIOExtColorSpaces,
                 settingsKeys::colorLUT,
                 settingsKeys::colorAdjustments,
+                settingsKeys::colorTabs,
+                settingsKeys::colorTab,
                 settingsKeys::colorWidgetMode,
                 settingsKeys::detectCuts,
                 settingsKeys::displaysSecondary,

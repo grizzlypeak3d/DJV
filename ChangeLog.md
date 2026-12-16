@@ -24,6 +24,7 @@ Changes:
 * The LUT is chosen from the ones in its folder, and the arrow keys go
   through them. Color > Previous LUT and Next LUT do the same (#694).
 * Color adjustments are added one at a time.
+* The Color tool has tabs, to switch between different settings.
 * Every tool fits in a panel 280 points wide.
 * A sequence export can write the markers' frames alone, a still for each
   marker (#1001).

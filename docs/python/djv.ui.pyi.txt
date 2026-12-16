@@ -38,6 +38,11 @@ class ColorInputWidget(feather_tk._feather_tk.IContainer):
 
     def __init__(self, context: feather_tk._feather_tk.Context, colorModel: djv._djv.models.ColorModel, ocioModel: djv._djv.models.OCIOModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
+class ColorTabsWidget(feather_tk._feather_tk.IContainer):
+    """The tabs of the Color tool."""
+
+    def __init__(self, context: feather_tk._feather_tk.Context, colorTabsModel: djv._djv.models.ColorTabsModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
+
 class LUTWidget(feather_tk._feather_tk.IContainer):
     """The LUT, of those in its directory."""
 

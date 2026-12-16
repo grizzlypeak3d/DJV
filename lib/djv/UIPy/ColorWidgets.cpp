@@ -8,9 +8,11 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/string.h>
 
+#include <djv/UI/ColorTabsWidget.h>
 #include <djv/UI/ColorWidgets.h>
 
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/OCIOModel.h>
 #include <djv/Models/ViewportModel.h>
 
@@ -56,6 +58,15 @@ namespace djv
                     nb::arg("context"),
                     nb::arg("colorModel"),
                     nb::arg("ocioModel"),
+                    nb::arg("parent") = nullptr);
+
+            nb::class_<ColorTabsWidget, ftk::IContainer>(
+                m, "ColorTabsWidget",
+                "The tabs of the Color tool.")
+                .def(
+                    nb::new_(&ColorTabsWidget::create),
+                    nb::arg("context"),
+                    nb::arg("colorTabsModel"),
                     nb::arg("parent") = nullptr);
 
             nb::class_<LUTWidget, ftk::IContainer>(

@@ -4078,3 +4078,192 @@ class ViewportModel:
     @property
     def observeDither(self) -> feather_tk._feather_tk.IObservableBool:
         """Observe whether the picture is dithered."""
+
+class ColorTab:
+    """What a tab of the Color tool holds."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str:
+        """The name it was given, or empty to be named for what it does."""
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def ocio(self) -> tlrender._tlrender.OCIOOptions: ...
+
+    @ocio.setter
+    def ocio(self, arg: tlrender._tlrender.OCIOOptions, /) -> None: ...
+
+    @property
+    def extColorSpaces(self) -> dict[str, str]: ...
+
+    @extColorSpaces.setter
+    def extColorSpaces(self, arg: Mapping[str, str], /) -> None: ...
+
+    @property
+    def lut(self) -> tlrender._tlrender.LUTOptions: ...
+
+    @lut.setter
+    def lut(self, arg: tlrender._tlrender.LUTOptions, /) -> None: ...
+
+    @property
+    def color(self) -> tlrender._tlrender.Color: ...
+
+    @color.setter
+    def color(self, arg: tlrender._tlrender.Color, /) -> None: ...
+
+    @property
+    def levels(self) -> tlrender._tlrender.Levels: ...
+
+    @levels.setter
+    def levels(self, arg: tlrender._tlrender.Levels, /) -> None: ...
+
+    @property
+    def exposure(self) -> tlrender._tlrender.Exposure: ...
+
+    @exposure.setter
+    def exposure(self, arg: tlrender._tlrender.Exposure, /) -> None: ...
+
+    @property
+    def softClip(self) -> tlrender._tlrender.SoftClip: ...
+
+    @softClip.setter
+    def softClip(self, arg: tlrender._tlrender.SoftClip, /) -> None: ...
+
+    def __eq__(self, arg: ColorTab, /) -> bool: ...
+
+    def __ne__(self, arg: ColorTab, /) -> bool: ...
+
+class ColorTabListObserver:
+    """List observer."""
+    def __init__(self, observableList: IObservableColorTabList, callback: Callable[[Sequence[ColorTab]], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
+
+class IObservableColorTabList:
+    """Base class for observable lists."""
+    pass
+
+class ObservableColorTabList(IObservableColorTabList):
+    """Observable list."""
+    def __init__(self, arg: Sequence[ColorTab], /) -> None: ...
+
+    def setAlways(self, arg: Sequence[ColorTab], /) -> None:
+        """Set the list."""
+
+    def setIfChanged(self, arg: Sequence[ColorTab], /) -> bool:
+        """Set the list only if it has changed."""
+
+    def clear(self) -> None:
+        """Clear the list."""
+
+    def setItem(self, index: int, value: ColorTab) -> None:
+        """Set an item."""
+
+    def setItemOnlyIfChanged(self, index: int, value: ColorTab) -> bool:
+        """Set an item only if it has changed."""
+
+    @overload
+    def pushBack(self, arg: ColorTab, /) -> None:
+        """Append an item.
+
+        Append a range of items.
+        """
+
+    @overload
+    def pushBack(self, arg: Sequence[ColorTab], /) -> None:
+        """Append an item.
+
+        Append a range of items.
+        """
+
+    def insertItem(self, index: int, value: ColorTab) -> None:
+        """Insert an item."""
+
+    def insertItems(self, index: int, list: Sequence[ColorTab]) -> None:
+        """Insert a range of items."""
+
+    def removeItem(self, index: int) -> None:
+        """Remove an item."""
+
+    def removeItems(self, start: int, end: int) -> None:
+        """Remove a range of items."""
+
+    def replaceItems(self, start: int, end: int, list: Sequence[ColorTab]) -> None:
+        """Replace a range of items."""
+
+    def get(self) -> list[ColorTab]:
+        """Get the list."""
+
+    def getSize(self) -> int:
+        """Get the list size."""
+
+    def isEmpty(self) -> bool:
+        """Get whether the list is empty."""
+
+    def getItem(self, arg: int, /) -> ColorTab:
+        """Get a list item."""
+
+    def contains(self, arg: ColorTab, /) -> bool:
+        """Does the list contain the given item?"""
+
+    def indexOf(self, arg: ColorTab, /) -> int:
+        """Get the index of the given item."""
+
+class ColorTabsModel:
+    """Tabs of color settings, to switch between."""
+
+    def __init__(self, settings: feather_tk._feather_tk.Settings, colorModel: ColorModel, viewportModel: ViewportModel) -> None:
+        """Create a new model. The tabs are the ones saved; the current one
+        takes the settings the other models have, which can be from the command
+        line.
+        """
+
+    def save(self) -> None:
+        """Save the settings."""
+
+    @property
+    def tabs(self) -> list[ColorTab]:
+        """Get the tabs."""
+
+    @property
+    def observeTabs(self) -> IObservableColorTabList:
+        """Observe the tabs."""
+
+    @property
+    def current(self) -> int:
+        """Get the current tab."""
+
+    @current.setter
+    def current(self, arg: int, /) -> None: ...
+
+    @property
+    def observeCurrent(self) -> feather_tk._feather_tk.IObservableInt:
+        """Observe the current tab."""
+
+    def next(self) -> None:
+        """Go to the next tab, around at the end."""
+
+    def prev(self) -> None:
+        """Go to the previous tab, around at the start."""
+
+    def add(self) -> None:
+        """Add a tab after the current one and go to it. It is a copy, to
+        change something in and compare.
+        """
+
+    def close(self, index: int) -> None:
+        """Close a tab. The last one stays."""
+
+    def closeOthers(self) -> None:
+        """Close every tab but the current one."""
+
+    def rename(self, index: int, name: str) -> None:
+        """Name a tab, or with an empty name have it named for what it does."""
+
+def getColorTabLabels(tabs: Sequence[ColorTab]) -> list[str]:
+    """The names to show for tabs: the ones they were given, or else for what
+    each does, which is its look before anything, and numbered where two would
+    be the same.
+    """

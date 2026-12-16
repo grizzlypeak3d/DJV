@@ -817,6 +817,51 @@
       ]
     },
     {
+      "id": "color-tabs",
+      "window": {
+        "w": 900,
+        "h": 600,
+        "splitter2": 0.5
+      },
+      "layout": "columns",
+      "crop": "MainWindow.Tools",
+      "setup": [
+        {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "command": "Color/LUT",
+          "args": {
+            "fileName": "tests/capture/luts/Cool.cc",
+            "order": "Pre-Config"
+          }
+        },
+        {
+          "command": "Color/NewTab"
+        },
+        {
+          "command": "Color/NextLUT"
+        },
+        {
+          "tool": "Color"
+        }
+      ],
+      "annotate": [
+        {
+          "id": "Color.Tabs.Add",
+          "caption": "Add a tab"
+        },
+        {
+          "id": "Color.Tabs",
+          "caption": "The tabs"
+        },
+        {
+          "id": "Color.Tabs.Menu",
+          "caption": "The tabs' menu"
+        }
+      ]
+    },
+    {
       "id": "color-ocio",
       "window": {
         "w": 900,

@@ -12,6 +12,7 @@
 #include <djv/Models/AppInfoModel.h>
 #include <djv/Models/AudioModel.h>
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/DisplaysModel.h>
 #include <djv/Models/DrawModel.h>
 #include <djv/Models/FilesModel.h>
@@ -166,6 +167,7 @@ namespace djv
             bool reloading = false;
             std::shared_ptr<models::ColorModel> colorModel;
             std::shared_ptr<models::DisplaysModel> displaysModel;
+            std::shared_ptr<models::ColorTabsModel> colorTabsModel;
             std::shared_ptr<ui::ColorResetDialog> colorResetDialog;
             std::shared_ptr<ui::RecentFilesDialog> recentFilesDialog;
             std::shared_ptr<ftk::ListObserver<ftk::Path> > recentFilesDialogObserver;

@@ -214,6 +214,10 @@ arguments a command takes follow its description.
 | Enable LUT | <kbd>Ctrl+K</kbd> | `Color/LUT` | Toggle whether the LUT is enabled. Also takes "fileName" and "order" ("Post-Config" or "Pre-Config"). |
 | Previous LUT |  | `Color/PrevLUT` | Change to the previous LUT in the same folder. |
 | Next LUT |  | `Color/NextLUT` | Change to the next LUT in the same folder. |
+| New Color Tab |  | `Color/NewTab` | Add a tab of color settings, a copy of the current ones, to change something and go between the two. |
+| Close Color Tab |  | `Color/CloseTab` | Close the current tab of color settings. |
+| Previous Color Tab |  | `Color/PrevTab` | Change to the previous tab of color settings. |
+| Next Color Tab |  | `Color/NextTab` | Change to the next tab of color settings. |
 | Enable Color |  | `Color/Enabled` | Toggle all of the color settings. |
 | Reset Color |  | `Color/Reset` | Reset the color settings to their defaults. Takes "ocio", "lut", "color", and "levels" to leave a section as it is with false; e.g., { "lut": false }. |
 

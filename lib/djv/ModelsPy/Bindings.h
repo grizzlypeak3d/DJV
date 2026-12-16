@@ -19,6 +19,7 @@ namespace djv
         void appInfoModel(nanobind::module_&);
         void audioModel(nanobind::module_&);
         void colorModel(nanobind::module_&);
+        void colorTabsModel(nanobind::module_&);
         void commandsModel(nanobind::module_&);
         void drawModel(nanobind::module_&);
         void exportQueue(nanobind::module_&);

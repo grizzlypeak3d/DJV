@@ -7,6 +7,7 @@
 
 #include <djv/App/App.h>
 #include <djv/Models/ColorModel.h>
+#include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/ViewportModel.h>
 
 #include <djv/App/MainWindow.h>
@@ -82,6 +83,7 @@ namespace djv
             bool switching = false;
 
 
+            std::shared_ptr<ftk::ListObserver<models::ColorTab> > tabsObserver;
             std::shared_ptr<ftk::Observer<tl::OCIOOptions> > ocioObserver;
             std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutObserver;
             std::shared_ptr<ftk::Observer<tl::DisplayOptions> > displayObserver;
@@ -254,7 +256,53 @@ namespace djv
                     }
                 });
 
+            const auto tabsCommand =
+                [this, appWeak](
+                    const std::string& name,
+                    const std::string& tooltip,
+                    const std::function<void(const std::shared_ptr<models::ColorTabsModel>&)>& callback)
+                {
+                    _addCommand(
+                        name,
+                        tooltip,
+                        [appWeak, callback](const nlohmann::json&)
+                        {
+                            if (auto app = appWeak.lock())
+                            {
+                                callback(app->getColorTabsModel());
+                            }
+                        });
+                };
+            tabsCommand(
+                "NewTab",
+                ui::tooltip("Color/NewTab"),
+                [](const std::shared_ptr<models::ColorTabsModel>& model) { model->add(); });
+            tabsCommand(
+                "CloseTab",
+                ui::tooltip("Color/CloseTab"),
+                [](const std::shared_ptr<models::ColorTabsModel>& model) { model->close(model->getCurrent()); });
+            tabsCommand(
+                "PrevTab",
+                ui::tooltip("Color/PrevTab"),
+                [](const std::shared_ptr<models::ColorTabsModel>& model) { model->prev(); });
+            tabsCommand(
+                "NextTab",
+                ui::tooltip("Color/NextTab"),
+                [](const std::shared_ptr<models::ColorTabsModel>& model) { model->next(); });
+
             // Create the actions.
+            _actions["NewTab"] = ftk::Action::create(
+                "New Color Tab",
+                _command("NewTab"));
+            _actions["CloseTab"] = ftk::Action::create(
+                "Close Color Tab",
+                _command("CloseTab"));
+            _actions["PrevTab"] = ftk::Action::create(
+                "Previous Color Tab",
+                _command("PrevTab"));
+            _actions["NextTab"] = ftk::Action::create(
+                "Next Color Tab",
+                _command("NextTab"));
             _actions["OCIO"] = ftk::Action::create(
                 "Enable OCIO",
                 _checkCommand("OCIO"));
@@ -291,10 +339,24 @@ namespace djv
             _addShortcut("LUT");
             _addShortcut("PrevLUT", "Previous LUT");
             _addShortcut("NextLUT", "Next LUT");
+            _addShortcut("NewTab", "New Color Tab");
+            _addShortcut("CloseTab", "Close Color Tab");
+            _addShortcut("PrevTab", "Previous Color Tab");
+            _addShortcut("NextTab", "Next Color Tab");
             _addShortcut("Enabled");
             _addShortcut("Reset");
 
             _shortcutsUpdate(app->getSettingsModel()->getShortcuts());
+
+            p.tabsObserver = ftk::ListObserver<models::ColorTab>::create(
+                app->getColorTabsModel()->observeTabs(),
+                [this](const std::vector<models::ColorTab>& value)
+                {
+                    for (const auto& name : { "CloseTab", "PrevTab", "NextTab" })
+                    {
+                        _actions[name]->setEnabled(value.size() > 1);
+                    }
+                });
 
 #if !defined(TLRENDER_OCIO)
             _actions["OCIO"]->setEnabled(false);

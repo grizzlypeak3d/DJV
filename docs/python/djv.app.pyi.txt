@@ -113,6 +113,9 @@ class App(feather_tk._feather_tk.App):
     def getColorModel(self) -> djv._djv.models.ColorModel:
         """Get the color model."""
 
+    def getColorTabsModel(self) -> djv._djv.models.ColorTabsModel:
+        """Get the color tabs model."""
+
     def getViewportModel(self) -> djv._djv.models.ViewportModel:
         """Get the viewport model."""
 

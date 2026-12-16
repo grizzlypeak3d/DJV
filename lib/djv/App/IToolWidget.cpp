@@ -31,6 +31,7 @@ namespace djv
             std::shared_ptr<ftk::Icon> icon;
             std::shared_ptr<ftk::Label> label;
             std::shared_ptr<ftk::ToolButton> closeButton;
+            std::shared_ptr<ftk::HorizontalLayout> headerLayout;
             std::shared_ptr<ftk::VerticalLayout> toolLayout;
             std::shared_ptr<ftk::VerticalLayout> layout;
 
@@ -81,6 +82,7 @@ namespace djv
             p.icon->setParent(hLayout);
             p.label->setParent(hLayout);
             p.closeButton->setParent(hLayout);
+            p.headerLayout = hLayout;
             p.toolLayout = ftk::VerticalLayout::create(context, p.layout);
             p.toolLayout->setSpacingRole(ftk::SizeRole::None);
             p.toolLayout->setHStretch(ftk::Stretch::Expanding);
@@ -105,6 +107,14 @@ namespace djv
 
         IToolWidget::~IToolWidget()
         {}
+
+        void IToolWidget::_addHeaderWidget(const std::shared_ptr<IWidget>& value)
+        {
+            FTK_P();
+            p.closeButton->setParent(nullptr);
+            value->setParent(p.headerLayout);
+            p.closeButton->setParent(p.headerLayout);
+        }
 
         const std::string& IToolWidget::getToolName() const
         {

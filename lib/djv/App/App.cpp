@@ -557,6 +557,11 @@ namespace djv
             return _p->recentFilesModel;
         }
 
+        const std::shared_ptr<models::ColorTabsModel>& App::getColorTabsModel() const
+        {
+            return _p->colorTabsModel;
+        }
+
         const std::shared_ptr<models::DisplaysModel>& App::getDisplaysModel() const
         {
             return _p->displaysModel;
