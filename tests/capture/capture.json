@@ -713,6 +713,17 @@
       ]
     },
     {
+      "id": "open-too-large",
+      "window": { "w": 1000, "h": 700 },
+      "setup": [
+        { "open": "etc/SampleData/Counter.#.png" },
+        { "open": "tests/capture/TooLarge.png" },
+        { "expect": "MainWindow.TabBar", "contains": "Counter" },
+        { "expect": "MainWindow.StatusBar", "contains": "40000x2 is larger than the GPU can display" },
+        { "expect": "MainWindow.StatusBar", "contains": "Counter" }
+      ]
+    },
+    {
       "id": "export-remove",
       "strict": true,
       "window": { "w": 1000, "h": 900, "splitter2": 0.55 },

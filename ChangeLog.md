@@ -4,6 +4,8 @@ Changes:
 * Library updates:
     - libpng 1.6.59
     - expat 2.11.0
+* A picture larger than the GPU can display, usually 16384 pixels on a
+  side, is reported as an error when it is opened.
 
 Fixes:
 * Fix for straight alpha read as premultiplied from PNG, TIFF, and the other
