@@ -111,7 +111,9 @@ In and out points limit playback to a section of the timeline.
 **Playback > Set In Point** (<kbd>I</kbd>) and **Playback > Set Out Point**
 (<kbd>O</kbd>) set them at the current frame; **Playback > Reset In Point**
 (<kbd>Shift+I</kbd>) and **Playback > Reset Out Point** (<kbd>Shift+O</kbd>) put
-them back at the start and end.
+them back at the start and end. While they are set, the duration next to the
+current time is the in/out range's, highlighted in the color that marks the
+range on the timeline.
 
 Locations: **Playback** menu, **Playback** controls
 

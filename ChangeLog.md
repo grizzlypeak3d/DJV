@@ -16,6 +16,8 @@ Changes:
   write 10-bit, and HDR movies are written with the BT.2020 matrix.
 * The Information tool shows the file's size, and for an image sequence
   the size of the current frame's file (#1000).
+* The duration is highlighted in the in/out range's color while it shows
+  the range's duration (#989).
 * A sequence export can write the markers' frames alone, a still for each
   marker (#1001).
 * Detect Cuts also marks the first frame, so that every clip starts with a

@@ -14,7 +14,11 @@ Current time.
 
 ## Window/Duration
 
-Duration of the timeline or the in/out range if set.
+Duration of the timeline.
+
+## Window/InOutDuration
+
+Duration of the in/out range. The timeline's duration is {0}.
 
 ## Window/TimeUnits
 

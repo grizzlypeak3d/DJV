@@ -61,6 +61,7 @@ namespace djv
 
         private:
             OTIO_NS::RationalTime _mediaDuration(const OTIO_NS::TimeRange&) const;
+            void _durationUpdate();
             void _playerUpdate(const std::shared_ptr<tl::Player>&);
             void _showSpeedPopup();
             void _showAudioPopup();
