@@ -112,9 +112,9 @@ namespace djv
                 const std::string& tooltip,
                 const std::shared_ptr<ftk::IWidget>& parent)
             {
-                // In a row, so that it is as wide as its text.
-                auto layout = ftk::HorizontalLayout::create(context, parent);
-                auto out = ftk::ToolButton::create(context, layout);
+                auto out = ftk::ToolButton::create(context, parent);
+                // As wide as its text.
+                out->setHAlign(ftk::HAlign::Left);
                 out->setIcon("AddSmall");
                 out->setText(text);
                 out->setTooltip(tooltip);
@@ -470,6 +470,7 @@ namespace djv
 
             p.colorModel = colorModel;
 
+            setHStretch(ftk::Stretch::Expanding);
             auto layout = ftk::HorizontalLayout::create(context);
             _setWidget(layout);
             layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
@@ -483,6 +484,8 @@ namespace djv
             p.comboBox = ftk::ComboBox::create(context, layout);
             p.comboBox->setElide(0, ftk::ElideMode::Middle);
             p.comboBox->setHStretch(ftk::Stretch::Expanding);
+            // The menu button is taller.
+            p.comboBox->setVAlign(ftk::VAlign::Center);
             ftk::setScreenshotTag(p.comboBox, "Color.LUT.File");
 
             p.menuButton = createMenuButton(context, layout);
@@ -627,6 +630,7 @@ namespace djv
             std::shared_ptr<ftk::ComboBox> lookComboBox;
             std::shared_ptr<ftk::ToolButton> lookMenuButton;
             std::shared_ptr<ftk::HorizontalLayout> lookLayout;
+            std::shared_ptr<ftk::FormLayout> formLayout;
             std::shared_ptr<ftk::ToolButton> addLUTButton;
             std::shared_ptr<ftk::ToolButton> addLookButton;
             std::shared_ptr<ftk::Menu> menu;
@@ -652,14 +656,20 @@ namespace djv
             layout->setMarginRole(ftk::SizeRole::Margin);
             layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
 
-            p.lutWidget = LUTWidget::create(context, colorModel, layout);
+            p.formLayout = ftk::FormLayout::create(context, layout);
+            p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
 
-            p.lookLayout = ftk::HorizontalLayout::create(context, layout);
+            p.lutWidget = LUTWidget::create(context, colorModel);
+            p.formLayout->addRow("LUT:", p.lutWidget);
+
+            p.lookLayout = ftk::HorizontalLayout::create(context);
+            p.lookLayout->setHStretch(ftk::Stretch::Expanding);
             p.lookLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            ftk::Label::create(context, "OCIO look:", p.lookLayout);
+            p.formLayout->addRow("OCIO look:", p.lookLayout);
             p.lookComboBox = ftk::ComboBox::create(context, p.lookLayout);
             p.lookComboBox->setElide(0, ftk::ElideMode::Middle);
             p.lookComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.lookComboBox->setVAlign(ftk::VAlign::Center);
             ftk::setScreenshotTag(p.lookComboBox, "Color.Look.OCIO");
             p.lookMenuButton = createMenuButton(context, p.lookLayout);
             ftk::setScreenshotTag(p.lookMenuButton, "Color.Look.OCIOMenu");
@@ -772,9 +782,13 @@ namespace djv
             p.addLUTButton->setVisible(!p.data.enabled && lut.fileName.empty());
             p.addLookButton->setVisible(p.data.enabled && 0 == p.data.lookIndex);
             p.addLookButton->setEnabled(p.data.looks.size() > 1);
-            p.lutWidget->setVisible(
+            const bool lutVisible =
                 !lut.fileName.empty() &&
-                !models::isCalibration(p.colorModel->getOCIOOptions(), lut));
+                !models::isCalibration(p.colorModel->getOCIOOptions(), lut);
+            const bool lookVisible = p.data.enabled && p.data.lookIndex > 0;
+            p.formLayout->setRowVisible(p.lutWidget, lutVisible);
+            p.formLayout->setRowVisible(p.lookLayout, lookVisible);
+            p.formLayout->setVisible(lutVisible || lookVisible);
             if (!p.data.looks.empty())
             {
                 p.lookComboBox->setItems(std::vector<std::string>(
@@ -785,7 +799,6 @@ namespace djv
             {
                 p.lookComboBox->setCurrentIndex(static_cast<int>(p.data.lookIndex) - 1);
             }
-            p.lookLayout->setVisible(p.data.enabled && p.data.lookIndex > 0);
         }
 
         void LookWidget::_showAddMenu()
@@ -1095,6 +1108,7 @@ namespace djv
             std::shared_ptr<ftk::ComboBox> displayComboBox;
             std::shared_ptr<ftk::ComboBox> viewComboBox;
             std::shared_ptr<LUTWidget> lutWidget;
+            std::shared_ptr<ftk::FormLayout> formLayout;
             std::shared_ptr<ftk::ToolButton> addButton;
 
             std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutObserver;
@@ -1126,11 +1140,12 @@ namespace djv
             _setWidget(layout);
             layout->setMarginRole(ftk::SizeRole::Margin);
             layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            auto formLayout = ftk::FormLayout::create(context, layout);
-            formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            formLayout->addRow("Display:", p.displayComboBox);
-            formLayout->addRow("View:", p.viewComboBox);
-            p.lutWidget = LUTWidget::create(context, colorModel, layout);
+            p.formLayout = ftk::FormLayout::create(context, layout);
+            p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.formLayout->addRow("Display:", p.displayComboBox);
+            p.formLayout->addRow("View:", p.viewComboBox);
+            p.lutWidget = LUTWidget::create(context, colorModel);
+            p.formLayout->addRow("Calibration:", p.lutWidget);
             p.addButton = createAddButton(
                 context,
                 "Add Calibration LUT",
@@ -1145,7 +1160,7 @@ namespace djv
                     FTK_P();
                     const bool calibration = models::isCalibration(
                         p.colorModel->getOCIOOptions(), value);
-                    p.lutWidget->setVisible(calibration);
+                    p.formLayout->setRowVisible(p.lutWidget, calibration);
                     p.addButton->setVisible(!calibration);
                     // There is one LUT, here or for the look.
                     p.addButton->setEnabled(value.fileName.empty());
@@ -1163,7 +1178,7 @@ namespace djv
                     const bool calibration = models::isCalibration(
                         p.colorModel->getOCIOOptions(),
                         p.colorModel->getLUTOptions());
-                    p.lutWidget->setVisible(calibration);
+                    p.formLayout->setRowVisible(p.lutWidget, calibration);
                     p.addButton->setVisible(!calibration);
                 });
 
