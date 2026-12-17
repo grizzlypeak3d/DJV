@@ -26,8 +26,10 @@
 
 #include <ftk/GL/Util.h>
 #include <ftk/GL/Window.h>
+#if defined(FTK_GPU)
 #include <ftk/GPU/System.h>
 #include <ftk/GPU/Texture.h>
+#endif // FTK_GPU
 #include <ftk/UI/Settings.h>
 #include <ftk/Core/CmdLine.h>
 #include <ftk/Core/Format.h>
@@ -957,9 +959,13 @@ namespace djv
                 {
                     return;
                 }
+#if defined(FTK_GPU)
                 const int max = ftk::gpu::isEnabled() ?
                     ftk::gpu::getMaxTextureSize() :
                     ftk::gl::getMaxTextureSize();
+#else // FTK_GPU
+                const int max = ftk::gl::getMaxTextureSize();
+#endif // FTK_GPU
                 for (const auto& video : info.video)
                 {
                     if (std::max(video.size.w, video.size.h) > max)
