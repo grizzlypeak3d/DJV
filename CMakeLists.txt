@@ -132,6 +132,16 @@ elseif(APPLE)
 else()
     set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
+# The path above is from a directory beside the libraries' own. Theirs can be
+# further down, as Debian's lib/x86_64-linux-gnu is, and then they find each
+# other from where they are.
+if(CMAKE_INSTALL_LIBDIR MATCHES "/")
+    if(APPLE)
+        list(APPEND CMAKE_INSTALL_RPATH "@loader_path")
+    elseif(UNIX)
+        list(APPEND CMAKE_INSTALL_RPATH "$ORIGIN")
+    endif()
+endif()
 if(NOT WIN32)
     # The freshly built libraries have to come before the installed
     # copies, or a binary run from the build tree quietly loads the
