@@ -13,7 +13,8 @@ that is, so the tool can be read without opening anything:
 
 - **OCIO** — The OpenColorIO configuration, and whether color management is on.
 - **Input** — The color space the file is in.
-- **Look** — A LUT or CDL, and an OpenColorIO look.
+- **Look** — A LUT or CDL, or with OpenColorIO on, one of the configuration's
+  looks.
 - **Adjust** — Adjustments made for viewing, such as the exposure.
 - **Display** — The display and view, and a LUT that calibrates the display.
 
@@ -84,8 +85,8 @@ timeline included, in the **Messages** tool.
 
 ![Look](assets/color-look.svg)
 
-**Add** adds a LUT or CDL file, or one of the configuration's looks. The check
-box turns the LUT off and on, and the three dots at the end of a row have the
+Without OpenColorIO the look is a LUT or CDL file, from **Add LUT**. The check
+box turns the LUT off and on, and the three dots at the end of the row have the
 rest:
 
 - **Inverse** — Apply the LUT backwards. An ICC monitor profile reads from the
@@ -99,6 +100,10 @@ arrows go through them. **Color > Previous LUT** and **Color > Next LUT** do the
 same with the tool closed; they can be given shortcuts in the **Settings** tool.
 
 **Color > Enable LUT** (<kbd>Ctrl+K</kbd>) turns the LUT on and off.
+
+With OpenColorIO on, the look is one of the configuration's, from **Add OCIO
+Look**. A LUT that was already chosen stays, applied before the input color
+space.
 
 ### Supported LUT formats
 

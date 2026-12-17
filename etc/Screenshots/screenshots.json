@@ -924,13 +924,6 @@
           "open": "etc/SampleData/BART_2021-02-07.#.jpg"
         },
         {
-          "command": "Color/OCIO",
-          "args": {
-            "value": true,
-            "look": "ACES 1.3 Reference Gamut Compression"
-          }
-        },
-        {
           "command": "Color/LUT",
           "args": {
             "fileName": "tests/capture/luts/Warm.cc",
@@ -960,14 +953,6 @@
         {
           "id": "Color.LUT.Menu",
           "caption": "The LUT's menu"
-        },
-        {
-          "id": "Color.Look.OCIO",
-          "caption": "OpenColorIO look"
-        },
-        {
-          "id": "Color.Look.Add",
-          "caption": "Add to the look"
         }
       ],
       "layout": "columns"

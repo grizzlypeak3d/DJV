@@ -833,8 +833,12 @@
       "window": { "w": 1000, "h": 900, "splitter2": 0.5 },
       "setup": [
         { "open": "etc/SampleData/ColorPattern.png" },
-        { "command": "Color/LUT", "args": { "fileName": "tests/capture/luts/Warm.cc", "order": "Post-Config" } },
         { "tool": "Color", "expand": true },
+        { "expect": "Color.Look.AddLUT", "visible": true },
+        { "expect": "Color.Look.AddOCIO", "visible": false },
+        { "command": "Color/LUT", "args": { "fileName": "tests/capture/luts/Warm.cc", "order": "Post-Config" } },
+        { "wait": 0.2 },
+        { "expect": "Color.Look.AddLUT", "visible": false },
         { "expect": "Color.OCIO.Value", "text": "Off" },
         { "expect": "Color.Input", "visible": false },
         { "expect": "Color.Display", "visible": false },
@@ -850,12 +854,19 @@
         { "wait": 0.2 },
         { "expect": "Color.Input", "visible": true },
         { "expect": "Color.Look.Value", "text": "None" },
+        { "expect": "Color.Look.AddLUT", "visible": false },
+        { "expect": "Color.Look.AddOCIO", "visible": true },
+        { "expect": "Color.Look.AddOCIO", "enabled": true },
         { "expect": "Color.Display.Value", "contains": ", Warm.cc" },
         { "expect": "Color.Display.Add", "visible": false },
         { "command": "Color/LUT", "args": { "order": "Pre-Config" } },
         { "expect": "Color.Look.Value", "text": "Warm.cc" },
+        { "expect": "Color.LUT.File", "text": "Warm.cc" },
         { "expect": "Color.Display.Add", "visible": true },
-        { "expect": "Color.Display.Add", "enabled": false }
+        { "expect": "Color.Display.Add", "enabled": false },
+        { "command": "Color/OCIO", "args": { "look": "ACES 1.3 Reference Gamut Compression" } },
+        { "wait": 0.2 },
+        { "expect": "Color.Look.AddOCIO", "visible": false }
       ]
     },
     {

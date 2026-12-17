@@ -52,7 +52,7 @@
 <p>Locations: <strong>Tools</strong> menu, <strong>Tools</strong> toolbar</p>
 <p>Open it with <strong>Tools &gt; Color</strong> (<kbd>F4</kbd>).</p>
 <p>Each section is one part of what is done to the picture, and its title says what that is, so the tool can be read without opening anything:</p>
-<ul><li><strong>OCIO</strong> — The OpenColorIO configuration, and whether color management is on.</li><li><strong>Input</strong> — The color space the file is in.</li><li><strong>Look</strong> — A LUT or CDL, and an OpenColorIO look.</li><li><strong>Adjust</strong> — Adjustments made for viewing, such as the exposure.</li><li><strong>Display</strong> — The display and view, and a LUT that calibrates the display.</li></ul>
+<ul><li><strong>OCIO</strong> — The OpenColorIO configuration, and whether color management is on.</li><li><strong>Input</strong> — The color space the file is in.</li><li><strong>Look</strong> — A LUT or CDL, or with OpenColorIO on, one of the configuration's looks.</li><li><strong>Adjust</strong> — Adjustments made for viewing, such as the exposure.</li><li><strong>Display</strong> — The display and view, and a LUT that calibrates the display.</li></ul>
 <p><strong>Input</strong> and <strong>Display</strong> are there when OpenColorIO is on. For a timeline they are the current clip's, changing as it plays.</p>
 <div class="note">When any of the color controls are active, a status bar indicator is shown as a reminder.</div>
 <p><strong>Color &gt; Enable Color</strong> toggles all of the color settings. <strong>Color &gt; Reset Color</strong> and the <strong>Reset</strong> button at the bottom of the tool reset the color settings.</p>
@@ -72,10 +72,11 @@
 <p><strong>Extensions</strong> assigns a color space to a file name extension.</p>
 <h2 id="look">Look</h2>
 <p><img src="assets/color-look.svg" alt="Look"></p>
-<p><strong>Add</strong> adds a LUT or CDL file, or one of the configuration's looks. The check box turns the LUT off and on, and the three dots at the end of a row have the rest:</p>
+<p>Without OpenColorIO the look is a LUT or CDL file, from <strong>Add LUT</strong>. The check box turns the LUT off and on, and the three dots at the end of the row have the rest:</p>
 <ul><li><strong>Inverse</strong> — Apply the LUT backwards. An ICC monitor profile reads from the monitor's code values, so correcting the display with one takes the inverse.</li><li><strong>Choose File</strong> — Choose a LUT from another folder.</li><li><strong>Remove</strong> — Take it away.</li></ul>
 <p>The LUT's name is a list of the LUTs in the same folder. Choosing another shows it straight away, and with the keyboard the <kbd>Up</kbd> and <kbd>Down</kbd> arrows go through them. <strong>Color &gt; Previous LUT</strong> and <strong>Color &gt; Next LUT</strong> do the same with the tool closed; they can be given shortcuts in the <strong>Settings</strong> tool.</p>
 <p><strong>Color &gt; Enable LUT</strong> (<kbd>Ctrl+K</kbd>) turns the LUT on and off.</p>
+<p>With OpenColorIO on, the look is one of the configuration's, from <strong>Add OCIO Look</strong>. A LUT that was already chosen stays, applied before the input color space.</p>
 <h3 id="supported-lut-formats">Supported LUT formats</h3>
 <p>The following LUT formats are supported:</p>
 <ul><li>flame: .3dl</li><li>lustre: .3dl</li><li>ColorCorrection: .cc</li><li>ColorCorrectionCollection: .ccc</li><li>ColorDecisionList: .cdl</li><li>Academy/ASC Common LUT Format: .clf</li><li>Color Transform Format: .ctf</li><li>cinespace: .csp</li><li>Discreet 1D LUT: .lut</li><li>houdini: .lut</li><li>International Color Consortium profile: .icc</li><li>Image Color Matching profile: .icm</li><li>ICC profile: .pf</li><li>iridas_cube: .cube</li><li>iridas_itx: .itx</li><li>iridas_look: .look</li><li>pandora_mga: .mga</li><li>pandora_m3d: .m3d</li><li>resolve_cube: .cube</li><li>spi1d: .spi1d</li><li>spi3d: .spi3d</li><li>spimtx: .spimtx</li><li>truelight: .cub</li><li>nukevf: .vf</li></ul>

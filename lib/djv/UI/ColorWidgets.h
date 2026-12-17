@@ -121,8 +121,8 @@ namespace djv
             FTK_PRIVATE();
         };
 
-        //! The look: the LUT and the OpenColorIO look, which are added and
-        //! removed.
+        //! The look: a LUT, or with OpenColorIO on, one of the
+        //! configuration's looks.
         class DJV_UI_API_TYPE LookWidget : public ftk::IContainer
         {
             FTK_NON_COPYABLE(LookWidget);

@@ -91,7 +91,7 @@ display with one takes the inverse.
 
 ## Color/LUTAdd
 
-Add a LUT, or a CDL, to the look. It is applied before the adjustments.
+Choose a LUT or a CDL for the look. It is applied before the adjustments.
 
 Supported LUT formats:
 
@@ -99,7 +99,7 @@ Supported LUT formats:
 
 ## Color/LookAdd
 
-Add a LUT or an OpenColorIO look.
+Add one of the configuration's looks.
 
 ## Color/CalibrationAdd
 

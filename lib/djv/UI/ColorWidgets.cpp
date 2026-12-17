@@ -621,7 +621,8 @@ namespace djv
             std::shared_ptr<ftk::ComboBox> lookComboBox;
             std::shared_ptr<ftk::ToolButton> lookMenuButton;
             std::shared_ptr<ftk::HorizontalLayout> lookLayout;
-            std::shared_ptr<ftk::ToolButton> addButton;
+            std::shared_ptr<ftk::ToolButton> addLUTButton;
+            std::shared_ptr<ftk::ToolButton> addLookButton;
             std::shared_ptr<ftk::Menu> menu;
 
             std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutObserver;
@@ -657,8 +658,20 @@ namespace djv
             p.lookMenuButton = createMenuButton(context, p.lookLayout);
             ftk::setScreenshotTag(p.lookMenuButton, "Color.Look.OCIOMenu");
 
-            p.addButton = createAddButton(context, "Add", tooltip("Color/LookAdd"), layout);
-            ftk::setScreenshotTag(p.addButton, "Color.Look.Add");
+            // The look is a LUT, or with OpenColorIO on, one of the
+            // configuration's.
+            p.addLUTButton = createAddButton(
+                context,
+                "Add LUT",
+                ftk::Format(tooltip("Color/LUTAdd")).arg(getLUTFormats()),
+                layout);
+            ftk::setScreenshotTag(p.addLUTButton, "Color.Look.AddLUT");
+            p.addLookButton = createAddButton(
+                context,
+                "Add OCIO Look",
+                tooltip("Color/LookAdd"),
+                layout);
+            ftk::setScreenshotTag(p.addLookButton, "Color.Look.AddOCIO");
 
             p.lutObserver = ftk::Observer<tl::LUTOptions>::create(
                 colorModel->observeLUTOptions(),
@@ -700,7 +713,19 @@ namespace djv
                     }
                 });
 
-            p.addButton->setPressedCallback(
+            p.addLUTButton->setClickedCallback(
+                [this]
+                {
+                    if (auto context = getContext())
+                    {
+                        chooseLUT(
+                            context,
+                            getWindow(),
+                            _p->colorModel,
+                            tl::LUTOrder::PreConfig);
+                    }
+                });
+            p.addLookButton->setPressedCallback(
                 [this]
                 {
                     _showAddMenu();
@@ -728,7 +753,13 @@ namespace djv
         void LookWidget::_widgetUpdate()
         {
             FTK_P();
+            // A LUT before the configuration is not offered, but it is shown
+            // when there is one: from settings, a review, or the command
+            // line, or chosen before OpenColorIO was turned on.
             const auto& lut = p.colorModel->getLUTOptions();
+            p.addLUTButton->setVisible(!p.data.enabled && lut.fileName.empty());
+            p.addLookButton->setVisible(p.data.enabled && 0 == p.data.lookIndex);
+            p.addLookButton->setEnabled(p.data.looks.size() > 1);
             p.lutWidget->setVisible(
                 !lut.fileName.empty() &&
                 !models::isCalibration(p.colorModel->getOCIOOptions(), lut));
@@ -752,39 +783,18 @@ namespace djv
             if (!context)
                 return;
             p.menu = ftk::Menu::create(context);
-            auto lut = ftk::Action::create(
-                "LUT or CDL File...",
-                [this]
-                {
-                    if (auto context = getContext())
-                    {
-                        chooseLUT(
-                            context,
-                            getWindow(),
-                            _p->colorModel,
-                            tl::LUTOrder::PreConfig);
-                    }
-                });
-            lut->setTooltip(ftk::Format(tooltip("Color/LUTAdd")).arg(getLUTFormats()));
-            p.menu->addAction(lut);
-            // There is one LUT, here or for the display.
-            p.menu->setEnabled(lut, p.colorModel->getLUTOptions().fileName.empty());
-            auto looks = p.menu->addSubMenu("OCIO Look");
             auto ocioModel = p.ocioModel;
             for (size_t i = 1; i < p.data.looks.size(); ++i)
             {
                 const int index = static_cast<int>(i);
-                looks->addAction(ftk::Action::create(
+                p.menu->addAction(ftk::Action::create(
                     p.data.looks[i],
                     [ocioModel, index]
                     {
                         ocioModel->setLookIndex(index);
                     }));
             }
-            p.menu->setSubMenuEnabled(
-                looks,
-                p.data.enabled && p.data.looks.size() > 1 && 0 == p.data.lookIndex);
-            p.menu->open(getWindow(), p.addButton->getGeometry());
+            p.menu->open(getWindow(), p.addLookButton->getGeometry());
         }
 
         struct AdjustWidget::Private
