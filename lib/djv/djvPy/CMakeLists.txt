@@ -37,7 +37,7 @@ configure_file(__main__.py ${DJV_PYTHON_PACKAGE_DIR}/__main__.py COPYONLY)
 # a wheel, where tlRender's and feather-tk's libraries are in the packages
 # beside it (DJV_INSTALL_RPATH_EXTRA, relative to lib).
 file(RELATIVE_PATH DJV_PYTHON_LIB_RPATH
-    /prefix/${DJV_PYTHON_INSTALL_DIR} /prefix/lib)
+    /prefix/${DJV_PYTHON_INSTALL_DIR} /prefix/${CMAKE_INSTALL_LIBDIR})
 set(RPATH_ORIGIN)
 if(APPLE)
     set(RPATH_ORIGIN "@loader_path")
@@ -48,10 +48,34 @@ if(RPATH_ORIGIN)
     set(RPATHS "${RPATH_ORIGIN}/${DJV_PYTHON_LIB_RPATH}")
     foreach(path ${DJV_INSTALL_RPATH_EXTRA})
         file(RELATIVE_PATH path_from_module
-            /prefix/${DJV_PYTHON_INSTALL_DIR} /prefix/lib/${path})
+            /prefix/${DJV_PYTHON_INSTALL_DIR} /prefix/${CMAKE_INSTALL_LIBDIR}/${path})
         list(APPEND RPATHS "${RPATH_ORIGIN}/${path_from_module}")
     endforeach()
     set_target_properties(_djv PROPERTIES INSTALL_RPATH "${RPATHS}")
+endif()
+
+install(TARGETS _djv
+    LIBRARY DESTINATION ${DJV_PYTHON_INSTALL_DIR}
+    RUNTIME DESTINATION ${DJV_PYTHON_INSTALL_DIR})
+install(
+    FILES
+        __init__.py
+        __main__.py
+    DESTINATION ${DJV_PYTHON_INSTALL_DIR})
+
+# Installed on every platform: the launcher runs it from here, and it is the
+# worked example the documentation points at.
+if(NOT SKBUILD)
+    install(
+        DIRECTORY ${PROJECT_SOURCE_DIR}/examples/python
+        DESTINATION examples)
+endif()
+
+# A cross build has no stubs: writing them imports the module, which the
+# machine doing the building cannot run. Nor the launchers, which name its
+# interpreter.
+if(CMAKE_CROSSCOMPILING)
+    return()
 endif()
 
 # Type stubs: the signatures of a compiled module in a form editors and
@@ -171,22 +195,17 @@ add_custom_command(
         ${DJV_PYTHON_PACKAGE_DIR}/_djv/ui.pyi
         ${DJV_PYTHON_PACKAGE_DIR}/_djv/app.pyi)
 
-install(TARGETS _djv
-    LIBRARY DESTINATION ${DJV_PYTHON_INSTALL_DIR}
-    RUNTIME DESTINATION ${DJV_PYTHON_INSTALL_DIR})
 install(
-    FILES
-        __init__.py
-        __main__.py
-        ${DJV_PYTHON_PACKAGE_DIR}/py.typed
+    FILES ${DJV_PYTHON_PACKAGE_DIR}/py.typed
     DESTINATION ${DJV_PYTHON_INSTALL_DIR})
 install(
     DIRECTORY ${DJV_PYTHON_PACKAGE_DIR}/_djv
     DESTINATION ${DJV_PYTHON_INSTALL_DIR})
 
-# The rest is for a source build: a wheel runs the C++ application with the
+# The rest is for a build of everything from source, since the launchers name
+# the modules built beside this one. A wheel runs the C++ application with the
 # djv command, and its bindings are imported from where pip put them.
-if(SKBUILD)
+if(DJV_TLRENDER_PACKAGE)
     return()
 endif()
 
@@ -303,9 +322,3 @@ exec \"${Python_EXECUTABLE}\" \"$dir/../examples/python/main.py\" \"$@\"
         DESTINATION bin
         RENAME djv-python)
 endif()
-
-# Installed on every platform: the launcher runs it from here, and it is the
-# worked example the documentation points at.
-install(
-    DIRECTORY ${PROJECT_SOURCE_DIR}/examples/python
-    DESTINATION examples)

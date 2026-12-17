@@ -17,6 +17,10 @@ Fixes:
   frames a second played too fast, with empty frames (#992).
 * Fix for GIFs read at the rate of their first frames: a GIF exported at 24
   frames a second was read at 25 (#998).
+* Fix for CMAKE_INSTALL_LIBDIR being ignored: the libraries were always
+  installed to lib (#1003).
+* Fix for cross-compiling with Python, and against an installed feather-tk
+  and tlRender (#1004).
 
 ## 3.8.0
 

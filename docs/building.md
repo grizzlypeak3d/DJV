@@ -267,3 +267,12 @@ What differs from the super build:
   not open.
 - The codecs are whatever the distribution's FFmpeg carries, rather than the
   packages' minimal set.
+
+For packaging, with the same options in feather-tk and tlRender:
+
+- `CMAKE_INSTALL_LIBDIR` is the directory the libraries and the CMake packages
+  are installed to, `lib` unless it is given.
+- `ftk_RESOURCE` is the path of an `ftk-resource` executable that runs on the
+  machine doing the building, for cross-compiling. It is built from
+  `bin/ftk-resource` in feather-tk. The Python type stubs are left out of a
+  cross build.

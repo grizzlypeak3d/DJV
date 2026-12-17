@@ -110,13 +110,13 @@ set_target_properties(djvModels PROPERTIES PUBLIC_HEADER "${HEADERS}")
 install(
     TARGETS djvModels
     EXPORT djvModelsTargets
-    ARCHIVE DESTINATION lib COMPONENT dev
-    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION bin
     PUBLIC_HEADER DESTINATION include/djv/Models COMPONENT dev)
 install(
     EXPORT djvModelsTargets
     FILE djvModelsTargets.cmake
-    DESTINATION "lib/cmake/djv"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/djv"
     NAMESPACE djv::
     COMPONENT dev)

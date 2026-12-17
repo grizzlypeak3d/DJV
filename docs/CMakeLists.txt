@@ -184,7 +184,7 @@ endif()
 # The Python API reference: the modules' type stubs, with the headers'
 # descriptions in them, copied into docs/python from a build with the
 # bindings, and the check that they are current (see pythonstubs.py).
-if(DJV_PYTHON AND Python3_Interpreter_FOUND)
+if(TARGET _djv_stub AND Python3_Interpreter_FOUND)
     set(DJV_DOCS_STUB_SEARCH
         ${CMAKE_BINARY_DIR}/python
         ${CMAKE_INSTALL_PREFIX}/python
