@@ -25,6 +25,9 @@ Changes:
   through them. Color > Previous LUT and Next LUT do the same (#694).
 * Color adjustments are added one at a time.
 * The Color tool has tabs, to switch between different settings.
+* With OpenColorIO on, a Pre-Config LUT and the negative are applied to the
+  picture as it came, before its input color space. The negative leaves
+  what is transparent as it is.
 * Every tool fits in a panel 280 points wide.
 * A sequence export can write the markers' frames alone, a still for each
   marker (#1001).
