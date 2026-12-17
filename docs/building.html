@@ -141,6 +141,8 @@ git -C DJV submodule update --init --recursive</code></pre>
 sh DJV/etc/Linux/build-system.sh DJV Release</code></pre>
 <p>What differs from the super build:</p>
 <ul><li>The distribution's OpenTimelineIO is 0.18.1. Markers carry an RGBA color from 0.19, so a review saved by this build writes marker colors as the default named color, and reads named colors.</li><li>The super build patches FFmpeg so that media past 2 GB inside an OTIOZ bundle can be read; the distribution's FFmpeg is unpatched, and such an entry does not open.</li><li>The codecs are whatever the distribution's FFmpeg carries, rather than the packages' minimal set.</li></ul>
+<p>For packaging, with the same options in feather-tk and tlRender:</p>
+<ul><li><code>CMAKE_INSTALL_LIBDIR</code> is the directory the libraries and the CMake packages are installed to, <code>lib</code> unless it is given.</li><li><code>ftk_RESOURCE</code> is the path of an <code>ftk-resource</code> executable that runs on the machine doing the building, for cross-compiling. It is built from <code>bin/ftk-resource</code> in feather-tk. The Python type stubs are left out of a cross build.</li></ul>
 </main>
 </body>
 </html>

@@ -108,6 +108,17 @@ if(APPLE)
     set(CMAKE_FIND_FRAMEWORK LAST)
 endif()
 
+# Where the libraries go, relative to the install prefix: a packager names
+# another directory with CMAKE_INSTALL_LIBDIR. Not the default of CMake's
+# GNUInstallDirs, which is lib64 on some Linux distributions: the super build
+# and the wheels use lib everywhere.
+if(NOT CMAKE_INSTALL_LIBDIR)
+    set(CMAKE_INSTALL_LIBDIR lib)
+elseif(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
+    file(RELATIVE_PATH CMAKE_INSTALL_LIBDIR
+        "${CMAKE_INSTALL_PREFIX}" "${CMAKE_INSTALL_LIBDIR}")
+endif()
+
 if(WIN32)
 elseif(APPLE)
     # Only the bundle keeps the libraries in Frameworks; the zip and a
@@ -116,10 +127,10 @@ elseif(APPLE)
     if(DJV_MACOS_PACKAGE)
         set(CMAKE_INSTALL_RPATH "@executable_path/../Frameworks")
     else()
-        set(CMAKE_INSTALL_RPATH "@executable_path/../lib")
+        set(CMAKE_INSTALL_RPATH "@executable_path/../${CMAKE_INSTALL_LIBDIR}")
     endif()
 else()
-    set(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
+    set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
 if(NOT WIN32)
     # The freshly built libraries have to come before the installed
@@ -142,7 +153,7 @@ endif()
 # from the library rather than the executable.
 if(DJV_INSTALL_RPATH_EXTRA)
     if(APPLE)
-        set(CMAKE_INSTALL_RPATH "@loader_path/../lib")
+        set(CMAKE_INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
         foreach(path ${DJV_INSTALL_RPATH_EXTRA})
             list(APPEND CMAKE_INSTALL_RPATH "@loader_path/${path}")
         endforeach()
@@ -227,8 +238,11 @@ if(DJV_TLRENDER_PACKAGE)
     find_package(tlRender REQUIRED)
     # The resource tool is the feather-tk package's imported target; the
     # name ftk_icon_resources() falls back on is the one inside feather-tk's
-    # own tree.
-    set(ftk_RESOURCE_COMMAND ftk::ftk-resource)
+    # own tree. A cross build cannot run it, and names a native one with
+    # ftk_RESOURCE, which the function uses.
+    if(NOT ftk_RESOURCE)
+        set(ftk_RESOURCE_COMMAND ftk::ftk-resource)
+    endif()
     if(DJV_PYTHON)
         # feather-tk builds this library when it is added with tlRender; an
         # installed one leaves it to us. Built the same way, since the
@@ -293,11 +307,11 @@ set(INCLUDE_INSTALL_DIR include/djv)
 configure_package_config_file(
     djvConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/djvConfig.cmake
-    INSTALL_DESTINATION lib/cmake/djv
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/djv
     PATH_VARS INCLUDE_INSTALL_DIR)
 install(
     FILES ${CMAKE_CURRENT_BINARY_DIR}/djvConfig.cmake
-    DESTINATION lib/cmake/djv
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/djv
     COMPONENT dev)
 
 #-------------------------------------------------------------------------------

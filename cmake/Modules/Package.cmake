@@ -213,7 +213,7 @@ elseif(APPLE)
         else()
             djv_install_dep(
                 DIRECTORY ${CMAKE_INSTALL_PREFIX}/lib/usd
-                DESTINATION lib)
+                DESTINATION ${CMAKE_INSTALL_LIBDIR})
             djv_install_dep(
                 DIRECTORY ${CMAKE_INSTALL_PREFIX}/plugin
                 DESTINATION ".")
@@ -233,7 +233,7 @@ elseif(APPLE)
             COMPONENT bundle
             EXCLUDE_FROM_ALL)
     else()
-        djv_install_dep(FILES ${INSTALL_DYLIBS} DESTINATION lib)
+        djv_install_dep(FILES ${INSTALL_DYLIBS} DESTINATION ${CMAKE_INSTALL_LIBDIR})
     endif()
 
     if(DJV_MACOS_PACKAGE)
@@ -298,9 +298,9 @@ else()
     if(TLRENDER_USD)
         file(GLOB MATERIALX_LIBS
             "${CMAKE_INSTALL_PREFIX}/lib/libMaterialX*.so*")
-        include(GNUInstallDirs)
+        # In lib64 on some distributions, by the default of its own build.
         file(GLOB TBB_LIBS
-            "${CMAKE_INSTALL_FULL_LIBDIR}/libtbb*.so*"
+            "${CMAKE_INSTALL_PREFIX}/lib64/libtbb*.so*"
             "${CMAKE_INSTALL_PREFIX}/lib/libtbb*.so*")
         file(GLOB OSD_LIBS
             "${CMAKE_INSTALL_PREFIX}/lib/libosd*.so*")
@@ -310,13 +310,13 @@ else()
 
         djv_install_dep(
             DIRECTORY ${CMAKE_INSTALL_PREFIX}/lib/usd
-            DESTINATION lib)
+            DESTINATION ${CMAKE_INSTALL_LIBDIR})
         djv_install_dep(
             DIRECTORY ${CMAKE_INSTALL_PREFIX}/plugin
             DESTINATION ".")
     endif()
     
-    djv_install_dep(FILES ${INSTALL_LIBS} DESTINATION lib)
+    djv_install_dep(FILES ${INSTALL_LIBS} DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
 endif()
 

@@ -15,7 +15,7 @@ set_target_properties(djvC PROPERTIES PUBLIC_HEADER "${HEADERS}")
 # so the packages leave it out.
 install(
     TARGETS djvC
-    ARCHIVE DESTINATION lib COMPONENT dev
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT dev
     PUBLIC_HEADER DESTINATION include/djv/C COMPONENT dev)
 install(
     FILES module.modulemap
