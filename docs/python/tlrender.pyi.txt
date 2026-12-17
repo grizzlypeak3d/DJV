@@ -1607,6 +1607,21 @@ def to_json(arg: LUTOptions, /) -> str:
     """
 
 @overload
+def to_json(arg: LookItem, /) -> str:
+    """Serialize a path.
+
+    The frames a path covers are its own state rather than part of its name, so
+    a path written as its name alone comes back naming one file. This writes
+    them beside it, as data: a sequence has a run for each hole in it, with a
+    step as well as a range, and a name made to carry all of that would have to
+    be parsed back out again.
+
+    A path whose name already says what it covers -- a single file, or one
+    frame -- is written as that name, so the ordinary case reads and writes as
+    it always did.
+    """
+
+@overload
 def to_json(arg: CompareOptions, /) -> str:
     """Serialize a path.
 
@@ -1759,6 +1774,10 @@ def from_json(arg0: str, arg1: OCIOOptions, /) -> None:
 
 @overload
 def from_json(arg0: str, arg1: LUTOptions, /) -> None:
+    """Convert from JSON, given as a string, into the given value."""
+
+@overload
+def from_json(arg0: str, arg1: LookItem, /) -> None:
     """Convert from JSON, given as a string, into the given value."""
 
 @overload
@@ -1984,6 +2003,122 @@ class ObservableLUTOptions(IObservableLUTOptions):
 
     def get(self) -> LUTOptions:
         """Get the value."""
+
+class LookItem:
+    """One file of a look: a LUT, or a CDL. A look is a list of them, applied
+    in order to the picture as it comes in, ahead of the color corrections and
+    the display; see IRender::setLook().
+    """
+    def __init__(self) -> None: ...
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the file is applied."""
+
+    @enabled.setter
+    def enabled(self, arg: bool, /) -> None: ...
+
+    @property
+    def fileName(self) -> str:
+        """The file, in any of the formats getLUTFormatNames() lists."""
+
+    @fileName.setter
+    def fileName(self, arg: str, /) -> None: ...
+
+    @property
+    def direction(self) -> LUTDirection:
+        """The direction the file is applied in."""
+
+    @direction.setter
+    def direction(self, arg: LUTDirection, /) -> None: ...
+
+    @property
+    def colorSpace(self) -> str:
+        """The color space the file is applied in, by name in the OpenColorIO
+        configuration; empty for the picture's own. Nothing without color
+        management.
+        """
+
+    @colorSpace.setter
+    def colorSpace(self, arg: str, /) -> None: ...
+
+    def __eq__(self, arg: LookItem, /) -> bool: ...
+
+    def __ne__(self, arg: LookItem, /) -> bool: ...
+
+class LookItemListObserver:
+    """List observer."""
+    def __init__(self, observableList: IObservableLookItemList, callback: Callable[[Sequence[LookItem]], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
+
+class IObservableLookItemList:
+    """Base class for observable lists."""
+    pass
+
+class ObservableLookItemList(IObservableLookItemList):
+    """Observable list."""
+    def __init__(self, arg: Sequence[LookItem], /) -> None: ...
+
+    def setAlways(self, arg: Sequence[LookItem], /) -> None:
+        """Set the list."""
+
+    def setIfChanged(self, arg: Sequence[LookItem], /) -> bool:
+        """Set the list only if it has changed."""
+
+    def clear(self) -> None:
+        """Clear the list."""
+
+    def setItem(self, index: int, value: LookItem) -> None:
+        """Set an item."""
+
+    def setItemOnlyIfChanged(self, index: int, value: LookItem) -> bool:
+        """Set an item only if it has changed."""
+
+    @overload
+    def pushBack(self, arg: LookItem, /) -> None:
+        """Append an item.
+
+        Append a range of items.
+        """
+
+    @overload
+    def pushBack(self, arg: Sequence[LookItem], /) -> None:
+        """Append an item.
+
+        Append a range of items.
+        """
+
+    def insertItem(self, index: int, value: LookItem) -> None:
+        """Insert an item."""
+
+    def insertItems(self, index: int, list: Sequence[LookItem]) -> None:
+        """Insert a range of items."""
+
+    def removeItem(self, index: int) -> None:
+        """Remove an item."""
+
+    def removeItems(self, start: int, end: int) -> None:
+        """Remove a range of items."""
+
+    def replaceItems(self, start: int, end: int, list: Sequence[LookItem]) -> None:
+        """Replace a range of items."""
+
+    def get(self) -> list[LookItem]:
+        """Get the list."""
+
+    def getSize(self) -> int:
+        """Get the list size."""
+
+    def isEmpty(self) -> bool:
+        """Get whether the list is empty."""
+
+    def getItem(self, arg: int, /) -> LookItem:
+        """Get a list item."""
+
+    def contains(self, arg: LookItem, /) -> bool:
+        """Does the list contain the given item?"""
+
+    def indexOf(self, arg: LookItem, /) -> int:
+        """Get the index of the given item."""
 
 def getLUTFormatNames() -> list[str]:
     """Get the list of LUT format names."""
@@ -4523,6 +4658,11 @@ class OffscreenRender:
 
     def setLUTOptions(self, options: LUTOptions) -> None:
         """Set the LUT options."""
+
+    def setLook(self, look: Sequence[LookItem]) -> None:
+        """
+        Set the look: LUT and CDL files applied in order to the picture as it comes in, ahead of its input color space's conversion.
+        """
 
     @property
     def cacheByteCount(self) -> int:

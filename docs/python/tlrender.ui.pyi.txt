@@ -317,6 +317,13 @@ class DisplayOptions:
     @lut.setter
     def lut(self, arg: tlrender._tlrender.LUTOptions, /) -> None: ...
 
+    @property
+    def look(self) -> list[tlrender._tlrender.LookItem]:
+        """The look thumbnails are colored with; see IRender::setLook()."""
+
+    @look.setter
+    def look(self, arg: Sequence[tlrender._tlrender.LookItem], /) -> None: ...
+
     def __eq__(self, arg: DisplayOptions, /) -> bool: ...
 
     def __ne__(self, arg: DisplayOptions, /) -> bool: ...
@@ -849,6 +856,17 @@ class Viewport(feather_tk._feather_tk.IWidget):
     @property
     def observeLUTOptions(self) -> tlrender._tlrender.IObservableLUTOptions:
         """Observe the LUT options."""
+
+    @property
+    def look(self) -> list[tlrender._tlrender.LookItem]:
+        """Get the look."""
+
+    @look.setter
+    def look(self, arg: Sequence[tlrender._tlrender.LookItem], /) -> None: ...
+
+    @property
+    def observeLook(self) -> tlrender._tlrender.IObservableLookItemList:
+        """Observe the look."""
 
     @property
     def imageOptions(self) -> list[feather_tk._feather_tk.ImageOptions]:
