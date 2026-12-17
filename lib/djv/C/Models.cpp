@@ -627,6 +627,22 @@ struct djv_models
                 return file.id;
             }
         }
+        // An image sequence is opened with a wildcard for the frame, and a
+        // review may name it by one of its frames.
+        const ftk::Path seq(ftk::fromFileSystem(media.filename()));
+        if (seq.hasSeqWildcard())
+        {
+            for (const auto& file : review.files)
+            {
+                const ftk::Path frame(ftk::fromFileSystem(ftk::toFileSystem(file.path).filename()));
+                if (frame.hasNum() &&
+                    frame.getBase() == seq.getBase() &&
+                    frame.getExt() == seq.getExt())
+                {
+                    return file.id;
+                }
+            }
+        }
         return std::string();
     }
 
@@ -2464,7 +2480,8 @@ int djv_review_open(djv_models* models, const char* reviewPath, const char* medi
     // timeline's, which for a timeline file are what is playing now.
     if (models::ReviewTimes::Timeline == models->review.times &&
         !models->markersModel->getTimeMap().isIdentity() &&
-        !ftk::Path(mediaPath).isSeq())
+        !ftk::Path(mediaPath).isSeq() &&
+        !ftk::Path(mediaPath).hasSeqWildcard())
     {
         models->annotationsModel->setAnnotations(models->review.annotations);
         models->markersModel->setMarkers(models->review.markers);

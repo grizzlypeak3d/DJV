@@ -574,6 +574,15 @@ static void drawing(tl_engine* engine, tl_player* player)
     CHECK(strcmp(djv_note_get_text(models, 0), "Much too dark") == 0);
     CHECK(strcmp(djv_note_get_author(models, 0), "Pad") == 0);
 
+    /* The image sequence the review's frame is one of, opened with a
+       wildcard for the number, is the same file to it; another is not. */
+    CHECK(djv_review_open(models, DJV_C_TEST_DIR "/review.djvr", DJV_SAMPLE_DATA "/BART_2021-02-07.#.jpg") == 1);
+    CHECK(djv_note_get_count(models) == 1);
+    CHECK(djv_review_open(models, DJV_C_TEST_DIR "/review.djvr", DJV_SAMPLE_DATA "/Other.#.jpg") == 1);
+    CHECK(djv_note_get_count(models) == 0);
+    CHECK(djv_review_open(models, DJV_C_TEST_DIR "/review.djvr", DJV_SAMPLE_DATA "/BART_2021-02-07.0000.jpg") == 1);
+    djv_models_set_player(models, player);
+
     /* The markers out to OTIO, as Review > Export Markers writes them: an image is
        not a timeline, so a timeline of one clip referencing it, with the
        marker on it. A file that cannot be written says why. */
