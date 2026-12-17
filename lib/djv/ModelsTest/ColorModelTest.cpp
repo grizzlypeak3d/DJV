@@ -240,6 +240,13 @@ namespace djv
                 (std::vector<std::string>{ file("A.CUBE"), file("b.cube"), file("c.cc") }) ==
                 models::getLUTFiles(file("b.cube")));
 
+            // Written the way the name given is, so that it is found among
+            // them: on Windows with either slash.
+            const std::string slashes = ftk::fromFileSystem(dir) + "//";
+            FTK_CHECK(
+                (std::vector<std::string>{ slashes + "A.CUBE", slashes + "b.cube", slashes + "c.cc" }) ==
+                models::getLUTFiles(slashes + "b.cube"));
+
             // One that is not there is in the list, so that it can be
             // stepped away from; so is one whose directory is not.
             FTK_CHECK(4 == models::getLUTFiles(file("gone.cube")).size());

@@ -109,6 +109,9 @@ namespace djv
             // The files are listed beside the name given, so that the paths
             // are written the way it is.
             const std::filesystem::path path = ftk::toFileSystem(fileName);
+            const std::string prefix = fileName.substr(
+                0,
+                fileName.size() - ftk::fromFileSystem(path.filename()).size());
             std::error_code ec;
             for (std::filesystem::directory_iterator
                 i(path.has_parent_path() ? path.parent_path() : std::filesystem::path("."), ec), end;
@@ -118,7 +121,7 @@ namespace djv
                 const auto name = i->path().filename();
                 if (exts.find(ftk::toLower(ftk::fromFileSystem(name.extension()))) != exts.end())
                 {
-                    out.push_back(ftk::fromFileSystem(path.parent_path() / name));
+                    out.push_back(prefix + ftk::fromFileSystem(name));
                 }
             }
             if (std::find(out.begin(), out.end(), fileName) == out.end())
