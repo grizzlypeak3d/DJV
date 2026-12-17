@@ -14,6 +14,7 @@
 #include <ftk/UI/ScreenshotTag.h>
 #include <ftk/UI/TabBar.h>
 #include <ftk/UI/ToolButton.h>
+#include <ftk/Core/Format.h>
 #include <ftk/Core/String.h>
 
 namespace djv
@@ -62,9 +63,12 @@ namespace djv
                     model->setCurrent(value);
                 });
             p.tabBar->setCloseCallback(
-                [model](int value)
+                [this](int value)
                 {
-                    model->close(value);
+                    if (auto context = getContext())
+                    {
+                        closeColorTab(context, getWindow(), _p->model, value);
+                    }
                 });
             p.menuButton->setPressedCallback(
                 [this]
@@ -176,17 +180,78 @@ namespace djv
             p.menu->addDivider();
             p.menu->addAction(ftk::Action::create(
                 "Close",
-                [model]
+                [this]
                 {
-                    model->close(model->getCurrent());
+                    if (auto context = getContext())
+                    {
+                        closeColorTab(context, getWindow(), _p->model, _p->model->getCurrent());
+                    }
                 }));
             p.menu->addAction(ftk::Action::create(
                 "Close Others",
-                [model]
+                [this]
                 {
-                    model->closeOthers();
+                    if (auto context = getContext())
+                    {
+                        closeOtherColorTabs(context, getWindow(), _p->model);
+                    }
                 }));
             p.menu->open(getWindow(), p.menuButton->getGeometry());
+        }
+
+        void closeColorTab(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<ftk::IWindow>& window,
+            const std::shared_ptr<models::ColorTabsModel>& model,
+            int index)
+        {
+            if (!model->closeLoses(index))
+            {
+                model->close(index);
+                return;
+            }
+            context->getSystem<ftk::DialogSystem>()->confirm(
+                "Close Color Tab",
+                ftk::Format("Close \"{0}\" and its color settings?").
+                    arg(models::getColorTabLabels(model->getTabs())[index]),
+                window,
+                [model, index](bool value)
+                {
+                    if (value)
+                    {
+                        model->close(index);
+                    }
+                },
+                "Close");
+        }
+
+        void closeOtherColorTabs(
+            const std::shared_ptr<ftk::Context>& context,
+            const std::shared_ptr<ftk::IWindow>& window,
+            const std::shared_ptr<models::ColorTabsModel>& model)
+        {
+            if (!model->closeOthersLoses())
+            {
+                model->closeOthers();
+                return;
+            }
+            const size_t count = model->getTabs().size() - 1;
+            context->getSystem<ftk::DialogSystem>()->confirm(
+                "Close Other Color Tabs",
+                1 == count ?
+                    std::string("Close the other color tab and its color settings?") :
+                    std::string(ftk::Format(
+                        "Close the {0} other color tabs and their color settings?").
+                        arg(count)),
+                window,
+                [model](bool value)
+                {
+                    if (value)
+                    {
+                        model->closeOthers();
+                    }
+                },
+                "Close");
         }
 
         void renameColorTabDialog(

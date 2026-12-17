@@ -112,6 +112,14 @@ namespace djv
             //! Close every tab but the current one.
             DJV_MODELS_API void closeOthers();
 
+            //! Get whether closing a tab loses settings: it has some that
+            //! are not the defaults, and no other tab has the same.
+            DJV_MODELS_API bool closeLoses(int) const;
+
+            //! Get whether closing every tab but the current one loses
+            //! settings.
+            DJV_MODELS_API bool closeOthersLoses() const;
+
             //! Name a tab, or with an empty name have it named for what it
             //! does.
             DJV_MODELS_API void rename(int, const std::string&);

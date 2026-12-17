@@ -4259,6 +4259,14 @@ class ColorTabsModel:
     def closeOthers(self) -> None:
         """Close every tab but the current one."""
 
+    def closeLoses(self, arg: int, /) -> bool:
+        """Get whether closing a tab loses settings: it has some that are not
+        the defaults, and no other tab has the same.
+        """
+
+    def closeOthersLoses(self) -> bool:
+        """Get whether closing every tab but the current one loses settings."""
+
     def rename(self, index: int, name: str) -> None:
         """Name a tab, or with an empty name have it named for what it does."""
 

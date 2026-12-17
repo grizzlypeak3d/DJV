@@ -42,7 +42,7 @@ started.
 **Color > Previous Color Tab** and **Color > Next Color Tab** change the tab
 with the tool closed, to see the picture one way and then the other; they can be
 given shortcuts in the **Settings** tool. **Color > Close Color Tab** closes the
-current one.
+current one. Closing asks first when the tab's settings are in no other tab.
 
 A tab is named for its look. The three dots beside the tabs have **Rename**, for
 a name of its own, **Duplicate**, **Close**, and **Close Others**.

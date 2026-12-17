@@ -70,6 +70,8 @@ namespace djv
                 .def("add", &ColorTabsModel::add)
                 .def("close", &ColorTabsModel::close, nb::arg("index"))
                 .def("closeOthers", &ColorTabsModel::closeOthers)
+                .def("closeLoses", &ColorTabsModel::closeLoses)
+                .def("closeOthersLoses", &ColorTabsModel::closeOthersLoses)
                 .def("rename", &ColorTabsModel::rename, nb::arg("index"), nb::arg("name"));
 
             m.def("getColorTabLabels", &getColorTabLabels, nb::arg("tabs"));

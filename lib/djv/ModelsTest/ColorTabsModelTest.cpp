@@ -133,12 +133,45 @@ namespace djv
             FTK_CHECK(Labels{ "b" } == m.labels());
             m.tabs->close(5);
 
+            // Closing loses nothing when the tab is a copy of another, or
+            // has the default settings, or is the last one.
+            FTK_CHECK(!m.tabs->closeLoses(0));
+            FTK_CHECK(!m.tabs->closeOthersLoses());
             m.tabs->add();
+            FTK_CHECK(!m.tabs->closeLoses(0));
+            FTK_CHECK(!m.tabs->closeLoses(1));
+            FTK_CHECK(!m.tabs->closeOthersLoses());
+            m.tabs->rename(1, "Named");
+            FTK_CHECK(!m.tabs->closeLoses(1));
+            m.tabs->rename(1, "");
             m.setLUT("e.cube");
+            FTK_CHECK(m.tabs->closeLoses(0));
+            FTK_CHECK(m.tabs->closeLoses(1));
+            FTK_CHECK(!m.tabs->closeLoses(2));
+            FTK_CHECK(!m.tabs->closeLoses(-1));
+            FTK_CHECK(m.tabs->closeOthersLoses());
+            m.tabs->add();
+            FTK_CHECK(!m.tabs->closeLoses(1));
+            FTK_CHECK(!m.tabs->closeLoses(2));
+            FTK_CHECK(m.tabs->closeOthersLoses());
+            m.color->setLUTOptions(tl::LUTOptions());
+            FTK_CHECK(!m.tabs->closeLoses(2));
+            FTK_CHECK(m.tabs->closeOthersLoses());
+            m.tabs->close(0);
+            FTK_CHECK(m.tabs->closeLoses(0));
+            FTK_CHECK(m.tabs->closeOthersLoses());
+            m.tabs->setCurrent(0);
+            FTK_CHECK(!m.tabs->closeOthersLoses());
+            m.tabs->setCurrent(1);
+            m.tabs->close(1);
+            FTK_CHECK(Labels{ "e" } == m.labels());
+
+            m.tabs->add();
+            m.setLUT("f.cube");
             m.tabs->add();
             m.tabs->setCurrent(1);
             m.tabs->closeOthers();
-            FTK_CHECK(Labels{ "e" } == m.labels());
+            FTK_CHECK(Labels{ "f" } == m.labels());
             FTK_CHECK(0 == m.tabs->getCurrent());
         }
 

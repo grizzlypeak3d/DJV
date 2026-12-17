@@ -274,6 +274,64 @@ namespace djv
             p.current->setIfChanged(0);
         }
 
+        namespace
+        {
+            bool isDefault(const ColorTab& value)
+            {
+                const tl::DisplayOptions display;
+                return
+                    value.ocio == ColorModel::getDefaultOCIOOptions() &&
+                    value.extColorSpaces.empty() &&
+                    value.lut == tl::LUTOptions() &&
+                    value.color == display.color &&
+                    value.levels == display.levels &&
+                    value.exposure == display.exposure &&
+                    value.softClip == display.softClip;
+            }
+
+            //! The same settings, whatever the tabs are named.
+            bool isSame(const ColorTab& a, ColorTab b)
+            {
+                b.name = a.name;
+                return a == b;
+            }
+        }
+
+        bool ColorTabsModel::closeLoses(int value) const
+        {
+            FTK_P();
+            const std::vector<ColorTab>& tabs = p.tabs->get();
+            const int size = static_cast<int>(tabs.size());
+            // The last one stays.
+            if (size < 2 || value < 0 || value >= size || isDefault(tabs[value]))
+            {
+                return false;
+            }
+            for (int i = 0; i < size; ++i)
+            {
+                if (i != value && isSame(tabs[value], tabs[i]))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        bool ColorTabsModel::closeOthersLoses() const
+        {
+            FTK_P();
+            const std::vector<ColorTab>& tabs = p.tabs->get();
+            const int current = p.current->get();
+            for (int i = 0; i < static_cast<int>(tabs.size()); ++i)
+            {
+                if (i != current && !isDefault(tabs[i]) && !isSame(tabs[i], tabs[current]))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         void ColorTabsModel::rename(int index, const std::string& value)
         {
             FTK_P();

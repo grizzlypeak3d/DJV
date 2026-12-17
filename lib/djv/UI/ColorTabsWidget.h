@@ -44,6 +44,21 @@ namespace djv
             FTK_PRIVATE();
         };
 
+        //! Close a tab, asking first when that loses settings (see
+        //! models::ColorTabsModel::closeLoses()).
+        DJV_UI_API void closeColorTab(
+            const std::shared_ptr<ftk::Context>&,
+            const std::shared_ptr<ftk::IWindow>&,
+            const std::shared_ptr<models::ColorTabsModel>&,
+            int);
+
+        //! Close every tab but the current one, asking first when that
+        //! loses settings.
+        DJV_UI_API void closeOtherColorTabs(
+            const std::shared_ptr<ftk::Context>&,
+            const std::shared_ptr<ftk::IWindow>&,
+            const std::shared_ptr<models::ColorTabsModel>&);
+
         //! Ask for a name for the current tab.
         DJV_UI_API void renameColorTabDialog(
             const std::shared_ptr<ftk::Context>&,

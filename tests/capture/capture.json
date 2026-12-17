@@ -943,9 +943,19 @@
         { "expect": "Color.Tabs", "contains": "Night" },
         { "command": "Color/NextLUT" },
         { "expect": "Color.Tabs", "contains": "Night" },
+        { "command": "Color/NextLUT" },
+        { "expect": "Color.Look.Value", "text": "Cool.cc" },
         { "action": "Color/CloseTab" },
+        { "click": "ConfirmDialog.Cancel" },
+        { "expect": "Color.Tabs", "contains": "Night" },
+        { "action": "Color/CloseTab" },
+        { "click": "ConfirmDialog.OK" },
         { "expect": "Color.Tabs", "visible": false },
-        { "expect": "Color.Look.Value", "text": "Warm.cc" }
+        { "expect": "Color.Look.Value", "text": "Warm.cc" },
+        { "click": "Color.Tabs.Add" },
+        { "expect": "Color.Tabs", "visible": true },
+        { "action": "Color/CloseTab" },
+        { "expect": "Color.Tabs", "visible": false }
       ]
     },
     {

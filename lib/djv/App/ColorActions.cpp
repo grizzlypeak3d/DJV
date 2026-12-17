@@ -3,6 +3,7 @@
 
 #include <djv/App/ColorActions.h>
 
+#include <djv/UI/ColorTabsWidget.h>
 #include <djv/UI/Tooltips.h>
 
 #include <djv/App/App.h>
@@ -294,9 +295,23 @@ namespace djv
             _actions["NewTab"] = ftk::Action::create(
                 "New Color Tab",
                 _command("NewTab"));
+            // Asked from the menu when the tab's settings would be lost,
+            // as resetting is; not from the command, which a script runs
+            // with nobody there to answer.
             _actions["CloseTab"] = ftk::Action::create(
                 "Close Color Tab",
-                _command("CloseTab"));
+                [appWeak]
+                {
+                    if (auto app = appWeak.lock())
+                    {
+                        auto model = app->getColorTabsModel();
+                        ui::closeColorTab(
+                            app->getContext(),
+                            app->getMainWindow(),
+                            model,
+                            model->getCurrent());
+                    }
+                });
             _actions["PrevTab"] = ftk::Action::create(
                 "Previous Color Tab",
                 _command("PrevTab"));
