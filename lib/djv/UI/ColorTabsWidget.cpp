@@ -132,6 +132,12 @@ namespace djv
         void ColorTabsWidget::_showMenu()
         {
             FTK_P();
+            // The click on the button of an open menu closes it.
+            if (p.menu && p.menu->isOpen())
+            {
+                p.menu->close();
+                return;
+            }
             auto context = getContext();
             if (!context)
                 return;

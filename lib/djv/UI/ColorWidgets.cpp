@@ -567,6 +567,12 @@ namespace djv
         void LUTWidget::_showMenu()
         {
             FTK_P();
+            // The click on the button of an open menu closes it.
+            if (p.menu && p.menu->isOpen())
+            {
+                p.menu->close();
+                return;
+            }
             auto context = getContext();
             if (!context)
                 return;
@@ -699,6 +705,12 @@ namespace djv
                 [this]
                 {
                     FTK_P();
+                    // The click on the button of an open menu closes it.
+                    if (p.menu && p.menu->isOpen())
+                    {
+                        p.menu->close();
+                        return;
+                    }
                     if (auto context = getContext())
                     {
                         auto ocioModel = p.ocioModel;
@@ -779,6 +791,12 @@ namespace djv
         void LookWidget::_showAddMenu()
         {
             FTK_P();
+            // The click on the button of an open menu closes it.
+            if (p.menu && p.menu->isOpen())
+            {
+                p.menu->close();
+                return;
+            }
             auto context = getContext();
             if (!context)
                 return;
@@ -983,6 +1001,12 @@ namespace djv
         void AdjustWidget::_showRowMenu(size_t index)
         {
             FTK_P();
+            // The click on the button of an open menu closes it.
+            if (p.menu && p.menu->isOpen())
+            {
+                p.menu->close();
+                return;
+            }
             auto context = getContext();
             if (!context)
                 return;
@@ -1025,6 +1049,12 @@ namespace djv
         void AdjustWidget::_showAddMenu()
         {
             FTK_P();
+            // The click on the button of an open menu closes it.
+            if (p.menu && p.menu->isOpen())
+            {
+                p.menu->close();
+                return;
+            }
             auto context = getContext();
             if (!context)
                 return;
