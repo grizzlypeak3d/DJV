@@ -37,6 +37,20 @@ namespace djv
             }
         }
 
+        ftk::Size2I getHUDDecodedSize(const std::vector<tl::VideoFrame>& frames)
+        {
+            ftk::Size2I out;
+            if (!frames.empty() && !frames.front().layers.empty())
+            {
+                const auto& layer = frames.front().layers.front();
+                if (layer.image && layer.size.isValid() && layer.size != layer.image->getSize())
+                {
+                    out = layer.image->getSize();
+                }
+            }
+            return out;
+        }
+
         std::string getHUDMissingText(const HUDData& data)
         {
             std::string out;
@@ -75,9 +89,18 @@ namespace djv
                 std::vector<std::string> info;
                 if (!data.ioInfo.video.empty())
                 {
-                    info.push_back(std::string(ftk::Format("V: {0}").
+                    std::string video = ftk::Format("V: {0}").
                         arg(ftk::getLabel(
-                            tl::getVideoInfo(data.ioInfo, data.videoLayer)))));
+                            tl::getVideoInfo(data.ioInfo, data.videoLayer)));
+                    // A picture decoded smaller than the media says so:
+                    // what is looked at is not every pixel of the file.
+                    if (data.decodedSize.isValid())
+                    {
+                        video += ftk::Format(" (decoded at {0}x{1})").
+                            arg(data.decodedSize.w).
+                            arg(data.decodedSize.h);
+                    }
+                    info.push_back(video);
                 }
                 if (data.ioInfo.audio.isValid())
                 {

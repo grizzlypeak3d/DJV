@@ -79,6 +79,23 @@ namespace djv
             FTK_CHECK(models::getHUDText(models::HUDItem::Info, data).find("V: ") == 0);
             FTK_CHECK(models::getHUDText(models::HUDItem::Info, data).find(", A: ") != std::string::npos);
             FTK_CHECK(models::getHUDText(models::HUDItem::Render, data).find("Render: 1920x1080") == 0);
+
+            // A picture decoded smaller than the media says so, and one
+            // decoded whole says nothing more.
+            FTK_CHECK(models::getHUDText(models::HUDItem::Info, data).find("decoded") == std::string::npos);
+            {
+                std::vector<tl::VideoFrame> frames(1);
+                FTK_CHECK(!models::getHUDDecodedSize(frames).isValid());
+                tl::VideoLayer layer;
+                layer.image = ftk::Image::create(ftk::ImageInfo(960, 540, ftk::ImageType::RGB_U8));
+                frames[0].layers.push_back(layer);
+                FTK_CHECK(!models::getHUDDecodedSize(frames).isValid());
+                frames[0].layers[0].size = ftk::Size2I(1920, 1080);
+                FTK_CHECK(ftk::Size2I(960, 540) == models::getHUDDecodedSize(frames));
+                auto decoded = data;
+                decoded.decodedSize = models::getHUDDecodedSize(frames);
+                FTK_CHECK(models::getHUDText(models::HUDItem::Info, decoded).find(" (decoded at 960x540), A: ") != std::string::npos);
+            }
             data.cacheInfo.videoPercentage = 50.F;
             FTK_CHECK(models::getHUDText(models::HUDItem::Cache, data).find("50% V") != std::string::npos);
             data.lutOptions.enabled = true;

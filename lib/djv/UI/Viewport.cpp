@@ -2756,6 +2756,7 @@ namespace djv
             data.path = p.path;
             data.ioInfo = p.ioInfo;
             data.videoLayer = p.videoLayer;
+            data.decodedSize = models::getHUDDecodedSize(p.videoFrames);
             // The frame's own time, as the time counter has it, where the
             // timeline's is not it: a sequence read with its missing frames
             // left out counts only the frames it has, and the 25th of them

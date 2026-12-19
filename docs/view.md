@@ -246,6 +246,8 @@ Locations: **View** menu, **View** tool
 
 - **File name** - Name of the current file.
 - **Information** - Video (**V**) and audio (**A**) format of the current file.
+  When the picture was decoded at a smaller size than the file's, that size
+  follows in parentheses, as in `(decoded at 2048x1080)`.
 - **Cache** - Video (**V**) and audio (**A**) cache fill (%)
 - **Time** - Current frame, actual playback speed, and the number of frames
   dropped during playback. Where a frame is missing, the frame shown in its

@@ -26,6 +26,9 @@ namespace djv
             ftk::Path path;
             tl::IOInfo ioInfo;
             int videoLayer = 0;
+            //! The size the picture was decoded at, when that is smaller
+            //! than the media's (see getHUDDecodedSize()); empty otherwise.
+            ftk::Size2I decodedSize;
             std::optional<OTIO_NS::RationalTime> currentTime;
             std::string timeLabel;
             double fps = 0.0;
@@ -42,6 +45,11 @@ namespace djv
             tl::LUTOptions lutOptions;
             double viewZoom = 1.0;
         };
+
+        //! The size the picture being shown was decoded at, when a reader
+        //! decoded it smaller than the media's size (tl::VideoLayer::size);
+        //! empty when it was decoded whole, or nothing is shown.
+        DJV_MODELS_API ftk::Size2I getHUDDecodedSize(const std::vector<tl::VideoFrame>&);
 
         //! What the time says of a missing frame: the frame standing in,
         //! "(3)", or "(-)" when there is none. Empty when the frame is there.

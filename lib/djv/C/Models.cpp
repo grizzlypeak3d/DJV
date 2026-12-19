@@ -2024,6 +2024,7 @@ const char* djv_hud_get_text(
         data.path = player->getPath();
         data.ioInfo = player->getIOInfo();
         data.videoLayer = player->getVideoLayer();
+        data.decodedSize = models::getHUDDecodedSize(player->observeCurrentVideo()->get());
         data.currentTime = player->getCurrentTime();
         data.cacheInfo = player->observeCacheInfo()->get();
     }
