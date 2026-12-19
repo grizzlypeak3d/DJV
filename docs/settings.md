@@ -24,7 +24,8 @@ The **Settings** tool is divided into collapsible sections:
   [File formats](formats.html#otio-spatial-coordinates)).
 - **Mouse** — Mouse button bindings and scaling (see below).
 - **Playback** — Whether playback starts automatically when a file is opened,
-  and whether to [play every frame](playback.html#play-every-frame).
+  whether to [play every frame](playback.html#play-every-frame), and the
+  [size pictures are decoded at](playback.html#decode-size).
 - **Review** — The author the markers and drawings are signed with; empty for
   the user name of the account (see [Review](reviews.html)).
 - **Audio** — The size of the buffer the audio device is given. Increase this if

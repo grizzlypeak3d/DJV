@@ -9,6 +9,7 @@
 #include <tlRender/UI/ItemOptions.h>
 #include <tlRender/UI/ThumbnailSystem.h>
 #include <tlRender/Timeline/Player.h>
+#include <tlRender/IO/DecodeSize.h>
 #include <tlRender/IO/SeqIO.h>
 #include <tlRender/Timeline/TimelineOptions.h>
 #if defined(TLRENDER_FFMPEG_PLUGIN)
@@ -374,6 +375,26 @@ namespace djv
             bool operator == (const MouseSettings&) const = default;
         };
 
+        //! The size pictures are decoded at for playing: left to what
+        //! reads them, which is their own size unless a reader knows the
+        //! machine cannot keep up with that, or their own size, a half, a
+        //! quarter or an eighth of it each way; see tl::DecodeSize.
+        enum class DJV_MODELS_API_TYPE DecodeSize
+        {
+            Automatic,
+            Full,
+            Half,
+            Quarter,
+            Eighth,
+
+            Count,
+            First = Automatic
+        };
+        FTK_ENUM(DJV_MODELS_API, DecodeSize);
+
+        //! Get the I/O options that ask for a size: none for Automatic.
+        DJV_MODELS_API tl::IOOptions getOptions(DecodeSize);
+
         //! Playback settings.
         struct DJV_MODELS_API_TYPE PlaybackSettings
         {
@@ -384,6 +405,10 @@ namespace djv
             //! not have in time, with the audio silent; see
             //! tl::Player::setPlayEveryFrame().
             bool playEveryFrame = false;
+
+            //! The size pictures are decoded at for playing. Exports and
+            //! thumbnails are not played, and are read at their own size.
+            DecodeSize decodeSize = DecodeSize::Automatic;
 
             bool operator == (const PlaybackSettings&) const = default;
         };
@@ -804,6 +829,10 @@ namespace djv
             //! Observe the I/O options: the image sequence, FFmpeg and USD
             //! settings together, as they are given to what reads files.
             DJV_MODELS_API std::shared_ptr<ftk::IObservable<tl::IOOptions> > observeIOOptions() const;
+
+            //! Get the I/O options a player reads with: the I/O options and
+            //! what is for playing alone, the size pictures are decoded at.
+            DJV_MODELS_API tl::IOOptions getPlayerIOOptions() const;
 
             ///@}
 

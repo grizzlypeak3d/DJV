@@ -380,6 +380,12 @@ def getLabel(arg: ExportSeqFrames, /) -> str:
     """
 
 @overload
+def getLabel(arg: DecodeSize, /) -> str:
+    """What an export's progress says in a line: "Frame 12 / 48, about a minute
+    left", "Queued", "Failed: ...".
+    """
+
+@overload
 def getLabel(arg: MouseAction, /) -> str:
     """What an export's progress says in a line: "Frame 12 / 48, about a minute
     left", "Queued", "Failed: ...".
@@ -2430,6 +2436,10 @@ def to_string(arg: ExportSeqFrames, /) -> str:
     """Convert to a string."""
 
 @overload
+def to_string(arg: DecodeSize, /) -> str:
+    """Convert to a string."""
+
+@overload
 def to_string(arg: MouseAction, /) -> str:
     """Convert to a string."""
 
@@ -2461,6 +2471,13 @@ def from_string(arg0: str, arg1: ExportFileType, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: ExportSeqFrames, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: DecodeSize, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
     this only says whether the string is valid.
@@ -2521,6 +2538,25 @@ class ExportSeqFrames(enum.Enum):
 
 def getExportSeqFramesEnums() -> list[ExportSeqFrames]:
     """Get every value of ExportSeqFrames."""
+
+class DecodeSize(enum.Enum):
+    """The size pictures are decoded at for playing: left to what reads them,
+    which is their own size unless a reader knows the machine cannot keep up
+    with that, or their own size, a half, a quarter or an eighth of it each
+    way; see tl::DecodeSize.
+    """
+    Automatic = 0
+
+    Full = 1
+
+    Half = 2
+
+    Quarter = 3
+
+    Eighth = 4
+
+def getDecodeSizeEnums() -> list[DecodeSize]:
+    """Get every value of DecodeSize."""
 
 class ExportSettings:
     """Export settings."""
@@ -2893,6 +2929,15 @@ class PlaybackSettings:
 
     @playEveryFrame.setter
     def playEveryFrame(self, arg: bool, /) -> None: ...
+
+    @property
+    def decodeSize(self) -> DecodeSize:
+        """The size pictures are decoded at for playing. Exports and thumbnails
+        are not played, and are read at their own size.
+        """
+
+    @decodeSize.setter
+    def decodeSize(self, arg: DecodeSize, /) -> None: ...
 
     def __eq__(self, arg: PlaybackSettings, /) -> bool: ...
 

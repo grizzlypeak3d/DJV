@@ -1315,6 +1315,10 @@ namespace djv
             {
                 player->setPlayEveryFrame(
                     p.settingsModel->getPlayback().playEveryFrame);
+                // What is for playing alone, the size pictures are decoded
+                // at, is the player's and not the timeline's: an export
+                // and a thumbnail read the timeline at its own size.
+                player->setIOOptions(p.settingsModel->getPlayerIOOptions());
                 const double speed = activeFiles.front()->speed;
                 if (speed >= 0.0)
                 {

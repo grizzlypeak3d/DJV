@@ -6,6 +6,7 @@
 #include <djv/UI/Tooltips.h>
 
 #include <djv/App/App.h>
+#include <djv/Models/HUD.h>
 #include <djv/Models/SettingsModel.h>
 #include <djv/Models/ToolsModel.h>
 
@@ -42,6 +43,10 @@ namespace djv
             std::shared_ptr<ftk::Observer<std::shared_ptr<tl::Player> > > playerObserver;
             std::shared_ptr<ftk::Observer<std::string> > mediaReferenceKeyObserver;
             std::shared_ptr<ftk::Observer<int> > videoLayerObserver;
+            //! The size the picture shown was decoded at, when smaller than
+            //! the media's; see models::getHUDDecodedSize().
+            ftk::Size2I decodedSize;
+            std::shared_ptr<ftk::ListObserver<tl::VideoFrame> > videoObserver;
         };
 
         void StatusBar::_init(
@@ -114,6 +119,8 @@ namespace djv
                     p.player = player;
                     p.mediaReferenceKeyObserver.reset();
                     p.videoLayerObserver.reset();
+                    p.videoObserver.reset();
+                    p.decodedSize = ftk::Size2I();
                     if (player)
                     {
                         // The information describes the media reference being
@@ -143,6 +150,25 @@ namespace djv
                                     p.player->getPath(),
                                     p.player->getIOInfo(),
                                     value);
+                            });
+
+                        // And when the picture is decoded smaller than the
+                        // media, or stops being: said beside the size, as
+                        // the HUD says it.
+                        p.videoObserver = ftk::ListObserver<tl::VideoFrame>::create(
+                            player->observeCurrentVideo(),
+                            [this](const std::vector<tl::VideoFrame>& value)
+                            {
+                                FTK_P();
+                                const ftk::Size2I decodedSize = models::getHUDDecodedSize(value);
+                                if (decodedSize != p.decodedSize)
+                                {
+                                    p.decodedSize = decodedSize;
+                                    _infoUpdate(
+                                        p.player->getPath(),
+                                        p.player->getIOInfo(),
+                                        p.player->getVideoLayer());
+                                }
                             });
                     }
                     else
@@ -313,11 +339,16 @@ namespace djv
 
             std::vector<std::string> s;
             s.push_back(ftk::elide(path.getFileName()));
+            const std::string decoded = p.decodedSize.isValid() ?
+                std::string(ftk::Format(" (decoded at {0}x{1})").
+                    arg(p.decodedSize.w).arg(p.decodedSize.h)) :
+                std::string();
             if (!info.video.empty())
             {
                 s.push_back(std::string(
-                    ftk::Format("V: {0}").
-                    arg(ftk::getLabel(tl::getVideoInfo(info, videoLayer)))));
+                    ftk::Format("V: {0}{1}").
+                    arg(ftk::getLabel(tl::getVideoInfo(info, videoLayer))).
+                    arg(decoded)));
             }
             if (info.audio.isValid())
             {
@@ -332,8 +363,9 @@ namespace djv
             if (!info.video.empty())
             {
                 s.push_back(std::string(
-                    ftk::Format("Video: {0}").
-                    arg(ftk::getLabel(tl::getVideoInfo(info, videoLayer)))));
+                    ftk::Format("Video: {0}{1}").
+                    arg(ftk::getLabel(tl::getVideoInfo(info, videoLayer))).
+                    arg(decoded)));
             }
             if (info.audio.isValid())
             {

@@ -544,7 +544,7 @@ namespace djv
                     }
                     else if (auto player = p.player->get())
                     {
-                        player->setIOOptions(p.settingsModel->getIOOptions());
+                        player->setIOOptions(p.settingsModel->getPlayerIOOptions());
                     }
                 });
 

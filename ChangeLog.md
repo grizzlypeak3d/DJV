@@ -9,6 +9,9 @@ Changes:
   it cannot start.
 * Paced playback paces the main and secondary windows each to its own
   display, for displays with different refresh rates (Metal and Vulkan).
+* Add a decode size setting: pictures can be decoded at a half, a quarter,
+  or an eighth of their size for playing, so more frames fit in the cache
+  (#412).
 * Movies follow the Academy Software Foundation encoding guidelines more
   closely: 4:2:2 and 4:2:0 color is read and written where the standards
   put it, and the FFmpeg command presets keep their color description with

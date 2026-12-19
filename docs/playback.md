@@ -117,9 +117,26 @@ range on the timeline.
 
 Locations: **Playback** menu, **Playback** controls
 
+## Decode size
+
+**Decode size**, in the Settings tool's **Playback** section, is the size
+pictures are decoded at for playing: **Full**, **Half**, **Quarter** or
+**Eighth** of their width and height. Smaller pictures take less memory, so
+more frames fit in the cache, and some formats decode faster. **Automatic** is
+the picture's own size unless what reads the file knows the machine cannot keep
+up with it.
+
+The picture keeps its own size for everything but its pixels: it is framed,
+measured, compared and drawn on as before. The HUD's **Information** item and
+the status bar say what it was decoded at, as in `(decoded at 2048x1080)`.
+Exports are always made at the picture's own size.
+
+Locations: **Settings** tool
+
 ## Dropped frames
 
 If playback isn't keeping up, the HUD shows the number of dropped frames in real
-time. To see every frame instead, turn on [Play every frame](#play-every-frame).
+time. To see every frame instead, turn on [Play every frame](#play-every-frame);
+to make the frames lighter to read, lower the [decode size](#decode-size).
 
 Locations: **View** menu

@@ -195,6 +195,16 @@ static void settings(djv_models* models)
     CHECK_NEAR(djv_cache_get_video_gb(models), djv_cache_get_max_gb(), 0.0001);
     djv_cache_set_video_gb(models, 1.F);
 
+    /* The size pictures are decoded at: left to what reads them at first,
+       and what is not a size is not taken. */
+    CHECK(djv_decode_size_get(NULL) == DJV_DECODE_SIZE_AUTOMATIC);
+    CHECK(djv_decode_size_get(models) == DJV_DECODE_SIZE_AUTOMATIC);
+    djv_decode_size_set(models, DJV_DECODE_SIZE_QUARTER);
+    CHECK(djv_decode_size_get(models) == DJV_DECODE_SIZE_QUARTER);
+    djv_decode_size_set(models, (djv_decode_size)17);
+    CHECK(djv_decode_size_get(models) == DJV_DECODE_SIZE_QUARTER);
+    djv_decode_size_set(NULL, DJV_DECODE_SIZE_HALF);
+
     djv_audio_set_volume(models, .5F);
     CHECK_NEAR(djv_audio_get_volume(models), .5, 0.0001);
     djv_audio_set_muted(models, 1);
@@ -846,6 +856,7 @@ static void persistence(tl_engine* engine)
     CHECK(djv_hud_get_pos(models, DJV_HUD_RENDER) == DJV_HUD_POS_BOTTOM_LEFT);
     CHECK(djv_time_get_units(models) == DJV_TIME_UNITS_SECONDS);
     CHECK_NEAR(djv_cache_get_video_gb(models), 1.0, 0.0001);
+    CHECK(djv_decode_size_get(models) == DJV_DECODE_SIZE_QUARTER);
     CHECK(djv_audio_is_muted(models));
     CHECK(djv_viewport_get_foreground(models).frameGuideEnabled);
     CHECK(djv_viewport_get_background(models).outlineWidth == 7);

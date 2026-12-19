@@ -52,6 +52,9 @@ namespace djv
             FTK_ENUM_PY(m, ExportSeqFrames);
             FTK_ENUM_BIND(m, ExportSeqFrames);
 
+            FTK_ENUM_PY(m, DecodeSize);
+            FTK_ENUM_BIND(m, DecodeSize);
+
             nb::class_<ExportSettings>(m, "ExportSettings")
                 .def(nb::init())
                 .def_rw("dir", &ExportSettings::dir)
@@ -132,6 +135,7 @@ namespace djv
                 .def(nb::init())
                 .def_rw("startPlayback", &PlaybackSettings::startPlayback)
                 .def_rw("playEveryFrame", &PlaybackSettings::playEveryFrame)
+                .def_rw("decodeSize", &PlaybackSettings::decodeSize)
                 .def(nanobind::self == nanobind::self)
                 .def(nanobind::self != nanobind::self);
 

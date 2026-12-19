@@ -10,6 +10,8 @@
 #include <ftk/Core/Format.h>
 #include <ftk/Core/Path.h>
 
+#include <nlohmann/json.hpp>
+
 #include <map>
 #include <set>
 
@@ -36,6 +38,44 @@ namespace djv
             _fileNameRules();
             _shortcuts();
             _defaultShortcuts();
+            _decodeSize();
+        }
+
+        void SettingsModelTest::_decodeSize()
+        {
+            {
+                using namespace models;
+                FTK_TEST_ENUM(DecodeSize);
+            }
+
+            // Automatic asks nothing of what reads a file; the others ask
+            // for their size.
+            FTK_CHECK(models::getOptions(models::DecodeSize::Automatic).empty());
+            for (const auto& i : {
+                std::make_pair(models::DecodeSize::Full, tl::DecodeSize::Full),
+                std::make_pair(models::DecodeSize::Half, tl::DecodeSize::Half),
+                std::make_pair(models::DecodeSize::Quarter, tl::DecodeSize::Quarter),
+                std::make_pair(models::DecodeSize::Eighth, tl::DecodeSize::Eighth) })
+            {
+                const tl::IOOptions options = models::getOptions(i.first);
+                FTK_CHECK(tl::getDecodeSize(options).has_value());
+                FTK_CHECK(i.second == tl::getDecodeSize(options).value());
+            }
+
+            // Kept with the playback settings, and settings written before
+            // it existed load as Automatic.
+            models::PlaybackSettings settings;
+            FTK_CHECK(models::DecodeSize::Automatic == settings.decodeSize);
+            settings.decodeSize = models::DecodeSize::Quarter;
+            nlohmann::json json;
+            to_json(json, settings);
+            models::PlaybackSettings read;
+            from_json(json, read);
+            FTK_CHECK(settings == read);
+            json.erase("DecodeSize");
+            models::PlaybackSettings old;
+            from_json(json, old);
+            FTK_CHECK(models::DecodeSize::Automatic == old.decodeSize);
         }
 
         void SettingsModelTest::_exportNames()

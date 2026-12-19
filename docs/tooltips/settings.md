@@ -117,6 +117,14 @@ Wait for each frame rather than skip the ones that are not ready in time.
 Media that cannot play in real time plays slower, with every frame shown. The
 audio is silent.
 
+## Settings/DecodeSize
+
+The size pictures are decoded at for playing: their own, or a half, a quarter
+or an eighth of it each way. Smaller pictures take less memory, so more frames
+fit in the cache, and some formats decode faster. Automatic is the picture's
+own size unless what reads it knows this machine cannot keep up. Exports are
+always made at the picture's own size.
+
 ## Settings/Author
 
 Who the markers and drawings are by. Leave it empty for the user name of the

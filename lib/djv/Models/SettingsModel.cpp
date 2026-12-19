@@ -64,6 +64,28 @@ namespace djv
             "In/Out Range",
             "Markers");
 
+        FTK_ENUM_IMPL(
+            DecodeSize,
+            "Automatic",
+            "Full",
+            "Half",
+            "Quarter",
+            "Eighth");
+
+        tl::IOOptions getOptions(DecodeSize value)
+        {
+            tl::IOOptions out;
+            switch (value)
+            {
+            case DecodeSize::Full: out = tl::getOptions(tl::DecodeSize::Full); break;
+            case DecodeSize::Half: out = tl::getOptions(tl::DecodeSize::Half); break;
+            case DecodeSize::Quarter: out = tl::getOptions(tl::DecodeSize::Quarter); break;
+            case DecodeSize::Eighth: out = tl::getOptions(tl::DecodeSize::Eighth); break;
+            default: break;
+            }
+            return out;
+        }
+
         ShortcutsSettings::ShortcutsSettings()
         {}
 
@@ -983,6 +1005,12 @@ namespace djv
             return out;
         }
 
+        tl::IOOptions SettingsModel::getPlayerIOOptions() const
+        {
+            FTK_P();
+            return tl::merge(getOptions(p.playback->get().decodeSize), getIOOptions());
+        }
+
         void to_json(nlohmann::json& json, const AudioSettings& value)
         {
             json["BufferFrames"] = value.bufferFrameCount;
@@ -1211,6 +1239,7 @@ namespace djv
         {
             json["StartPlayback"] = value.startPlayback;
             json["PlayEveryFrame"] = value.playEveryFrame;
+            json["DecodeSize"] = to_string(value.decodeSize);
         }
 
         void to_json(nlohmann::json& json, const ReviewSettings& value)
@@ -1454,6 +1483,10 @@ namespace djv
             if (json.contains("PlayEveryFrame"))
             {
                 json.at("PlayEveryFrame").get_to(value.playEveryFrame);
+            }
+            if (json.contains("DecodeSize"))
+            {
+                from_string(json.at("DecodeSize").get<std::string>(), value.decodeSize);
             }
         }
 

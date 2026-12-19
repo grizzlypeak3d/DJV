@@ -191,6 +191,7 @@ struct djv_models
     std::shared_ptr<ftk::Observer<tl::BackgroundOptions> > backgroundOptionsObserver;
     std::shared_ptr<ftk::Observer<tl::ForegroundOptions> > foregroundOptionsObserver;
     std::shared_ptr<ftk::Observer<tl::PlayerCacheOptions> > cacheObserver;
+    std::shared_ptr<ftk::Observer<models::PlaybackSettings> > playbackObserver;
     std::shared_ptr<ftk::ListObserver<models::ReviewAnnotation> > annotationsObserver;
     std::shared_ptr<ftk::ListObserver<models::ReviewMarker> > markersObserver;
     std::shared_ptr<ftk::Observer<models::ReviewSettings> > reviewSettingsObserver;
@@ -761,6 +762,21 @@ struct djv_models
             p->setAudioOffset(audioModel->getSyncOffset());
             p->setCacheOptions(settingsModel->getCache());
             p->setCompareTime(filesModel->getCompareTime());
+            applyDecodeSize();
+        }
+    }
+
+    //! The size pictures are decoded at, among the player's own I/O
+    //! options and leaving the rest of them as they are.
+    void applyDecodeSize()
+    {
+        if (auto p = tl::c::getPlayer(player))
+        {
+            tl::IOOptions options = p->getIOOptions();
+            options.erase("DecodeSize");
+            p->setIOOptions(tl::merge(
+                models::getOptions(settingsModel->getPlayback().decodeSize),
+                options));
         }
     }
 };
@@ -1039,6 +1055,13 @@ djv_models* djv_models_create(tl_engine* engine, const char* settingsPath)
             }
             ++out->generation;
         });
+    out->playbackObserver = ftk::Observer<models::PlaybackSettings>::create(
+        out->settingsModel->observePlayback(),
+        [out](const models::PlaybackSettings&)
+        {
+            out->applyDecodeSize();
+            ++out->generation;
+        });
     out->cacheObserver = ftk::Observer<tl::PlayerCacheOptions>::create(
         out->settingsModel->observeCache(),
         [out](const tl::PlayerCacheOptions& value)
@@ -1073,6 +1096,7 @@ void djv_models_destroy(djv_models* models)
     models->compareOptionsObserver.reset();
     models->compareTimeObserver.reset();
     models->cacheObserver.reset();
+    models->playbackObserver.reset();
     models->foregroundOptionsObserver.reset();
     models->backgroundOptionsObserver.reset();
     models->displayOptionsObserver.reset();
@@ -1946,6 +1970,32 @@ float djv_cache_get_default_video_gb(void)
 float djv_cache_get_max_gb(void)
 {
     return models::SettingsModel::getMaxCacheGB();
+}
+
+// Decode size.
+
+// The same values in the same order, so that one is cast to the other.
+static_assert(
+    static_cast<int>(DJV_DECODE_SIZE_AUTOMATIC) == static_cast<int>(models::DecodeSize::Automatic) &&
+    static_cast<int>(DJV_DECODE_SIZE_EIGHTH) == static_cast<int>(models::DecodeSize::Eighth),
+    "djv_decode_size and models::DecodeSize differ");
+
+djv_decode_size djv_decode_size_get(djv_models* models)
+{
+    return models ?
+        static_cast<djv_decode_size>(models->settingsModel->getPlayback().decodeSize) :
+        DJV_DECODE_SIZE_AUTOMATIC;
+}
+
+void djv_decode_size_set(djv_models* models, djv_decode_size value)
+{
+    if (!models ||
+        value < DJV_DECODE_SIZE_AUTOMATIC ||
+        value > DJV_DECODE_SIZE_EIGHTH)
+        return;
+    auto settings = models->settingsModel->getPlayback();
+    settings.decodeSize = static_cast<models::DecodeSize>(value);
+    models->settingsModel->setPlayback(settings);
 }
 
 // HUD.

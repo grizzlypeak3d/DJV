@@ -344,15 +344,22 @@ namespace djv
 
             // The setting is the state; the player follows it, as each new
             // one does when it is made (see App::_activeUpdate()).
+            std::weak_ptr<models::SettingsModel> settingsWeak = app->getSettingsModel();
             p.settingsObserver = ftk::Observer<models::PlaybackSettings>::create(
                 app->getSettingsModel()->observePlayback(),
-                [this](const models::PlaybackSettings& value)
+                [this, settingsWeak](const models::PlaybackSettings& value)
                 {
                     FTK_P();
                     _actions["PlayEveryFrame"]->setChecked(value.playEveryFrame);
                     if (p.player)
                     {
                         p.player->setPlayEveryFrame(value.playEveryFrame);
+                        // The size pictures are decoded at: the cache is
+                        // read again when it changes, and not otherwise.
+                        if (auto settings = settingsWeak.lock())
+                        {
+                            p.player->setIOOptions(settings->getPlayerIOOptions());
+                        }
                     }
                 });
 

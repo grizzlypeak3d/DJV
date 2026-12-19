@@ -1121,6 +1121,7 @@ namespace djv
             std::shared_ptr<models::SettingsModel> settings;
             std::shared_ptr<ftk::CheckBox> startPlaybackCheckBox;
             std::shared_ptr<ftk::CheckBox> playEveryFrameCheckBox;
+            std::shared_ptr<ftk::ComboBox> decodeSizeComboBox;
             std::shared_ptr<ftk::FormLayout> layout;
 
             std::shared_ptr<ftk::Observer<models::PlaybackSettings> > settingsObserver;
@@ -1142,12 +1143,18 @@ namespace djv
             p.playEveryFrameCheckBox->setTooltip(
                 tooltip("Settings/PlayEveryFrame"));
 
+            p.decodeSizeComboBox = ftk::ComboBox::create(context, models::getDecodeSizeLabels());
+            p.decodeSizeComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.decodeSizeComboBox->setTooltip(
+                tooltip("Settings/DecodeSize"));
+
             p.layout = ftk::FormLayout::create(context);
 
             _setWidget(p.layout);
             p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             p.layout->addRow("Play on open:", p.startPlaybackCheckBox);
             p.layout->addRow("Play every frame:", p.playEveryFrameCheckBox);
+            p.layout->addRow("Decode size:", p.decodeSizeComboBox);
 
             p.settingsObserver = ftk::Observer<models::PlaybackSettings>::create(
                 settings->observePlayback(),
@@ -1156,6 +1163,7 @@ namespace djv
                     FTK_P();
                     p.startPlaybackCheckBox->setChecked(value.startPlayback);
                     p.playEveryFrameCheckBox->setChecked(value.playEveryFrame);
+                    p.decodeSizeComboBox->setCurrentIndex(static_cast<int>(value.decodeSize));
                 });
 
             p.startPlaybackCheckBox->setCheckedCallback(
@@ -1173,6 +1181,15 @@ namespace djv
                     FTK_P();
                     auto settings = p.settings->getPlayback();
                     settings.playEveryFrame = value;
+                    p.settings->setPlayback(settings);
+                });
+
+            p.decodeSizeComboBox->setIndexCallback(
+                [this](int value)
+                {
+                    FTK_P();
+                    auto settings = p.settings->getPlayback();
+                    settings.decodeSize = static_cast<models::DecodeSize>(value);
                     p.settings->setPlayback(settings);
                 });
         }

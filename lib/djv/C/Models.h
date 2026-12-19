@@ -690,6 +690,29 @@ DJV_C_API float djv_cache_get_max_gb(void);
 
 ///@}
 
+//! \name Decode Size
+///@{
+
+//! The size pictures are decoded at for playing, as DJV's settings keep
+//! it: left to what reads them (their own size, unless a reader knows the
+//! machine cannot keep up with that), or their own size, a half, a quarter
+//! or an eighth of it each way. Applied to the player at once, which reads
+//! its cache again. The picture keeps its own size for everything but its
+//! pixels, and the HUD's information says what it was decoded at.
+typedef enum djv_decode_size
+{
+    DJV_DECODE_SIZE_AUTOMATIC,
+    DJV_DECODE_SIZE_FULL,
+    DJV_DECODE_SIZE_HALF,
+    DJV_DECODE_SIZE_QUARTER,
+    DJV_DECODE_SIZE_EIGHTH
+} djv_decode_size;
+
+DJV_C_API djv_decode_size djv_decode_size_get(djv_models*);
+DJV_C_API void djv_decode_size_set(djv_models*, djv_decode_size);
+
+///@}
+
 //! \name Information
 ///@{
 
