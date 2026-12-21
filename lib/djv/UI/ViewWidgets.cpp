@@ -1487,12 +1487,12 @@ namespace djv
             p.sliders["Low"] = ftk::FloatEditSlider::create(context);
             p.sliders["Low"]->setDefault(0.F);
             p.sliders["Low"]->getModel()->setRangeSoft(true);
-            p.sliders["Low"]->setTooltip("Pixels below this are covered in magenta.");
+            p.sliders["Low"]->setTooltip("Pixels at or below this are covered in magenta.");
             ftk::setScreenshotTag(p.sliders["Low"], "View.ClippingWarning.Low");
             p.sliders["High"] = ftk::FloatEditSlider::create(context);
             p.sliders["High"]->setDefault(1.F);
             p.sliders["High"]->getModel()->setRangeSoft(true);
-            p.sliders["High"]->setTooltip("Pixels above this are covered in red.");
+            p.sliders["High"]->setTooltip("Pixels at or above this are covered in red.");
             ftk::setScreenshotTag(p.sliders["High"], "View.ClippingWarning.High");
 
             p.layout = ftk::FormLayout::create(context);

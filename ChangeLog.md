@@ -21,6 +21,12 @@ Fixes:
   installed to lib (#1003).
 * Fix for cross-compiling with Python, and against an installed feather-tk
   and tlRender (#1004).
+* Fix for errors shown for the unreadable movies in a folder, as the file
+  browser made their thumbnails with the FFmpeg command line (#1005).
+* Fix for the controls of the file browser in its own window drawn over each
+  other when the window was made small (#1006).
+* Fix for the clipping warning not marking pure black and white at its default
+  levels (#1007).
 
 ## 3.8.0
 
