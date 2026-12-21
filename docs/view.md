@@ -226,12 +226,13 @@ Locations: **View** menu, **View** tool
 
 ## Clipping warning
 
-**View > Clipping Warning** covers pixels outside a range in a warning color:
-red above the range, magenta below it. **Mode** sets what is compared:
-**Any Channel**, **All Channels**, or **Luminance**. The range is checked on the
-displayed values, after color management. The default range of 0 to 1 marks what
-the display cannot show; set it to 0.063 and 0.922 (16 and 235 out of 255) to
-mark the video legal range.
+**View > Clipping Warning** covers pixels at the ends of a range or outside it
+in a warning color: red at the top of the range, magenta at the bottom. **Mode**
+sets what is compared: **Any Channel**, **All Channels**, or **Luminance**. The
+range is checked on the displayed values, after color management. The default
+range of 0 to 1 marks what is at the display's black or white, or past them; set
+it to 0.062 and 0.922 to mark what is outside the video legal range (16 to 235
+out of 255).
 
 Locations: **View** menu, **View** tool
 

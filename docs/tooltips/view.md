@@ -132,23 +132,25 @@ Toggle the data window outline from OpenEXR files.
 
 ## View/ClippingWarning
 
-Cover pixels outside the display range: red above, magenta below.
+Cover pixels at the ends of the display range or outside it: red at the top,
+magenta at the bottom.
 
 ## View/ClippingWarningMode
 
 What is compared with the range.
 
-* Any Channel: flags a pixel when any of red, green, and blue is outside it.
+* Any Channel: flags a pixel when any of red, green, and blue is at an end of
+  it or outside it.
 * All Channels: flags it only when all three are.
 * Luminance: compares the brightness of the pixel.
 
 ## View/ClippingWarningLow
 
-Pixels below this are covered in magenta.
+Pixels at or below this are covered in magenta.
 
 ## View/ClippingWarningHigh
 
-Pixels above this are covered in red.
+Pixels at or above this are covered in red.
 
 ## View/HUD
 

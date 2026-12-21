@@ -174,7 +174,7 @@ arguments a command takes follow its description.
 | Frame Guide |  | `View/FrameGuide` | Toggle the frame guide. |
 | Safe Areas |  | `View/SafeAreas` | Toggle the action and title safe areas. |
 | Data Window |  | `View/DataWindow` | Toggle the data window outline from OpenEXR files. |
-| Clipping Warning |  | `View/ClippingWarning` | Cover pixels outside the display range: red above, magenta below. |
+| Clipping Warning |  | `View/ClippingWarning` | Cover pixels at the ends of the display range or outside it: red at the top, magenta at the bottom. |
 | HUD / Information Display | <kbd>Ctrl+H</kbd> | `View/HUD` | Toggle the HUD / information display. |
 | Aspect Ratio > Default |  | `View/AspectRatio_0` | Set the aspect ratio to the default. |
 | Aspect Ratio > 16:9 DAR |  | `View/AspectRatio_1` | Set the aspect ratio to 16:9 display aspect ratio (DAR). |
