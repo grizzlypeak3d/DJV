@@ -4,27 +4,20 @@ Changes:
 * Library updates:
     - libpng 1.6.59
     - expat 2.11.0
-* A picture larger than the GPU can display, usually 16384 pixels on a
-  side, is reported as an error when it is opened.
+* Images larger than the maximum GPU texture size now report an error when
+  opened.
 
 Fixes:
-* Fix for straight alpha read as premultiplied from PNG, TIFF, and the other
-  formats read with OpenImageIO: the color under alpha 0 was black, and soft
-  edges were too dark (#993).
+* Fix for straight alpha read as premultiplied from PNG, TIFF, and other image
+  formats (#993).
 * Fix for no timecode in movies exported with the FFmpeg command line
   presets: H.264, H.265, VP9, and AV1 (#996).
-* Fix for GIFs read at 100 frames a second: a GIF exported at 6 or 12
-  frames a second played too fast, with empty frames (#992).
-* Fix for GIFs read at the rate of their first frames: a GIF exported at 24
-  frames a second was read at 25 (#998).
-* Fix for CMAKE_INSTALL_LIBDIR being ignored: the libraries were always
-  installed to lib (#1003).
-* Fix for cross-compiling with Python, and against an installed feather-tk
-  and tlRender (#1004).
-* Fix for errors shown for the unreadable movies in a folder, as the file
-  browser made their thumbnails with the FFmpeg command line (#1005).
-* Fix for the controls of the file browser in its own window drawn over each
-  other when the window was made small (#1006).
+* Fix for GIFs played at the wrong frame rate (#992, #998).
+* Fix for CMAKE_INSTALL_LIBDIR being ignored (#1003).
+* Fixes for cross-compiling with Python, feather-tk, and tlRender (#1004).
+* Fix for errors shown for unreadable movies in a folder (#1005).
+* Fix for crushed controls in the file browser when the window was made
+  small (#1006).
 * Fix for the clipping warning not marking pure black and white at its default
   levels (#1007).
 
