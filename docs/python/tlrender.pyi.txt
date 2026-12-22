@@ -790,6 +790,19 @@ class SeqOptions:
     @missingFrames.setter
     def missingFrames(self, arg: MissingFrames, /) -> None: ...
 
+    @property
+    def lineStep(self) -> int:
+        """Read every Nth scan line of an OpenEXR file and repeat it over the
+        ones left out, so that frames decode faster; 1 reads them all. Only
+        files with one scan line to a compressed block -- None, RLE, and ZIPS
+        -- are read this way. The image keeps its size. A frame read while the
+        playhead stands on it is read whole, as is a still; frames already
+        cached are shown as they were read.
+        """
+
+    @lineStep.setter
+    def lineStep(self, arg: int, /) -> None: ...
+
     def __eq__(self, arg: SeqOptions, /) -> bool: ...
 
     def __ne__(self, arg: SeqOptions, /) -> bool: ...

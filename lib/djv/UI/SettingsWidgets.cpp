@@ -666,6 +666,7 @@ namespace djv
             std::shared_ptr<ftk::IntEditSlider> missingIndicatorWidthEdit;
             std::shared_ptr<ftk::ColorSwatch> missingIndicatorColorSwatch;
             std::shared_ptr<ftk::IntEdit> threadsEdit;
+            std::shared_ptr<ftk::ComboBox> lineStepComboBox;
             std::shared_ptr<ftk::FormLayout> layout;
 
             std::shared_ptr<ftk::Observer<models::ImageSeqSettings> > settingsObserver;
@@ -745,6 +746,17 @@ namespace djv
             p.threadsEdit = ftk::IntEdit::create(context);
             p.threadsEdit->setRange(1, 64);
 
+            p.lineStepComboBox = ftk::ComboBox::create(
+                context,
+                std::vector<std::string>({ "All", "Every 2nd", "Every 4th" }));
+            p.lineStepComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.lineStepComboBox->setTooltip(
+                "Read fewer scan lines of OpenEXR files, so that frames\n"
+                "decode faster, at a lower vertical resolution.\n"
+                "\n"
+                "Applies to files compressed with None, RLE, or ZIPS; others\n"
+                "are read whole, as is every exported frame.");
+
             p.layout = ftk::FormLayout::create(context);
 
             _setWidget(p.layout);
@@ -763,6 +775,7 @@ namespace djv
             p.layout->addRow("Indicator width:", p.missingIndicatorWidthEdit);
             p.layout->addRow("Indicator color:", p.missingIndicatorColorSwatch);
             p.layout->addRow("I/O threads:", p.threadsEdit);
+            p.layout->addRow("Scan lines:", p.lineStepComboBox);
 
             // The indicator lives with the viewport's other drawing rather
             // than with the sequence settings, since it changes only what is
@@ -820,6 +833,8 @@ namespace djv
                     p.missingFramesComboBox->setCurrentIndex(
                         static_cast<int>(value.io.missingFrames));
                     p.threadsEdit->setValue(value.readThreadCount);
+                    p.lineStepComboBox->setCurrentIndex(
+                        value.io.lineStep >= 4 ? 2 : (value.io.lineStep >= 2 ? 1 : 0));
                 });
 
             p.audioComboBox->setIndexCallback(
@@ -882,6 +897,15 @@ namespace djv
                     FTK_P();
                     models::ImageSeqSettings settings = p.settings->getImageSeq();
                     settings.readThreadCount = value;
+                    p.settings->setImageSeq(settings);
+                });
+
+            p.lineStepComboBox->setIndexCallback(
+                [this](int value)
+                {
+                    FTK_P();
+                    models::ImageSeqSettings settings = p.settings->getImageSeq();
+                    settings.io.lineStep = 2 == value ? 4 : (1 == value ? 2 : 1);
                     p.settings->setImageSeq(settings);
                 });
         }

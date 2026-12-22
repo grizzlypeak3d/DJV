@@ -23,6 +23,7 @@ namespace djv
             void _labels();
             void _order();
             void _queue();
+            void _readsWhole();
         };
     }
 }
