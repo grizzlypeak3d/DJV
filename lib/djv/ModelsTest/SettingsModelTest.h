@@ -26,6 +26,7 @@ namespace djv
             void _fileNameRules();
             void _shortcuts();
             void _defaultShortcuts();
+            void _readThreads();
         };
     }
 }
