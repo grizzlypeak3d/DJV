@@ -477,6 +477,16 @@ namespace djv
             return out;
         }
 
+        tl::IOOptions getExportIOOptions(
+            const tl::IOOptions& timelineOptions,
+            int videoLayer)
+        {
+            tl::IOOptions out = timelineOptions;
+            out["Layer"] = ftk::Format("{0}").arg(videoLayer);
+            out["SeqIO/LineStep"] = "1";
+            return out;
+        }
+
         bool ExportFrameRequest::isReady() const
         {
             for (const auto& request : requests)
@@ -554,8 +564,9 @@ namespace djv
             // The video for the A file and each of the files it is being
             // compared with. The requests are all made before any of them
             // is waited on so that the sources are read in parallel.
-            auto ioOptions = sources.timeline->getOptions().ioOptions;
-            ioOptions["Layer"] = ftk::Format("{0}").arg(sources.videoLayer);
+            auto ioOptions = getExportIOOptions(
+                sources.timeline->getOptions().ioOptions,
+                sources.videoLayer);
             out.requests.push_back(sources.timeline->getVideo(t, ioOptions));
             out.times.push_back(t);
             // A stored frame needs nothing read for the compared files.

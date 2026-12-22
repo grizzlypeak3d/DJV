@@ -36,6 +36,7 @@ namespace djv
             _fileNameRules();
             _shortcuts();
             _defaultShortcuts();
+            _lineStep();
         }
 
         void SettingsModelTest::_exportNames()
@@ -342,6 +343,32 @@ namespace djv
                 FTK_CHECK("Review/Draw" == bound[0].name);
                 FTK_CHECK("Other" == bound[1].name);
             }
+        }
+
+        void SettingsModelTest::_lineStep()
+        {
+            // Saved and read back.
+            models::ImageSeqSettings value;
+            FTK_CHECK(1 == value.io.lineStep);
+            value.io.lineStep = 4;
+            nlohmann::json json = value;
+            models::ImageSeqSettings saved;
+            from_json(json, saved);
+            FTK_CHECK(4 == saved.io.lineStep);
+
+            // Settings from before it was added read every line.
+            json["IO"].erase("LineStep");
+            saved = models::ImageSeqSettings();
+            from_json(json, saved);
+            FTK_CHECK(1 == saved.io.lineStep);
+
+            // The readers hear of it, and of its being turned off again, which
+            // must replace what media that is already open was opened with.
+            tl::IOOptions options = tl::getOptions(value.io);
+            FTK_CHECK("4" == options["SeqIO/LineStep"]);
+            value.io.lineStep = 1;
+            options = tl::getOptions(value.io);
+            FTK_CHECK("1" == options["SeqIO/LineStep"]);
         }
     }
 }

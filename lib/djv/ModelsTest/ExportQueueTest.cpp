@@ -4,8 +4,15 @@
 #include <djv/ModelsTest/ExportQueueTest.h>
 
 #include <djv/Models/ExportQueue.h>
+#include <djv/Models/ExportRender.h>
+
+#include <tlRender/IO/System.h>
+#include <tlRender/Timeline/Timeline.h>
 
 #include <ftk/Core/Assert.h>
+
+#include <cstring>
+#include <filesystem>
 
 namespace djv
 {
@@ -26,6 +33,67 @@ namespace djv
             _labels();
             _order();
             _queue();
+            _readsWhole();
+        }
+
+        void ExportQueueTest::_readsWhole()
+        {
+            // An export reads every scan line, however the frames are read
+            // for viewing.
+            const std::filesystem::path dir = _getTempDir() / "ExportReadsWhole";
+            std::filesystem::create_directories(dir);
+            const ftk::Path path(ftk::fromFileSystem(dir / "Rows.0001.exr"));
+            auto writeSystem = _context->getSystem<tl::WriteSystem>();
+            auto writePlugin = writeSystem->getPlugin(path);
+            if (!writePlugin)
+            {
+                return;
+            }
+            const ftk::ImageInfo info = writePlugin->getInfo(
+                ftk::ImageInfo(16, 16, ftk::ImageType::RGBA_F16));
+            auto image = ftk::Image::create(info);
+            const size_t row = image->getByteCount() / 16;
+            for (int y = 0; y < 16; ++y)
+            {
+                // Each row of its own value.
+                std::memset(image->getData() + y * row, y + 1, row);
+            }
+            {
+                tl::IOInfo ioInfo;
+                ioInfo.video.push_back(info);
+                tl::IOOptions options;
+                options["OpenEXR/Compression"] = "ZIPS";
+                auto writer = writeSystem->write(path, ioInfo, options);
+                writer->writeVideo(OTIO_NS::RationalTime(1.0, 24.0), image);
+                writer->writeVideo(OTIO_NS::RationalTime(2.0, 24.0), image);
+            }
+
+            {
+                tl::Options options;
+                options.ioOptions["SeqIO/LineStep"] = "4";
+                // Opened as the sequence it is: a single file is read whole.
+                auto timeline = tl::Timeline::create(
+                    _context, ftk::expandSeq(path), options);
+                const OTIO_NS::RationalTime time = timeline->getTimeRange().start_time();
+                const auto firstRowsDiffer = [this, row](const tl::VideoFrame& frame)
+                {
+                    bool out = false;
+                    const bool read = !frame.layers.empty() && frame.layers[0].image;
+                    FTK_CHECK(read);
+                    if (read)
+                    {
+                        const uint8_t* data = frame.layers[0].image->getData();
+                        out = 0 != std::memcmp(data, data + row, row);
+                    }
+                    return out;
+                };
+                FTK_CHECK(!firstRowsDiffer(timeline->getVideo(time).future.get()));
+                FTK_CHECK(firstRowsDiffer(timeline->getVideo(
+                    time,
+                    models::getExportIOOptions(timeline->getOptions().ioOptions, 0)
+                ).future.get()));
+            }
+            std::filesystem::remove_all(dir);
         }
 
         void ExportQueueTest::_labels()
