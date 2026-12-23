@@ -22,6 +22,8 @@ Fixes:
   levels (#1007).
 * Fix for a crash opening OpenEXR files with the data window beside the display
   window (tlRender #158).
+* Fix for -in, -out, and -seek going to the wrong frames when -speed is given
+  (#1011).
 
 ## 3.8.0
 
