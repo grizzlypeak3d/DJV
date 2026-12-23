@@ -857,7 +857,10 @@ namespace djv
                     {
                         player->setSpeed(p.cmdLine.speed->getValue());
                     }
-                    const double speed = player->getSpeed();
+                    // The times given are the file's own, at its rate rather
+                    // than the speed it is played at: frame 100 is the same
+                    // frame at any speed.
+                    const double rate = player->getTimeRange().duration().rate();
                     const tl::TimeUnits timeUnits = p.timeUnitsModel->getTimeUnits();
 
                     if (p.cmdLine.inPoint->found())
@@ -866,7 +869,7 @@ namespace djv
                             models::parseTime(
                                 "in point",
                                 p.cmdLine.inPoint->getValue(),
-                                speed,
+                                rate,
                                 timeUnits),
                             player->getInOutRange().end_time_inclusive());
                         player->setInOutRange(inOutRange);
@@ -879,7 +882,7 @@ namespace djv
                             models::parseTime(
                                 "out point",
                                 p.cmdLine.outPoint->getValue(),
-                                speed,
+                                rate,
                                 timeUnits));
                         player->setInOutRange(inOutRange);
                         player->seek(inOutRange.start_time());
@@ -889,7 +892,7 @@ namespace djv
                         player->seek(models::parseTime(
                             "seek time",
                             p.cmdLine.seek->getValue(),
-                            speed,
+                            rate,
                             timeUnits));
                     }
                     if (p.cmdLine.loop->found())
