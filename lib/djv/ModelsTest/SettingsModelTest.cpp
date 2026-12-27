@@ -10,8 +10,10 @@
 #include <ftk/Core/Format.h>
 #include <ftk/Core/Path.h>
 
+#include <algorithm>
 #include <map>
 #include <set>
+#include <thread>
 
 namespace djv
 {
@@ -36,6 +38,7 @@ namespace djv
             _fileNameRules();
             _shortcuts();
             _defaultShortcuts();
+            _readThreads();
         }
 
         void SettingsModelTest::_exportNames()
@@ -342,6 +345,40 @@ namespace djv
                 FTK_CHECK("Review/Draw" == bound[0].name);
                 FTK_CHECK("Other" == bound[1].name);
             }
+        }
+
+        void SettingsModelTest::_readThreads()
+        {
+            const size_t oldDefault = std::clamp<size_t>(
+                std::thread::hardware_concurrency(), 1, 8);
+            const nlohmann::json current = models::ImageSeqSettings();
+
+            // Saved with the old default: the new one.
+            nlohmann::json json = current;
+            json.erase("ReadThreadCountSaved");
+            json["ReadThreadCount"] = oldDefault;
+            models::ImageSeqSettings value;
+            from_json(json, value);
+            FTK_CHECK(value.readThreadCount == tl::getDefaultReadThreadCount());
+
+            // Saved with a count of the user's own: kept.
+            json["ReadThreadCount"] = oldDefault + 1;
+            value = models::ImageSeqSettings();
+            from_json(json, value);
+            FTK_CHECK(value.readThreadCount == oldDefault + 1);
+
+            // Once saved again, the old default is a choice like any other.
+            value.readThreadCount = oldDefault;
+            json = value;
+            value = models::ImageSeqSettings();
+            from_json(json, value);
+            FTK_CHECK(value.readThreadCount == oldDefault);
+
+            // An older version changes the count and keeps the rest.
+            json["ReadThreadCount"] = oldDefault + 2;
+            value = models::ImageSeqSettings();
+            from_json(json, value);
+            FTK_CHECK(value.readThreadCount == oldDefault + 2);
         }
     }
 }

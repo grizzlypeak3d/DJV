@@ -6,6 +6,8 @@ Changes:
     - expat 2.11.0
 * Images larger than the maximum GPU texture size now report an error when
   opened.
+* More image sequence frames are read at once by default on machines with more
+  than sixteen processor threads.
 
 Fixes:
 * Fix for straight alpha read as premultiplied from PNG, TIFF, and other image

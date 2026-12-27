@@ -24,6 +24,7 @@
 #include <cctype>
 #include <filesystem>
 #include <sstream>
+#include <thread>
 
 namespace djv
 {
@@ -1156,6 +1157,9 @@ namespace djv
             json["AudioFileName"] = value.audioFileName;
             json["MaxDigits"] = value.maxDigits;
             json["ReadThreadCount"] = value.readThreadCount;
+            // Says the count was saved since the default went past eight;
+            // see from_json().
+            json["ReadThreadCountSaved"] = true;
             json["IO"] = value.io;
         }
 
@@ -1374,7 +1378,19 @@ namespace djv
             json.at("AudioExts").get_to(value.audioExts);
             json.at("AudioFileName").get_to(value.audioFileName);
             json.at("MaxDigits").get_to(value.maxDigits);
-            json.at("ReadThreadCount").get_to(value.readThreadCount);
+            // A count saved when the default was one thread for each core
+            // up to eight, and equal to that, is not a choice anyone made:
+            // the default of now takes its place. An older version keeps
+            // the mark and writes the count alone, so the count is always
+            // the one to read.
+            size_t count = 0;
+            json.at("ReadThreadCount").get_to(count);
+            const size_t oldDefault = std::clamp<size_t>(
+                std::thread::hardware_concurrency(), 1, 8);
+            if (json.contains("ReadThreadCountSaved") || count != oldDefault)
+            {
+                value.readThreadCount = count;
+            }
             json.at("IO").get_to(value.io);
         }
 

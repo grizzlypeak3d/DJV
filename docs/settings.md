@@ -15,9 +15,12 @@ The **Settings** tool is divided into collapsible sections:
 - **File Browser** — Whether to use the native or built-in file browser, and
   whether the built-in one opens in a window of its own (see
   [Files](files.html#the-built-in-file-browser)).
-- **Image Sequences** — How audio is paired with image sequences, and what
-  happens where a sequence is missing frames (see
-  [File formats](formats.html#partial-image-sequences)).
+- **Image Sequences** — How audio is paired with image sequences, what happens
+  where a sequence is missing frames (see
+  [File formats](formats.html#partial-image-sequences)), and **I/O threads**,
+  how many frames are read at once. The default is one for each processor thread
+  up to eight, and on larger machines half of them, up to sixteen. Lower it for
+  a slow disk or network drive.
 - **OTIO** — How the spatial coordinates in OTIO files are used to size and
   position images, and whether to enable workarounds for timelines that do not
   conform exactly to specification (see
