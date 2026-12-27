@@ -152,6 +152,13 @@ namespace djv
             const std::shared_ptr<ftk::Context>&,
             const ExportSources&);
 
+        //! The I/O options a frame is read with for exporting: the timeline's
+        //! own, with the layer shown, and every scan line read, however the
+        //! frames are read for viewing.
+        DJV_MODELS_API tl::IOOptions getExportIOOptions(
+            const tl::IOOptions& timelineOptions,
+            int videoLayer);
+
         //! The frames of one time asked for, for each source, before any is
         //! waited on, so that the sources are read in parallel.
         struct DJV_MODELS_API_TYPE ExportFrameRequest

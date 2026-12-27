@@ -15,9 +15,14 @@ The **Settings** tool is divided into collapsible sections:
 - **File Browser** — Whether to use the native or built-in file browser, and
   whether the built-in one opens in a window of its own (see
   [Files](files.html#the-built-in-file-browser)).
-- **Image Sequences** — How audio is paired with image sequences, and what
-  happens where a sequence is missing frames (see
-  [File formats](formats.html#partial-image-sequences)).
+- **Image Sequences** — How audio is paired with image sequences, what happens
+  where a sequence is missing frames (see
+  [File formats](formats.html#partial-image-sequences)), and **Scan lines**,
+  which reads only every 2nd or 4th line of OpenEXR files compressed with None,
+  RLE, or ZIPS, and repeats it over the others, so that large frames keep up in
+  playback at a lower vertical resolution. A frame read while playback is stopped
+  on it is read whole, as are the frames of an export (a stored comparison frame
+  stays as it was stored); frames already cached are shown as they were read.
 - **OTIO** — How the spatial coordinates in OTIO files are used to size and
   position images, and whether to enable workarounds for timelines that do not
   conform exactly to specification (see

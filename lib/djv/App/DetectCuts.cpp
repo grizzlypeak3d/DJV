@@ -136,6 +136,7 @@ namespace djv
             // serving playback. Pixels, not textures.
             tl::Options timelineOptions = timeline->getOptions();
             timelineOptions.ioOptions.erase("Texture");
+            timelineOptions.ioOptions["SeqIO/LineStep"] = "1";
             const ftk::Path path = timeline->getPath();
             const ftk::Path audioPath = timeline->getAudioPath();
             const OTIO_NS::TimeRange playerRange = p.range;
