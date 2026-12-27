@@ -116,6 +116,19 @@ if(NOT DJV_TESTS_NO_GL)
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
     set_tests_properties(djv-random-input PROPERTIES
         ENVIRONMENT_MODIFICATION "${DJV_CAPTURE_ENV}")
+
+    # Playback times on the command line are the file's own frames,
+    # whatever speed is given with them (cmdline/check.cmake).
+    add_test(
+        NAME djv-cmdline-times
+        COMMAND ${CMAKE_COMMAND}
+            -DPROGRAM=$<TARGET_FILE:djv>
+            -DFILE=etc/SampleData/Counter.0.png
+            -DOUTPUT=${DJV_CAPTURE_OUTPUT}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmdline/check.cmake
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    set_tests_properties(djv-cmdline-times PROPERTIES
+        ENVIRONMENT_MODIFICATION "${DJV_CAPTURE_ENV}")
 endif()
 
 if(DJV_PYTHON)
