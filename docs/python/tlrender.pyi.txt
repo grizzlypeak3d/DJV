@@ -28,13 +28,13 @@ from tlrender._tlrender import ui as ui
 
 VERSION_MAJOR: int = 0
 
-VERSION_MINOR: int = 29
+VERSION_MINOR: int = 30
 
 VERSION_PATCH: int = 0
 
-VERSION_DEV: str = '-dev'
+VERSION_DEV: str = ''
 
-VERSION_FULL: str = '0.29.0-dev'
+VERSION_FULL: str = '0.30.0'
 
 class AudioType(enum.Enum):
     """Audio data types."""

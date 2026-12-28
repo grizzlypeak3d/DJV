@@ -4680,13 +4680,13 @@ def ceil(arg: V2F, /) -> V2F:
 
 VERSION_MAJOR: int = 0
 
-VERSION_MINOR: int = 21
+VERSION_MINOR: int = 22
 
 VERSION_PATCH: int = 0
 
-VERSION_DEV: str = '-dev'
+VERSION_DEV: str = ''
 
-VERSION_FULL: str = '0.21.0-dev'
+VERSION_FULL: str = '0.22.0'
 
 def uiInit(context: Context) -> None:
     """Initialize the library."""
