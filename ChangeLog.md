@@ -62,6 +62,10 @@ Changes:
     - lunasvg 3.5.0
     - Native File Dialog Extended 1.4.1
 
+Fixes:
+* Fix for image sequences of many thousands of files being slow to list in
+  the file browser and to open (#1002).
+
 ## 3.8.1
 
 Changes:
