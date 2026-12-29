@@ -18,9 +18,27 @@
 #   NAV_VERSION  the version, written after the name at the top of each page
 #                and of llms.txt (optional; an install's, so that a page
 #                read on its own says which version it describes)
+#   NAV_VERSION_FILE  the header to read the version from, in place of
+#                NAV_VERSION, where no build gives it (the published pages)
 
 if(NOT NAV_DIR OR NOT NAV_LIST)
     message(FATAL_ERROR "NAV_DIR and NAV_LIST are required")
+endif()
+
+# The version as the top-level CMakeLists.txt reads it.
+if(NAV_VERSION_FILE AND NOT NAV_VERSION)
+    file(READ "${NAV_VERSION_FILE}" VERSION_H)
+    string(REGEX MATCH "VERSION_MAJOR ([0-9]+)" _ "${VERSION_H}")
+    set(NAV_VERSION "${CMAKE_MATCH_1}")
+    string(REGEX MATCH "VERSION_MINOR ([0-9]+)" _ "${VERSION_H}")
+    string(APPEND NAV_VERSION ".${CMAKE_MATCH_1}")
+    string(REGEX MATCH "VERSION_PATCH ([0-9]+)" _ "${VERSION_H}")
+    string(APPEND NAV_VERSION ".${CMAKE_MATCH_1}")
+    string(REGEX MATCH "VERSION_DEV \"([0-9a-z.-]*)\"" _ "${VERSION_H}")
+    string(APPEND NAV_VERSION "${CMAKE_MATCH_1}")
+    if(NOT NAV_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+")
+        message(FATAL_ERROR "No version in ${NAV_VERSION_FILE}")
+    endif()
 endif()
 
 # Read a list file into ENTRIES, as "page<TAB>title" with an empty page for a
