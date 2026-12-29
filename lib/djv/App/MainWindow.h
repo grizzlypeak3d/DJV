@@ -157,7 +157,6 @@ namespace djv
             DJV_APP_API void dropEvent(ftk::DragDropEvent&) override;
 
         private:
-            void _settingsUpdate(const models::MouseSettings&);
             void _settingsUpdate(const models::TimelineSettings&);
             void _timelinePreviewUpdate(const std::optional<OTIO_NS::RationalTime>&);
             void _timelinePreviewOpen(const OTIO_NS::RationalTime&);

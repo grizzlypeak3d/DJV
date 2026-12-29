@@ -178,7 +178,6 @@ namespace djv
             std::shared_ptr<ftk::Observer<bool> > ditherObserver;
             std::shared_ptr<ftk::ListObserver<std::string> > openToolsObserver;
             std::shared_ptr<ftk::Observer<std::pair<std::string, std::string> > > showSectionObserver;
-            std::shared_ptr<ftk::Observer<models::MouseSettings> > mouseSettingsObserver;
             std::shared_ptr<ftk::Observer<models::TimelineSettings> > timelineSettingsObserver;
             std::shared_ptr<ftk::Observer<bool> > timelineFrameViewObserver;
 
@@ -650,13 +649,6 @@ namespace djv
                     }
                 },
                 ftk::ObserverAction::Suppress);
-
-            p.mouseSettingsObserver = ftk::Observer<models::MouseSettings>::create(
-                p.settingsModel->observeMouse(),
-                [this](const models::MouseSettings& value)
-                {
-                    _settingsUpdate(value);
-                });
 
             p.timelineSettingsObserver = ftk::Observer<models::TimelineSettings>::create(
                 p.settingsModel->observeTimeline(),
@@ -1434,12 +1426,6 @@ namespace djv
                     app->open(paths);
                 }
             }
-        }
-
-        void MainWindow::_settingsUpdate(const models::MouseSettings& settings)
-        {
-            FTK_P();
-            p.timelineWidget->setMouseWheelScale(settings.wheelScale);
         }
 
         void MainWindow::tickEvent(
