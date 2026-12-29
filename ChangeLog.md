@@ -86,6 +86,8 @@ Fixes:
   window (tlRender #158).
 * Fix for -in, -out, and -seek going to the wrong frames when -speed is given
   (#1011).
+* Fix for Smart App Control blocking parts of the Windows installer and
+  uninstaller.
 
 ## 3.8.0
 
