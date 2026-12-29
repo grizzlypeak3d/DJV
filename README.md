@@ -20,6 +20,8 @@ Features:
 * Experimental support for USD files
 * Available for Linux, macOS, and Windows
 
+[Documentation](https://grizzlypeak3d.github.io/DJV/index.html)
+
 Example of two images being compared with a wipe:
 
 ![Screenshot](https://raw.githubusercontent.com/grizzlypeak3d/DJV/main/etc/Images/djv_screenshot1.png)
@@ -70,6 +72,5 @@ https://grizzlypeak3d.github.io/DJV/building.html
 
 ## More
 
-* [Documentation](https://grizzlypeak3d.github.io/DJV/index.html)
 * DJV is built with the [tlRender](https://github.com/grizzlypeak3d/tlRender)
   and [feather-tk](https://github.com/grizzlypeak3d/feather-tk) libraries
