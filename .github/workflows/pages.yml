@@ -4,7 +4,8 @@ name: Deploy docs to GitHub Pages
 # is deployed is what is in the repository, and the same files are installed
 # with the application and read from disk. The one page made here is the
 # change log, from ChangeLog.md, with the navigation written over the pages
-# to list it -- the same two scripts an install runs.
+# to list it -- the same two scripts an install runs. The pages say the
+# version they describe, read from the version header.
 
 on:
   push:
@@ -12,6 +13,7 @@ on:
     paths:
       - "docs/**"
       - "ChangeLog.md"
+      - "lib/djv/Models/Version.h"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -40,7 +42,7 @@ jobs:
       - name: Change log page
         run: |
           cmake -DCHANGELOG_IN=ChangeLog.md -DCHANGELOG_OUT=docs/changelog.html -P docs/Changelog.cmake
-          cmake -DNAV_DIR=docs -DNAV_LIST=docs/nav.txt -DNAV_EXTRA=docs/nav-pages.txt -P docs/Nav.cmake
+          cmake -DNAV_DIR=docs -DNAV_LIST=docs/nav.txt -DNAV_EXTRA=docs/nav-pages.txt -DNAV_VERSION_FILE=lib/djv/Models/Version.h -P docs/Nav.cmake
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
