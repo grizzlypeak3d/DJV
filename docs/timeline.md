@@ -14,7 +14,8 @@ their frames; see [Markers](reviews.html#markers).
 ## Moving around
 
 - **Change the current frame** — Left mouse button, clicking or dragging
-- **Zoom** — Mouse wheel, or the <kbd>-</kbd> and <kbd>=</kbd> keys
+- **Zoom** — Mouse wheel, a pinch, or the <kbd>-</kbd> and <kbd>=</kbd>
+  keys, each step twice or half the zoom
 - **Frame the whole timeline** — <kbd>Backspace</kbd>, or
   **Timeline > Frame View**
 - **Pan** — Middle mouse button

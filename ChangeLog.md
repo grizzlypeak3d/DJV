@@ -40,6 +40,8 @@ Changes:
   missing frames are skipped.
 * A marker belongs to the file it was made on, and is shown with that file
   alone. Closing a file removes its markers and drawings.
+* The timeline zooms in steps, each twice or half the zoom, and its
+  thumbnails and waveforms fade in as they are read.
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

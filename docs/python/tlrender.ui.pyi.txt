@@ -304,6 +304,15 @@ class DisplayOptions:
     def clipRectScale(self, arg: float, /) -> None: ...
 
     @property
+    def fade(self) -> float:
+        """How long a thumbnail or a waveform takes to fade in when it comes,
+        in seconds; zero for at once.
+        """
+
+    @fade.setter
+    def fade(self, arg: float, /) -> None: ...
+
+    @property
     def ocio(self) -> tlrender._tlrender.OCIOOptions:
         """The OpenColorIO options thumbnails are colored with."""
 

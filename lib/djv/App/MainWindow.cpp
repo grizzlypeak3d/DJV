@@ -1581,6 +1581,15 @@ namespace djv
             display.thumbnailHeight = getTimelineThumbnailSize(settings.thumbnailSize);
             display.waveforms = settings.trackMedia && settings.waveforms;
             display.waveformHeight = getTimelineWaveformSize(settings.waveformSize);
+            // A capture is taken when the window has settled, which a
+            // thumbnail part way in has not.
+            if (auto app = p.app.lock())
+            {
+                if (app->isCaptureRun())
+                {
+                    display.fade = 0.F;
+                }
+            }
             p.timelineWidget->setDisplayOptions(display);
 
             if (minimize)
