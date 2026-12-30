@@ -757,9 +757,31 @@ namespace djv
         void FilesModel::setCompareOptions(const tl::CompareOptions& value)
         {
             FTK_P();
+            const tl::Compare previous = p.compareOptions->get().compare;
             if (p.compareOptions->setIfChanged(value))
             {
                 auto b = p.b->get();
+                // Turning the tiles on shows every file that is open: all of
+                // the others become "B" files, in their order, where there
+                // was the one the other modes compare with or none. Only two
+                // were tiled before, with the rest left to add by hand (#997).
+                // What is restored with several "B" files of its own -- a
+                // review, a playlist -- sets them after this.
+                if (tl::Compare::Tile == value.compare &&
+                    previous != tl::Compare::Tile &&
+                    b.size() <= 1 &&
+                    p.files->getSize() > 1)
+                {
+                    b.clear();
+                    const auto& a = p.a->get();
+                    for (const auto& file : p.files->get())
+                    {
+                        if (file != a)
+                        {
+                            b.push_back(file);
+                        }
+                    }
+                }
                 switch (value.compare)
                 {
                 case tl::Compare::None:

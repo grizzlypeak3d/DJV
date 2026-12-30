@@ -43,6 +43,7 @@ Changes:
 * The timeline zooms in steps, each twice or half the zoom, and its
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
+* Compare > Tile shows all of the open files when it is turned on (#997).
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse
   no longer zooms or pans the secondary window (#767).

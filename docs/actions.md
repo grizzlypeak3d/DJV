@@ -79,7 +79,7 @@ arguments a command takes follow its description.
 | Difference |  | `Compare/Difference` | Show the difference between the A and B files. |
 | Horizontal |  | `Compare/Horizontal` | Show the A and B files in a horizontal layout. |
 | Vertical |  | `Compare/Vertical` | Show the A and B files in a vertical layout. |
-| Tile | <kbd>Ctrl+T</kbd> | `Compare/Tile` | Show the A and B files in a tiled layout. |
+| Tile | <kbd>Ctrl+T</kbd> | `Compare/Tile` | Show the A and B files in a tiled layout. Turning it on makes every other open file a B file. |
 | Wipe Handles |  | `Compare/WipeHandles` | Show the wipe's handles. When they are hidden, the wipe is moved with the mouse binding and set in the Files tool. |
 | Store Frame | <kbd>Shift+H</kbd> | `Compare/StoreFrame` | Store the current frame for comparison. |
 | Clear Frame Store | <kbd>Alt+Shift+H</kbd> | `Compare/ClearFrameStore` | Clear the frame store. |

@@ -39,7 +39,8 @@ Show the A and B files in a vertical layout.
 
 ## Compare/Tile
 
-Show the A and B files in a tiled layout.
+Show the A and B files in a tiled layout. Turning it on makes every other
+open file a B file.
 
 ## Compare/WipeHandles
 

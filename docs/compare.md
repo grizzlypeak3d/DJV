@@ -39,7 +39,7 @@ file list.
 | **Difference** | The pixel difference between **A** and **B** |  |
 | **Horizontal** | **A** and **B** side by side |  |
 | **Vertical** | **A** above **B** |  |
-| **Tile** | **A** and **B** as tiles (supports multiple **B** files) | <kbd>Ctrl+T</kbd> |
+| **Tile** | **A** and **B** as tiles; turning it on makes every other open file a **B** | <kbd>Ctrl+T</kbd> |
 
 The modes without a shortcut can be set in the **Keyboard Shortcuts** section
 of the **Settings** tool.
@@ -85,11 +85,11 @@ Locations: **Compare** menu, **Files** tool
 
 Tile mode supports multiple **B** files, which makes it handy for viewing
 several layers of a single file at once. Open the file multiple times and set a
-different active layer for each instance, then enable **Tile** compare mode and
-add the other instances as **B** files.
+different active layer for each instance, then enable **Tile** compare mode,
+which makes the other instances **B** files.
 
 ![Tile mode](assets/compare-tile.svg)
 
 1. Set the compare mode to **Tile**
 2. Set the current file and its layer
-3. Add the **B** files and pick a layer for each
+3. Pick a layer for each of the **B** files, and add or remove **B** files

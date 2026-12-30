@@ -368,6 +368,48 @@ namespace djv
             FTK_CHECK(1 == model->getBIndexes().size());
             FTK_CHECK(0 == model->getAIndex());
             FTK_CHECK(model->getA() == model->getActive()[0]);
+
+            // Turning the tiles on shows every file that is open: from the
+            // one "B" of another mode, the others in their order (#997).
+            options.compare = tl::Compare::Tile;
+            model->setCompareOptions(options);
+            FTK_CHECK(std::vector<int>({ 1, 2, 3 }) == model->getBIndexes());
+            FTK_CHECK(4 == model->getActive().size());
+
+            // And from no comparison and no "B", whichever file is "A".
+            options.compare = tl::Compare::None;
+            model->setCompareOptions(options);
+            model->clearB();
+            model->setA(2);
+            options.compare = tl::Compare::Tile;
+            model->setCompareOptions(options);
+            FTK_CHECK(2 == model->getAIndex());
+            FTK_CHECK(std::vector<int>({ 0, 1, 3 }) == model->getBIndexes());
+
+            // Once on, the "B" files are the ones chosen: another option
+            // changing does not bring the rest back.
+            model->setB(0, false);
+            model->setB(3, false);
+            FTK_CHECK(std::vector<int>({ 1 }) == model->getBIndexes());
+            options.wipeCenter = ftk::V2F(.25F, .5F);
+            model->setCompareOptions(options);
+            FTK_CHECK(std::vector<int>({ 1 }) == model->getBIndexes());
+
+            // Two files open are two tiles, and one is itself.
+            {
+                auto two = models::FilesModel::create(settings);
+                two->add(makeItem("file0.exr"));
+                two->add(makeItem("file1.exr"));
+                two->setA(0);
+                tl::CompareOptions tile;
+                tile.compare = tl::Compare::Tile;
+                two->setCompareOptions(tile);
+                FTK_CHECK(std::vector<int>({ 1 }) == two->getBIndexes());
+                auto one = models::FilesModel::create(settings);
+                one->add(makeItem("file0.exr"));
+                one->setCompareOptions(tile);
+                FTK_CHECK(one->getBIndexes().empty());
+            }
         }
 
         void FilesModelTest::_reviewRestore()
