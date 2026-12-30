@@ -15,6 +15,7 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <cmath>
 
 namespace djv
 {
@@ -24,6 +25,39 @@ namespace djv
             SecondaryZoom,
             "Fit",
             "Same as viewport");
+
+        OutputView getOutputView(
+            SecondaryZoom zoom,
+            const ftk::V2I& viewPos,
+            double viewZoom,
+            bool viewFrame,
+            const ftk::Size2I& viewSize,
+            const ftk::Size2I& renderSize,
+            const ftk::Size2I& outputSize)
+        {
+            OutputView out;
+            if (SecondaryZoom::SameAsViewport == zoom &&
+                !viewFrame &&
+                viewZoom > 0.0 &&
+                viewSize.isValid() &&
+                renderSize.isValid() &&
+                outputSize.isValid())
+            {
+                const auto fit = [&renderSize](const ftk::Size2I& value)
+                    {
+                        return std::min(
+                            value.w / static_cast<double>(renderSize.w),
+                            value.h / static_cast<double>(renderSize.h));
+                    };
+                out.frame = false;
+                out.zoom = viewZoom * fit(outputSize) / fit(viewSize);
+                const double x = (viewSize.w / 2.0 - viewPos.x) / viewZoom;
+                const double y = (viewSize.h / 2.0 - viewPos.y) / viewZoom;
+                out.pos.x = static_cast<int>(std::lround(outputSize.w / 2.0 - x * out.zoom));
+                out.pos.y = static_cast<int>(std::lround(outputSize.h / 2.0 - y * out.zoom));
+            }
+            return out;
+        }
 
         DisplayColor validateDisplayColor(
             const DisplayColor& chosen,

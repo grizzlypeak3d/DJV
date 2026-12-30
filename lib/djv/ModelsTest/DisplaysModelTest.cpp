@@ -13,6 +13,7 @@
 #include <ftk/Core/Assert.h>
 
 #include <algorithm>
+#include <cmath>
 
 namespace djv
 {
@@ -75,6 +76,72 @@ namespace djv
             models::SecondaryDisplay read;
             models::from_json(json, read);
             FTK_CHECK(secondary == read);
+
+            // The view of an output. Fitting, it is fitted whatever the
+            // viewport shows; following a fitted viewport it is fitted too.
+            {
+                const ftk::Size2I viewSize(1000, 600);
+                const ftk::Size2I renderSize(1920, 1080);
+                const ftk::Size2I outputSize(1920, 1200);
+                // The viewport fits by its width: 1000 / 1920.
+                const double viewFit = 1000.0 / 1920.0;
+                const ftk::V2I viewFitPos(0, static_cast<int>(300 - 540 * viewFit));
+                FTK_CHECK(models::OutputView() == models::getOutputView(
+                    models::SecondaryZoom::Fit,
+                    ftk::V2I(-200, -100), 2.0, false,
+                    viewSize, renderSize, outputSize));
+                FTK_CHECK(models::OutputView() == models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    viewFitPos, viewFit, true,
+                    viewSize, renderSize, outputSize));
+
+                // Following a viewport that shows the picture as a fit
+                // would, not fitted: the output's own fit, the picture in
+                // the middle at 1920 / 1920.
+                const auto same = models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    viewFitPos, viewFit, false,
+                    viewSize, renderSize, outputSize);
+                FTK_CHECK(!same.frame);
+                FTK_CHECK(std::abs(same.zoom - 1.0) < .0001);
+                FTK_CHECK(std::abs(same.pos.x - 0) <= 1);
+                FTK_CHECK(std::abs(same.pos.y - 60) <= 1);
+
+                // Zoomed to twice that about the middle of the viewport,
+                // the output is at twice its fit about its own middle.
+                const double zoom = viewFit * 2.0;
+                const ftk::V2I pos(
+                    static_cast<int>(500 - 960 * zoom),
+                    static_cast<int>(300 - 540 * zoom));
+                const auto twice = models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    pos, zoom, false,
+                    viewSize, renderSize, outputSize);
+                FTK_CHECK(!twice.frame);
+                FTK_CHECK(std::abs(twice.zoom - 2.0) < .0001);
+                FTK_CHECK(std::abs(twice.pos.x - (960 - 960 * 2)) <= 2);
+                FTK_CHECK(std::abs(twice.pos.y - (600 - 540 * 2)) <= 2);
+
+                // Panned across the picture, the output pans the same
+                // distance across it: 100 viewport pixels at this zoom are
+                // 192 of the output's.
+                const auto panned = models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    pos + ftk::V2I(100, 0), zoom, false,
+                    viewSize, renderSize, outputSize);
+                FTK_CHECK(std::abs((panned.pos.x - twice.pos.x) - 192) <= 1);
+                FTK_CHECK(panned.pos.y == twice.pos.y);
+
+                // With nothing to go by -- no picture, no size -- fitted.
+                FTK_CHECK(models::OutputView() == models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    pos, zoom, false,
+                    viewSize, ftk::Size2I(), outputSize));
+                FTK_CHECK(models::OutputView() == models::getOutputView(
+                    models::SecondaryZoom::SameAsViewport,
+                    pos, zoom, false,
+                    ftk::Size2I(), renderSize, outputSize));
+            }
 
             // The secondary window fits the picture unless it is asked to
             // follow the viewport, and settings from before the choice

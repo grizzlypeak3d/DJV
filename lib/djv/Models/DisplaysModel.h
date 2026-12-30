@@ -9,7 +9,9 @@
 #include <tlRender/Core/HDR.h>
 
 #include <ftk/Core/Observable.h>
+#include <ftk/Core/Size.h>
 #include <ftk/Core/Util.h>
+#include <ftk/Core/Vector.h>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -72,6 +74,39 @@ namespace djv
             First = Fit
         };
         FTK_ENUM(DJV_MODELS_API, SecondaryZoom);
+
+        //! A view of the picture: where it is and how far it is zoomed, or
+        //! that it is fitted.
+        struct DJV_MODELS_API_TYPE OutputView
+        {
+            ftk::V2I pos;
+            double zoom = 1.0;
+            bool frame = true;
+
+            bool operator == (const OutputView&) const = default;
+        };
+
+        //! Get the view of an output of the viewport's picture, a second
+        //! window or a device: fitted, or following the viewport.
+        //!
+        //! Following, the point of the picture in the middle of the viewport
+        //! is in the middle of the output, zoomed as far past fitting as the
+        //! viewport is. A picture fitted in the viewport is then fitted in
+        //! the output, whatever the shapes of the two, and zooming goes on
+        //! from that; scaled by the two widths, an output of another shape
+        //! jumped at the first step.
+        //!
+        //! The viewport's view is its position, zoom and whether it is
+        //! fitted; the sizes are the viewport's, the picture's as it is
+        //! drawn at a zoom of one, and the output's.
+        DJV_MODELS_API OutputView getOutputView(
+            SecondaryZoom,
+            const ftk::V2I& viewPos,
+            double viewZoom,
+            bool viewFrame,
+            const ftk::Size2I& viewSize,
+            const ftk::Size2I& renderSize,
+            const ftk::Size2I& outputSize);
 
         //! What the secondary window shows and where.
         struct DJV_MODELS_API_TYPE SecondaryDisplay
