@@ -14,6 +14,8 @@
 #include <ftk/UI/MenuBar.h>
 #include <ftk/Core/Format.h>
 
+#include <cmath>
+
 namespace djv
 {
     namespace app
@@ -30,6 +32,8 @@ namespace djv
             ftk::Size2I mainSize;
             bool viewUpdating = false;
             bool viewChanged = false;
+            ftk::V2I viewPos;
+            double viewZoom = 1.0;
 
             std::shared_ptr<ftk::Observer<std::shared_ptr<tl::Player> > > playerObserver;
             std::shared_ptr<ftk::Observer<bool> > ditherObserver;
@@ -128,19 +132,29 @@ namespace djv
                     }
                 });
 
-            // The view is the one chosen, and the wheel or a drag in this
-            // window does not change it: zoomed here, it stayed that way
-            // until the main viewport's next change took it back
-            // (#767).
+            // The wheel or a drag in this window zooms and pans the main
+            // viewport, as the shortcuts pressed here do, and this window's
+            // view stays the one chosen: zoomed here, it stayed that way
+            // until the main viewport's next change took it back (#767).
+            //
+            // A view set from here, or fitted again by the viewport, is the
+            // one a change is measured from; anything else is the mouse,
+            // which turns the fit off as it goes.
             p.viewPosZoomObserver = ftk::Observer<std::pair<ftk::V2I, double> >::create(
                 p.viewport->observeViewPosAndZoom(),
-                [this](const std::pair<ftk::V2I, double>&)
+                [this](const std::pair<ftk::V2I, double>& value)
                 {
-                    // Put back at the next tick, not from here: the
-                    // viewport is part way through setting its view.
-                    if (!_p->viewUpdating)
+                    FTK_P();
+                    if (p.viewUpdating || p.viewport->hasFrameView())
                     {
-                        _p->viewChanged = true;
+                        p.viewPos = value.first;
+                        p.viewZoom = value.second;
+                    }
+                    else
+                    {
+                        // Passed on at the next tick, not from here: the
+                        // viewport is part way through setting its view.
+                        p.viewChanged = true;
                     }
                 });
         }
@@ -203,6 +217,23 @@ namespace djv
             if (p.viewChanged)
             {
                 p.viewChanged = false;
+                // What the mouse did to this view, done to the main
+                // viewport's: the same zoom, about the same point of the
+                // picture, and the same distance across the picture.
+                auto app = p.app.lock();
+                if (app && app->getMainWindow() && p.viewZoom > 0.0)
+                {
+                    auto main = app->getMainWindow()->getViewport();
+                    const ftk::V2I& pos = p.viewport->getViewPos();
+                    const double zoom = p.viewport->getZoom();
+                    const ftk::V2I& mainPos = main->getViewPos();
+                    const double mainZoom = main->getZoom();
+                    main->setViewPosAndZoom(
+                        ftk::V2I(
+                            std::lround(mainPos.x + (pos.x - p.viewPos.x) * mainZoom / p.viewZoom),
+                            std::lround(mainPos.y + (pos.y - p.viewPos.y) * mainZoom / p.viewZoom)),
+                        mainZoom * zoom / p.viewZoom);
+                }
                 _viewUpdate();
             }
         }
