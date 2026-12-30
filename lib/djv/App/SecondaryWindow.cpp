@@ -34,8 +34,6 @@ namespace djv
             ftk::Size2I mainSize;
             bool viewUpdating = false;
             bool viewChanged = false;
-            ftk::V2I viewPos;
-            double viewZoom = 1.0;
 
             std::shared_ptr<ftk::Observer<std::shared_ptr<tl::Player> > > playerObserver;
             std::shared_ptr<ftk::Observer<bool> > ditherObserver;
@@ -137,27 +135,22 @@ namespace djv
             // Fitting the picture, the view is this window's own: the wheel
             // or a drag here zooms and pans it and the fit is off, as in
             // the main window, whose view is left as it is. Following the
-            // viewport, the view is the one the two share, and the wheel
-            // or a drag here zooms and pans the main viewport's: zoomed
-            // here alone, this window stayed that way until the main
-            // viewport's next change took it back (#767).
-            //
-            // A view set from here, or fitted again by the viewport, is the
-            // one a change is measured from; anything else is the mouse,
-            // which turns the fit off as it goes.
+            // viewport, the view is the main window's to change, and the
+            // wheel or a drag here does nothing: zoomed here, this window
+            // stayed that way until the main viewport's next change took
+            // it back (#767).
             p.viewPosZoomObserver = ftk::Observer<std::pair<ftk::V2I, double> >::create(
                 p.viewport->observeViewPosAndZoom(),
-                [this](const std::pair<ftk::V2I, double>& value)
+                [this](const std::pair<ftk::V2I, double>&)
                 {
                     FTK_P();
-                    if (p.viewUpdating || p.viewport->hasFrameView())
+                    // The mouse turns the fit off as it goes; a view set
+                    // from here, or fitted again by the viewport, does not.
+                    if (models::SecondaryZoom::SameAsViewport == p.zoom &&
+                        !p.viewUpdating &&
+                        !p.viewport->hasFrameView())
                     {
-                        p.viewPos = value.first;
-                        p.viewZoom = value.second;
-                    }
-                    else if (models::SecondaryZoom::SameAsViewport == p.zoom)
-                    {
-                        // Passed on at the next tick, not from here: the
+                        // Put back at the next tick, not from here: the
                         // viewport is part way through setting its view.
                         p.viewChanged = true;
                     }
@@ -211,7 +204,7 @@ namespace djv
         void SecondaryWindow::setGeometry(const ftk::Box2I& value)
         {
             ftk::Window::setGeometry(value);
-            // The viewport's view is scaled to this window's size.
+            // The viewport's view is worked out for this window's size.
             if (models::SecondaryZoom::SameAsViewport == _p->zoom)
             {
                 _viewUpdate();
@@ -228,23 +221,6 @@ namespace djv
             if (p.viewChanged)
             {
                 p.viewChanged = false;
-                // What the mouse did to this view, done to the main
-                // viewport's: the same zoom, about the same point of the
-                // picture, and the same distance across the picture.
-                auto app = p.app.lock();
-                if (app && app->getMainWindow() && p.viewZoom > 0.0)
-                {
-                    auto main = app->getMainWindow()->getViewport();
-                    const ftk::V2I& pos = p.viewport->getViewPos();
-                    const double zoom = p.viewport->getZoom();
-                    const ftk::V2I& mainPos = main->getViewPos();
-                    const double mainZoom = main->getZoom();
-                    main->setViewPosAndZoom(
-                        ftk::V2I(
-                            std::lround(mainPos.x + (pos.x - p.viewPos.x) * mainZoom / p.viewZoom),
-                            std::lround(mainPos.y + (pos.y - p.viewPos.y) * mainZoom / p.viewZoom)),
-                        mainZoom * zoom / p.viewZoom);
-                }
                 _viewUpdate();
             }
         }
@@ -256,19 +232,38 @@ namespace djv
                 return;
             p.viewUpdating = true;
             const ftk::Size2I size = p.viewport->getGeometry().size();
+            const ftk::Size2I renderSize = p.viewport->getRenderSize();
             if (models::SecondaryZoom::Fit == p.zoom ||
                 p.mainFrame ||
                 !p.mainSize.isValid() ||
-                !size.isValid())
+                !size.isValid() ||
+                !renderSize.isValid() ||
+                p.mainZoom <= 0.0)
             {
                 p.viewport->setFrameView(true);
             }
             else
             {
-                // The same part of the picture across the window's width
-                // as across the main viewport's.
-                const float scale = size.w / static_cast<float>(p.mainSize.w);
-                p.viewport->setViewPosAndZoom(p.mainPos * scale, p.mainZoom * scale);
+                // The point of the picture in the middle of the main
+                // viewport in the middle of this one, zoomed as far past
+                // fitting as the main viewport is: a picture fitted there is
+                // fitted here, whatever the shapes of the two, and zooming
+                // from that goes on from it. Scaled by the two widths, a
+                // window of another shape jumped at the first step.
+                const auto fit = [&renderSize](const ftk::Size2I& value)
+                    {
+                        return std::min(
+                            value.w / static_cast<double>(renderSize.w),
+                            value.h / static_cast<double>(renderSize.h));
+                    };
+                const double zoom = p.mainZoom * fit(size) / fit(p.mainSize);
+                const double x = (p.mainSize.w / 2.0 - p.mainPos.x) / p.mainZoom;
+                const double y = (p.mainSize.h / 2.0 - p.mainPos.y) / p.mainZoom;
+                p.viewport->setViewPosAndZoom(
+                    ftk::V2I(
+                        std::lround(size.w / 2.0 - x * zoom),
+                        std::lround(size.h / 2.0 - y * zoom)),
+                    zoom);
                 p.viewport->setFrameView(false);
             }
             p.viewUpdating = false;

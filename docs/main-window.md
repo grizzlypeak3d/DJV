@@ -85,9 +85,9 @@ return it to a window.
 **Zoom** is how the window's view is zoomed. With **Fit** the window has a view
 of its own, which starts with the whole picture: the mouse, and the zoom and
 **Frame** shortcuts pressed in the window, zoom and pan it without changing the
-viewport's. With **Same as viewport** the window zooms and positions the
-picture as the viewport does, and the mouse and the shortcuts in it zoom and pan
-the viewport's view.
+viewport's. With **Same as viewport** the window follows the viewport: the same
+part of the picture in the middle, zoomed as far past fitting as the viewport
+is.
 
 The secondary window can also have a color of its own: **Display** and **View**
 choose an OpenColorIO display and view for it, in place of the viewport's, such
