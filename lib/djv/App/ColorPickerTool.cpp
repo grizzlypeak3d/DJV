@@ -164,11 +164,15 @@ namespace djv
             {
                 const ftk::Color4F& color = p.colorSample.value();
                 swatch = color;
+                // Three places: the first value above black in an 8-bit
+                // picture is 0.004, and at two it read as black, 0.00,
+                // beside pixels the clipping warning had marked and it had
+                // not (#1015).
                 colorText = ftk::Format("{0} {1} {2} {3}").
-                    arg(color.r, 2).
-                    arg(color.g, 2).
-                    arg(color.b, 2).
-                    arg(color.a, 2);
+                    arg(color.r, 3).
+                    arg(color.g, 3).
+                    arg(color.b, 3).
+                    arg(color.a, 3);
                 if (auto viewport = p.viewport.lock())
                 {
                     // The swatch is the color as the picture shows it.

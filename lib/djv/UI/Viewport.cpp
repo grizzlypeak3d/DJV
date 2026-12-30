@@ -2824,7 +2824,7 @@ namespace djv
                     ftk::Color4F());
             // The HUD sits under the pointer, so a line that changes width
             // as values come and go moves exactly where the eye is. The
-            // widths hold a sign and two digits, so the ordinary zero to one
+            // widths hold a sign and three places, so the ordinary zero to one
             // range and a little either side of it do not move the line;
             // beyond that the field grows, as it did before. Without a
             // sample -- every time the pointer leaves the image -- the line
@@ -2832,16 +2832,16 @@ namespace djv
             // sample: the HUD font is monospaced, so the same number of
             // characters is the same width. A dash in every field kept the
             // width too, but read as four missing values rather than none.
-            const int colorWidth = 5;
+            const int colorWidth = 6;
             const int pickWidth = 4;
             const std::string colorPickerFormat =
                 "Color: {0} {1} {2} {3}, Pixel: {4}, {5}";
             const size_t colorPickerWidth =
                 ftk::Format(colorPickerFormat).
-                arg(0.F, 2, colorWidth).
-                arg(0.F, 2, colorWidth).
-                arg(0.F, 2, colorWidth).
-                arg(0.F, 2, colorWidth).
+                arg(0.F, 3, colorWidth).
+                arg(0.F, 3, colorWidth).
+                arg(0.F, 3, colorWidth).
+                arg(0.F, 3, colorWidth).
                 arg(0, pickWidth).
                 arg(0, pickWidth).str().size();
             std::string colorPickerText = "Color: -, Pixel: -";
@@ -2852,10 +2852,10 @@ namespace djv
             {
                 colorPickerText =
                     ftk::Format(colorPickerFormat).
-                    arg(colorSample.value().r, 2, colorWidth).
-                    arg(colorSample.value().g, 2, colorWidth).
-                    arg(colorSample.value().b, 2, colorWidth).
-                    arg(colorSample.value().a, 2, colorWidth).
+                    arg(colorSample.value().r, 3, colorWidth).
+                    arg(colorSample.value().g, 3, colorWidth).
+                    arg(colorSample.value().b, 3, colorWidth).
+                    arg(colorSample.value().a, 3, colorWidth).
                     arg(pick.value().x, pickWidth).
                     arg(pick.value().y, pickWidth);
             }

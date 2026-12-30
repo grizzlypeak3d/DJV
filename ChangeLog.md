@@ -42,6 +42,7 @@ Changes:
   alone. Closing a file removes its markers and drawings.
 * The timeline zooms in steps, each twice or half the zoom, and its
   thumbnails and waveforms fade in as they are read.
+* The color picker and the HUD show colors to three decimal places (#1015).
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0
