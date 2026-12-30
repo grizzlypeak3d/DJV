@@ -65,6 +65,10 @@ Changes:
 Fixes:
 * Fix for image sequences of many thousands of files being slow to list in
   the file browser and to open (#1002).
+* Fix for the clipping warning drawing a line along the picture's edge at
+  some zooms (#1014).
+* Fix for the clipping warning missing black and white pixels beside other
+  values with OpenGL (#1015).
 
 ## 3.8.1
 
