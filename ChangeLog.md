@@ -44,7 +44,8 @@ Changes:
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
 * The secondary window fits the picture by default. Zoom, in the Displays
-  tool, chooses between that and the same view as the viewport (#767).
+  tool, chooses between that and the same view as the viewport. The mouse
+  no longer zooms or pans the secondary window (#767).
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

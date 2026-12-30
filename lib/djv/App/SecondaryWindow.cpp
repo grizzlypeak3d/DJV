@@ -11,7 +11,6 @@
 #include <djv/UI/Viewport.h>
 #include <djv/Models/AppInfoModel.h>
 
-#include <ftk/UI/Action.h>
 #include <ftk/UI/MenuBar.h>
 #include <ftk/Core/Format.h>
 
@@ -132,13 +131,10 @@ namespace djv
                     }
                 });
 
-            // Fitting the picture, the view is this window's own: the wheel
-            // or a drag here zooms and pans it and the fit is off, as in
-            // the main window, whose view is left as it is. Following the
-            // viewport, the view is the main window's to change, and the
-            // wheel or a drag here does nothing: zoomed here, this window
-            // stayed that way until the main viewport's next change took
-            // it back (#767).
+            // The window is an output: its view is the one chosen, to fit
+            // the picture or to follow the viewport, and the wheel or a
+            // drag here does not change it. Zoomed here, it stayed that way
+            // until the main viewport's next change took it back (#767).
             p.viewPosZoomObserver = ftk::Observer<std::pair<ftk::V2I, double> >::create(
                 p.viewport->observeViewPosAndZoom(),
                 [this](const std::pair<ftk::V2I, double>&)
@@ -146,9 +142,7 @@ namespace djv
                     FTK_P();
                     // The mouse turns the fit off as it goes; a view set
                     // from here, or fitted again by the viewport, does not.
-                    if (models::SecondaryZoom::SameAsViewport == p.zoom &&
-                        !p.viewUpdating &&
-                        !p.viewport->hasFrameView())
+                    if (!p.viewUpdating && !p.viewport->hasFrameView())
                     {
                         // Put back at the next tick, not from here: the
                         // viewport is part way through setting its view.
@@ -195,20 +189,14 @@ namespace djv
             p.mainZoom = zoom;
             p.mainFrame = frame;
             p.mainSize = size;
-            if (models::SecondaryZoom::SameAsViewport == p.zoom)
-            {
-                _viewUpdate();
-            }
+            _viewUpdate();
         }
 
         void SecondaryWindow::setGeometry(const ftk::Box2I& value)
         {
             ftk::Window::setGeometry(value);
             // The viewport's view is worked out for this window's size.
-            if (models::SecondaryZoom::SameAsViewport == _p->zoom)
-            {
-                _viewUpdate();
-            }
+            _viewUpdate();
         }
 
         void SecondaryWindow::tickEvent(
@@ -274,55 +262,6 @@ namespace djv
             FTK_P();
             if (auto app = p.app.lock())
             {
-                // Fitting the picture, the view is this window's own, and
-                // the shortcuts that zoom and fit the view do it here, as
-                // the mouse does; every other shortcut, and these while
-                // the window follows the viewport, is the main window's.
-                if (models::SecondaryZoom::Fit == p.zoom)
-                {
-                    const auto pressed = [&app, &event](const std::string& name)
-                        {
-                            bool out = false;
-                            if (auto action = app->getMainWindow()->getAction(name))
-                            {
-                                const auto& shortcuts = action->getShortcuts();
-                                out = std::find(
-                                    shortcuts.begin(),
-                                    shortcuts.end(),
-                                    ftk::KeyShortcut(event.key, event.modifiers)) != shortcuts.end();
-                            }
-                            return out;
-                        };
-                    if (pressed("View/Frame"))
-                    {
-                        event.accept = true;
-                        p.viewport->setFrameView(!p.viewport->hasFrameView());
-                    }
-                    else if (pressed("View/ZoomReset"))
-                    {
-                        event.accept = true;
-                        p.viewport->resetZoom();
-                    }
-                    else if (pressed("View/ZoomIn"))
-                    {
-                        event.accept = true;
-                        p.viewport->zoomIn();
-                    }
-                    else if (pressed("View/ZoomOut"))
-                    {
-                        event.accept = true;
-                        p.viewport->zoomOut();
-                    }
-                    else if (pressed("View/Center"))
-                    {
-                        event.accept = true;
-                        p.viewport->center();
-                    }
-                    if (event.accept)
-                    {
-                        return;
-                    }
-                }
                 auto menuBar = app->getMainWindow()->getMenuBar();
                 event.accept = menuBar->shortcut(event.key, event.modifiers);
             }

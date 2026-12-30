@@ -82,12 +82,12 @@ box in its header), and chooses its **Monitor**: **Window** for a window of its
 own, or a monitor to fill. Press <kbd>Escape</kbd> in a full screen window to
 return it to a window.
 
-**Zoom** is how the window's view is zoomed. With **Fit** the window has a view
-of its own, which starts with the whole picture: the mouse, and the zoom and
-**Frame** shortcuts pressed in the window, zoom and pan it without changing the
-viewport's. With **Same as viewport** the window follows the viewport: the same
-part of the picture in the middle, zoomed as far past fitting as the viewport
-is.
+**Zoom** is how the window's view is zoomed. **Fit** shows the whole picture,
+whatever the viewport is zoomed to. **Same as viewport** follows the viewport:
+the same part of the picture in the middle, zoomed as far past fitting as the
+viewport is. The view is not changed from the secondary window itself: the
+mouse does nothing to it there, and the shortcuts pressed in it are the main
+window's.
 
 The secondary window can also have a color of its own: **Display** and **View**
 choose an OpenColorIO display and view for it, in place of the viewport's, such
