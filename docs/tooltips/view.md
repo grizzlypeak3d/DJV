@@ -180,8 +180,8 @@ monitor. Pressing Escape in the secondary window exits full screen.
 
 ## View/SecondaryZoom
 
-Fit the picture to the secondary window, whatever the viewport shows of it, or
-zoom and position it the same as the viewport.
+Fit the picture to the secondary window, with a view of its own to zoom and
+pan, or zoom and position it the same as the viewport.
 
 ## View/SecondaryHDR
 
