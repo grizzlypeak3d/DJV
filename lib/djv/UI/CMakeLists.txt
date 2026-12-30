@@ -1,5 +1,6 @@
 set(HEADERS
     AboutDialog.h
+    AudioMeter.h
     AudioPopup.h
     ColorTabsWidget.h
     ColorWidgets.h
@@ -34,6 +35,7 @@ set(HEADERS_PRIVATE)
 
 set(SOURCE
     AboutDialog.cpp
+    AudioMeter.cpp
     AudioPopup.cpp
     ColorTabsWidget.cpp
     ColorWidgets.cpp

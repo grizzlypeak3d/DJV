@@ -26,6 +26,11 @@ Open it with **Tools > Audio** (<kbd>F8</kbd>).
 - **Device** — The audio output device. **Default** uses the system default
   device.
 - **Volume** — Output volume, from 0 to 100.
+- **Levels (dB)** — A meter with a bar for each channel of the file, showing its
+  level as it is played, after the volume and mute, in decibels below full
+  scale. A bar rises at once and falls back slowly; a mark stays for a moment
+  at the highest level. The square at the end of a bar lights when the channel
+  reaches full scale, and stays lit until the meter is clicked.
 - **Mute** — Mute all audio output.
 - **Channel** — Play all of the channels, or only one. For stereo files the
   channels are labelled **L** and **R**; files with more channels are numbered.

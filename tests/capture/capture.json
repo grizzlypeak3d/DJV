@@ -797,6 +797,7 @@
         { "command": "Color/NewTab" },
         { "tool": "Audio", "expand": true },
         { "expect": "Tool.Audio", "maxWidth": 300 },
+        { "expect": "Audio.Levels", "visible": true },
         { "tool": "Color Picker", "expand": true },
         { "expect": "Tool.Color Picker", "maxWidth": 300 },
         { "tool": "Color", "expand": true },

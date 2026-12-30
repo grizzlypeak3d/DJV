@@ -1103,6 +1103,10 @@
           "caption": "Volume"
         },
         {
+          "id": "Audio.Levels",
+          "caption": "Levels"
+        },
+        {
           "id": "Audio.Mute",
           "caption": "Mute"
         },

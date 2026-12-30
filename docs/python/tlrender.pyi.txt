@@ -4365,6 +4365,18 @@ class Player:
         """Observe the audio channels mute."""
 
     @property
+    def audioLevels(self) -> list[float]:
+        """Get the audio levels: the peak of each channel of the audio played
+        since the last tick, after the volume and the mutes, as a fraction of
+        full scale. A channel at one or more is clipping. The levels are zero
+        while nothing plays.
+        """
+
+    @property
+    def observeAudioLevels(self) -> feather_tk._feather_tk.IObservableFloatList:
+        """Observe the audio levels."""
+
+    @property
     def audioOffset(self) -> float:
         """Get the audio sync offset (in seconds)."""
 
