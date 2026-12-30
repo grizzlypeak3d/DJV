@@ -178,6 +178,11 @@ Open the secondary window: a second view of the picture.
 Show the secondary window as a normal window or full screen on a second
 monitor. Pressing Escape in the secondary window exits full screen.
 
+## View/SecondaryZoom
+
+Fit the picture to the secondary window, whatever the viewport shows of it, or
+zoom and position it the same as the viewport.
+
 ## View/SecondaryHDR
 
 Whether the window shows the picture as HDR. With a display of its own, it is

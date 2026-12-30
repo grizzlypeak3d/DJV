@@ -508,7 +508,8 @@
         { "expect": "Displays.HDRTransfer", "visible": true },
         { "expect": "Displays.HDRTransfer", "enabled": false },
         { "expect": "Displays.HDRWhite", "enabled": false },
-        { "expect": "Displays.SecondaryHDR", "text": "SDR, same as viewport" }
+        { "expect": "Displays.SecondaryHDR", "text": "SDR, same as viewport" },
+        { "expect": "Displays.Zoom", "text": "Fit" }
       ]
     },
     {

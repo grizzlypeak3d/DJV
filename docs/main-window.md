@@ -82,6 +82,10 @@ box in its header), and chooses its **Monitor**: **Window** for a window of its
 own, or a monitor to fill. Press <kbd>Escape</kbd> in a full screen window to
 return it to a window.
 
+**Zoom** is how the window's view is zoomed: **Fit** shows the whole picture,
+whatever the viewport is zoomed to, and **Same as viewport** zooms and
+positions it as the viewport does.
+
 The secondary window can also have a color of its own: **Display** and **View**
 choose an OpenColorIO display and view for it, in place of the viewport's, such
 as a PQ display for an HDR television while the desktop monitor stays as it is.

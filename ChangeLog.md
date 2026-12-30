@@ -43,6 +43,8 @@ Changes:
 * The timeline zooms in steps, each twice or half the zoom, and its
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
+* The secondary window fits the picture by default. Zoom, in the Displays
+  tool, chooses between that and the same view as the viewport (#767).
 * Library updates:
     - FFmpeg 9.1
     - OpenColorIO 2.6.0

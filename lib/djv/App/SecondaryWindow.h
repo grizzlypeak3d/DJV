@@ -52,16 +52,24 @@ namespace djv
             //! Get the viewport.
             DJV_APP_API const std::shared_ptr<ui::Viewport>& getViewport() const;
 
-            //! Set the view.
+            //! Set the main viewport's view -- its position, its zoom,
+            //! whether it fits the picture, and its size -- which this
+            //! window's follows when its zoom is the same as the viewport's.
             DJV_APP_API void setView(
-                const ftk::V2I& pos,
-                double          zoom,
-                bool            frame);
+                const ftk::V2I&    pos,
+                double             zoom,
+                bool               frame,
+                const ftk::Size2I& size);
+
+            DJV_APP_API void setGeometry(const ftk::Box2I&) override;
+            DJV_APP_API void tickEvent(bool, bool, const ftk::TickEvent&) override;
 
             DJV_APP_API void keyPressEvent(ftk::KeyEvent&) override;
             DJV_APP_API void keyReleaseEvent(ftk::KeyEvent&) override;
 
         private:
+            void _viewUpdate();
+
             FTK_PRIVATE();
         };
     }

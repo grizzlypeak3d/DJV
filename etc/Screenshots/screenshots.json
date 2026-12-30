@@ -811,6 +811,10 @@
           "caption": "Window, or a monitor to fill"
         },
         {
+          "id": "Displays.Zoom",
+          "caption": "Fit, or the same as the viewport"
+        },
+        {
           "id": "Displays.SecondaryColor",
           "caption": "Its own display and view"
         }

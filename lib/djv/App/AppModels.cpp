@@ -891,16 +891,16 @@ namespace djv
         void App::_viewUpdate(const ftk::V2I& pos, double zoom, bool frame)
         {
             FTK_P();
-            const ftk::Box2I& g = p.mainWindow->getViewport()->getGeometry();
-            float scale = 1.F;
             if (p.secondaryWindow)
             {
-                const ftk::Size2I& secondarySize = p.secondaryWindow->getViewport()->getGeometry().size();
-                if (g.isValid() && secondarySize.isValid())
-                {
-                    scale = secondarySize.w / static_cast<float>(g.w());
-                }
-                p.secondaryWindow->setView(pos * scale, zoom * scale, frame);
+                // The secondary window makes of it what its zoom says:
+                // nothing, fitting the picture, or the same view scaled to
+                // its own size.
+                p.secondaryWindow->setView(
+                    pos,
+                    zoom,
+                    frame,
+                    p.mainWindow->getViewport()->getGeometry().size());
             }
         }
 

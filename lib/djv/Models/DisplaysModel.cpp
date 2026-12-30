@@ -8,6 +8,7 @@
 #include <djv/Models/SettingsKeys.h>
 
 #include <ftk/UI/Settings.h>
+#include <ftk/Core/Error.h>
 #include <ftk/Core/Path.h>
 #include <ftk/Core/String.h>
 
@@ -19,6 +20,11 @@ namespace djv
 {
     namespace models
     {
+        FTK_ENUM_IMPL(
+            SecondaryZoom,
+            "Fit",
+            "Same as viewport");
+
         DisplayColor validateDisplayColor(
             const DisplayColor& chosen,
             const std::vector<std::string>& displays,
@@ -227,6 +233,7 @@ namespace djv
         void to_json(nlohmann::json& json, const SecondaryDisplay& value)
         {
             json["Color"] = value.color;
+            json["Zoom"] = to_string(value.zoom);
             json["Monitor"] = value.monitor;
             json["Open"] = value.open;
         }
@@ -236,6 +243,10 @@ namespace djv
             if (json.contains("Color"))
             {
                 json.at("Color").get_to(value.color);
+            }
+            if (json.contains("Zoom"))
+            {
+                from_string(json.at("Zoom").get<std::string>(), value.zoom);
             }
             value.monitor = json.value("Monitor", std::string());
             value.open = json.value("Open", false);
@@ -356,6 +367,14 @@ namespace djv
             {
                 _secondaryUpdate();
             }
+        }
+
+        void DisplaysModel::setSecondaryZoom(SecondaryZoom value)
+        {
+            FTK_P();
+            auto secondary = p.secondary->get();
+            secondary.zoom = value;
+            p.secondary->setIfChanged(secondary);
         }
 
         void DisplaysModel::setSecondaryMonitor(const std::string& value)

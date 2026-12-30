@@ -58,6 +58,7 @@ namespace djv
 
             std::shared_ptr<ftk::CheckBox> secondaryCheckBox;
             std::shared_ptr<ftk::ComboBox> monitorComboBox;
+            std::shared_ptr<ftk::ComboBox> zoomComboBox;
             std::vector<std::string> monitorItems;
             std::shared_ptr<ui::DisplayColorWidget> secondaryColorWidget;
             std::shared_ptr<ftk::Label> secondaryHDRLabel;
@@ -164,6 +165,13 @@ namespace djv
             p.monitorComboBox->setHStretch(ftk::Stretch::Expanding);
             p.monitorComboBox->setTooltip(
                 ui::tooltip("View/SecondaryMonitor"));
+            p.zoomComboBox = ftk::ComboBox::create(
+                context,
+                models::getSecondaryZoomLabels());
+            p.zoomComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.zoomComboBox->setTooltip(
+                ui::tooltip("View/SecondaryZoom"));
+            ftk::setScreenshotTag(p.zoomComboBox, "Displays.Zoom");
             p.secondaryColorWidget = ui::DisplayColorWidget::create(context, "the window");
             ftk::setScreenshotTag(p.secondaryCheckBox, "Displays.Secondary");
             ftk::setScreenshotTag(p.monitorComboBox, "Displays.Monitor");
@@ -174,6 +182,7 @@ namespace djv
             auto monitorLayout = ftk::FormLayout::create(context, secondaryLayout);
             monitorLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             monitorLayout->addRow("Monitor:", p.monitorComboBox);
+            monitorLayout->addRow("Zoom:", p.zoomComboBox);
             p.secondaryColorWidget->setParent(secondaryLayout);
             // Whether it is HDR, which follows from its display or the
             // viewport's setting: said, so a picture that is HDR on the
@@ -222,6 +231,15 @@ namespace djv
                             value > 0 && value < static_cast<int>(p.monitorItems.size()) ?
                             p.monitorItems[value] :
                             std::string());
+                    }
+                });
+            p.zoomComboBox->setIndexCallback(
+                [appWeak](int value)
+                {
+                    if (auto app = appWeak.lock())
+                    {
+                        app->getDisplaysModel()->setSecondaryZoom(
+                            static_cast<models::SecondaryZoom>(value));
                     }
                 });
             p.ocioCheckBox->setCheckedCallback(
@@ -345,6 +363,7 @@ namespace djv
                 [this](const models::SecondaryDisplay& value)
                 {
                     _p->secondaryColorWidget->setColor(value.color);
+                    _p->zoomComboBox->setCurrentIndex(static_cast<int>(value.zoom));
                     _monitorsUpdate();
                 });
             p.secondaryListsObserver = ftk::Observer<models::DisplayColorLists>::create(

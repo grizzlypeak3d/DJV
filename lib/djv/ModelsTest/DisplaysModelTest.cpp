@@ -67,6 +67,7 @@ namespace djv
             // The settings round trip.
             models::SecondaryDisplay secondary;
             secondary.color = { "Rec.2100-PQ", "Un-tone-mapped" };
+            secondary.zoom = models::SecondaryZoom::SameAsViewport;
             secondary.monitor = "LG TV SSCR2";
             secondary.open = true;
             nlohmann::json json;
@@ -74,6 +75,15 @@ namespace djv
             models::SecondaryDisplay read;
             models::from_json(json, read);
             FTK_CHECK(secondary == read);
+
+            // The secondary window fits the picture unless it is asked to
+            // follow the viewport, and settings from before the choice
+            // read as that.
+            FTK_CHECK(models::SecondaryZoom::Fit == models::SecondaryDisplay().zoom);
+            json.erase("Zoom");
+            models::SecondaryDisplay before;
+            models::from_json(json, before);
+            FTK_CHECK(models::SecondaryZoom::Fit == before.zoom);
 
             // The path the picture takes to a place, as it is said: the
             // input, the look, and the display and view, a step a line.
@@ -243,6 +253,8 @@ namespace djv
                 FTK_CHECK(!model->observeSecondaryHDRTransfer()->get().has_value());
 
                 model->setSecondaryMonitor("LG TV SSCR2");
+                FTK_CHECK(models::SecondaryZoom::Fit == model->getSecondary().zoom);
+                model->setSecondaryZoom(models::SecondaryZoom::SameAsViewport);
                 model->setSecondaryOpen(true);
                 FTK_CHECK(model->getSecondary().open);
                 model->save();
@@ -251,6 +263,7 @@ namespace djv
                 // Remembered.
                 auto model = models::DisplaysModel::create(_context, settings, colorModel);
                 FTK_CHECK("LG TV SSCR2" == model->getSecondary().monitor);
+                FTK_CHECK(models::SecondaryZoom::SameAsViewport == model->getSecondary().zoom);
                 FTK_CHECK("No such display" == model->getSecondary().color.display);
                 FTK_CHECK(model->getSecondary().open);
             }

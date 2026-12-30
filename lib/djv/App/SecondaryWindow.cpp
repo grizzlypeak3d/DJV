@@ -23,12 +23,21 @@ namespace djv
             std::weak_ptr<App> app;
 
             std::shared_ptr<ui::Viewport> viewport;
+            models::SecondaryZoom zoom = models::SecondaryZoom::Fit;
+            ftk::V2I mainPos;
+            double mainZoom = 1.0;
+            bool mainFrame = true;
+            ftk::Size2I mainSize;
+            bool viewUpdating = false;
+            bool viewChanged = false;
 
             std::shared_ptr<ftk::Observer<std::shared_ptr<tl::Player> > > playerObserver;
             std::shared_ptr<ftk::Observer<bool> > ditherObserver;
             std::shared_ptr<ftk::Observer<ftk::ImageType> > colorBufferObserver;
             std::shared_ptr<ftk::Observer<models::DisplayColor> > displayColorObserver;
             std::shared_ptr<ftk::Observer<std::optional<tl::HDR_EOTF> > > hdrTransferObserver;
+            std::shared_ptr<ftk::Observer<models::SecondaryDisplay> > secondaryObserver;
+            std::shared_ptr<ftk::Observer<std::pair<ftk::V2I, double> > > viewPosZoomObserver;
         };
 
         void SecondaryWindow::_init(
@@ -106,6 +115,34 @@ namespace djv
                 {
                     _p->viewport->setHDRTransferOverride(value);
                 });
+
+            // How its view is zoomed, as chosen in the Displays tool.
+            p.secondaryObserver = ftk::Observer<models::SecondaryDisplay>::create(
+                app->getDisplaysModel()->observeSecondary(),
+                [this](const models::SecondaryDisplay& value)
+                {
+                    if (value.zoom != _p->zoom)
+                    {
+                        _p->zoom = value.zoom;
+                        _viewUpdate();
+                    }
+                });
+
+            // The view is the one chosen, and the wheel or a drag in this
+            // window does not change it: zoomed here, it stayed that way
+            // until the main viewport's next change took it back
+            // (#767).
+            p.viewPosZoomObserver = ftk::Observer<std::pair<ftk::V2I, double> >::create(
+                p.viewport->observeViewPosAndZoom(),
+                [this](const std::pair<ftk::V2I, double>&)
+                {
+                    // Put back at the next tick, not from here: the
+                    // viewport is part way through setting its view.
+                    if (!_p->viewUpdating)
+                    {
+                        _p->viewChanged = true;
+                    }
+                });
         }
 
         SecondaryWindow::SecondaryWindow() :
@@ -138,11 +175,61 @@ namespace djv
         void SecondaryWindow::setView(
             const ftk::V2I& pos,
             double zoom,
-            bool frame)
+            bool frame,
+            const ftk::Size2I& size)
         {
             FTK_P();
-            p.viewport->setViewPosAndZoom(pos, zoom);
-            p.viewport->setFrameView(frame);
+            p.mainPos = pos;
+            p.mainZoom = zoom;
+            p.mainFrame = frame;
+            p.mainSize = size;
+            _viewUpdate();
+        }
+
+        void SecondaryWindow::setGeometry(const ftk::Box2I& value)
+        {
+            ftk::Window::setGeometry(value);
+            // The viewport's view is scaled to this window's size.
+            _viewUpdate();
+        }
+
+        void SecondaryWindow::tickEvent(
+            bool parentsVisible,
+            bool parentsEnabled,
+            const ftk::TickEvent& event)
+        {
+            ftk::Window::tickEvent(parentsVisible, parentsEnabled, event);
+            FTK_P();
+            if (p.viewChanged)
+            {
+                p.viewChanged = false;
+                _viewUpdate();
+            }
+        }
+
+        void SecondaryWindow::_viewUpdate()
+        {
+            FTK_P();
+            if (!p.viewport)
+                return;
+            p.viewUpdating = true;
+            const ftk::Size2I size = p.viewport->getGeometry().size();
+            if (models::SecondaryZoom::Fit == p.zoom ||
+                p.mainFrame ||
+                !p.mainSize.isValid() ||
+                !size.isValid())
+            {
+                p.viewport->setFrameView(true);
+            }
+            else
+            {
+                // The same part of the picture across the window's width
+                // as across the main viewport's.
+                const float scale = size.w / static_cast<float>(p.mainSize.w);
+                p.viewport->setViewPosAndZoom(p.mainPos * scale, p.mainZoom * scale);
+                p.viewport->setFrameView(false);
+            }
+            p.viewUpdating = false;
         }
 
         void SecondaryWindow::keyPressEvent(ftk::KeyEvent& event)

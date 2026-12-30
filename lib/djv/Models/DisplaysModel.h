@@ -9,6 +9,7 @@
 #include <tlRender/Core/HDR.h>
 
 #include <ftk/Core/Observable.h>
+#include <ftk/Core/Util.h>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -60,11 +61,26 @@ namespace djv
             const tl::OCIOOptions&,
             const DisplayColor&);
 
+        //! How the secondary window's view is zoomed: to fit the picture,
+        //! whatever the viewport shows of it, or as the viewport's is.
+        enum class DJV_MODELS_API_TYPE SecondaryZoom
+        {
+            Fit,
+            SameAsViewport,
+
+            Count,
+            First = Fit
+        };
+        FTK_ENUM(DJV_MODELS_API, SecondaryZoom);
+
         //! What the secondary window shows and where.
         struct DJV_MODELS_API_TYPE SecondaryDisplay
         {
             //! Its color, as chosen.
             DisplayColor color;
+
+            //! How its view is zoomed.
+            SecondaryZoom zoom = SecondaryZoom::Fit;
 
             //! The monitor it fills, by name, or empty for a window of its
             //! own. A monitor is known by name: the order the system lists
@@ -208,6 +224,9 @@ namespace djv
             //! Set the monitor the secondary window fills, or empty for a
             //! window.
             DJV_MODELS_API void setSecondaryMonitor(const std::string&);
+
+            //! Set how the secondary window's view is zoomed.
+            DJV_MODELS_API void setSecondaryZoom(SecondaryZoom);
 
             //! Set whether the secondary window is open, as the user left
             //! it: opened or closed, not closed by the application quitting.

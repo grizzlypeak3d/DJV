@@ -924,6 +924,18 @@ namespace djv
                     p.secondaryWindow.reset();
                     p.secondaryMonitorApplied.reset();
                 });
+            // The main viewport's view as it is now, for a window that
+            // follows it: it was given the next change, and until then
+            // fitted a picture the viewport had zoomed.
+            if (p.mainWindow)
+            {
+                auto viewport = p.mainWindow->getViewport();
+                p.secondaryWindow->setView(
+                    viewport->getViewPos(),
+                    viewport->getZoom(),
+                    viewport->hasFrameView(),
+                    viewport->getGeometry().size());
+            }
 #if defined(__linux__)
             // Full screen before it is first shown, so that it appears on
             // its monitor already filling it: shown first, a Wayland
