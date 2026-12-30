@@ -44,6 +44,9 @@ Changes:
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
 * Add audio level meters to the Audio tool (#710).
+* Text fields move and delete by word, with Ctrl and the arrow keys,
+  Backspace, and Delete (Option on macOS). A double click selects a word and
+  a triple click the line (#935).
 * Compare > Tile shows all of the open files when it is turned on (#997).
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse

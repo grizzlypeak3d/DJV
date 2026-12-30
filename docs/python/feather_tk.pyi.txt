@@ -5166,6 +5166,8 @@ class KeyModifier(enum.Enum):
 
 commandKeyModifier: KeyModifier = KeyModifier.Super
 
+wordKeyModifier: KeyModifier = KeyModifier.Alt
+
 def getKeyModifierLabel(arg: int, /) -> str:
     """Get a keyboard modifiers label."""
 
@@ -5199,6 +5201,16 @@ class MouseClickEvent:
 
     @pos.setter
     def pos(self, arg: V2I, /) -> None: ...
+
+    @property
+    def clicks(self) -> int:
+        """How many presses of the button this is, of ones close together in
+        time and place: one for a click, two for a double click, three for a
+        triple click. A release has its press's count.
+        """
+
+    @clicks.setter
+    def clicks(self, arg: int, /) -> None: ...
 
     @property
     def accept(self) -> bool:
@@ -10465,6 +10477,11 @@ class LineEditModel:
     def selectAll(self) -> None:
         """Select all of the text."""
 
+    def selectWord(self, arg: int, /) -> None:
+        """Select the word at a byte offset into the text, or what is between
+        words there, and put the cursor at its end.
+        """
+
     def clearSelection(self) -> None:
         """Clear the selection."""
 
@@ -10494,7 +10511,11 @@ class LineEditModel:
         """Handle text input."""
 
     def key(self, key: Key, modifiers: int = 0) -> bool:
-        """Handle key input."""
+        """Handle key input. Left and Right move by a character, and by a word
+        with wordKeyModifier; Home and End go to the ends, as on macOS do Left
+        and Right with the command key. Shift extends the selection. Backspace
+        and Delete remove a character, or a word with wordKeyModifier.
+        """
 
     @property
     def regex(self) -> str:
@@ -12335,6 +12356,14 @@ class TextEditModel:
     def selectAll(self) -> None:
         """Select all of the text."""
 
+    def selectWord(self, arg: TextEditPos, /) -> None:
+        """Select the word at a position, or what is between words there, and
+        put the cursor at its end.
+        """
+
+    def selectLine(self, arg: int, /) -> None:
+        """Select a line, and put the cursor at its end."""
+
     def clearSelection(self) -> None:
         """Clear the selection."""
 
@@ -12369,7 +12398,12 @@ class TextEditModel:
         """Handle text input."""
 
     def key(self, key: Key, modifiers: int = 0) -> bool:
-        """Handle key input."""
+        """Handle key input. Left and Right move by a character, and by a word
+        with wordKeyModifier; Home and End go to the ends of the line, as on
+        macOS do Left and Right with the command key. Shift extends the
+        selection. Backspace and Delete remove a character, or a word with
+        wordKeyModifier.
+        """
 
     @property
     def options(self) -> TextEditModelOptions:
