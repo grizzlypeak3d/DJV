@@ -1,5 +1,15 @@
 # Tools
 
+## Tools/ColorPickerSample
+
+How much of the picture the color is the average of, around the pixel that was
+picked. More than one pixel gives a steadier reading of a noisy picture, and is
+outlined in the view.
+
+## Tools/ColorPickerFormat
+
+How the color is written: as it is, or as the code values of a bit depth.
+
 ## Tools/ColorPickerLuminance
 
 The luminance of the color, in nits. For a PQ picture it comes from the code

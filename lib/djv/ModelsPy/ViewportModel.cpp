@@ -48,6 +48,25 @@ namespace djv
             FTK_ENUM_PY(m, HUDPos);
             FTK_ENUM_BIND(m, HUDPos);
 
+            FTK_ENUM_PY(m, ColorPickerFormat);
+            FTK_ENUM_BIND(m, ColorPickerFormat);
+
+            nb::class_<ColorPickerOptions>(m, "ColorPickerOptions")
+                .def(nb::init<>())
+                .def_rw("sampleSize", &ColorPickerOptions::sampleSize)
+                .def_rw("format", &ColorPickerOptions::format)
+                .def(nb::self == nb::self)
+                .def(nb::self != nb::self);
+            ftk::python::observable<ColorPickerOptions>(m, "ColorPickerOptions");
+            m.def("getColorPickerSampleSizes", &getColorPickerSampleSizes);
+            m.def("getColorPickerSampleLabel", &getColorPickerSampleLabel, nb::arg("value"));
+            m.def(
+                "getColorPickerText",
+                &getColorPickerText,
+                nb::arg("color"),
+                nb::arg("format"),
+                nb::arg("width") = 0);
+
             nb::class_<HUDOptions>(m, "HUDOptions")
                 .def(nb::init())
                 .def_rw("enabled", &HUDOptions::enabled)
@@ -77,6 +96,8 @@ namespace djv
                 .def_prop_ro("observeForegroundOptions", &ViewportModel::observeForegroundOptions)
                 .def_prop_rw("hudOptions", &ViewportModel::getHUDOptions, &ViewportModel::setHUDOptions, nb::rv_policy::copy)
                 .def_prop_ro("observeHUDOptions", &ViewportModel::observeHUDOptions)
+                .def_prop_rw("colorPickerOptions", &ViewportModel::getColorPickerOptions, &ViewportModel::setColorPickerOptions, nb::rv_policy::copy)
+                .def_prop_ro("observeColorPickerOptions", &ViewportModel::observeColorPickerOptions)
                 .def_prop_rw("hdrTransfer", &ViewportModel::getHDRTransfer, &ViewportModel::setHDRTransfer)
                 .def_prop_rw("hdrWhite", &ViewportModel::getHDRWhite, &ViewportModel::setHDRWhite)
                 .def_prop_ro("observeHDRWhite", &ViewportModel::observeHDRWhite)

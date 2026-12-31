@@ -23,6 +23,7 @@ namespace djv
         private:
             void _behavior();
             void _colorAdjustments();
+            void _colorPicker();
             void _persistence();
         };
     }

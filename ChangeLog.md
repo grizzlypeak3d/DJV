@@ -44,6 +44,8 @@ Changes:
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
 * Add audio level meters to the Audio tool (#710).
+* The color picker can average a block of pixels, and write its values as
+  8, 10, 12, or 16-bit code values (#951).
 * Text fields move and delete by word, with Ctrl and the arrow keys,
   Backspace, and Delete (Option on macOS). A double click selects a word and
   a triple click the line (#935).

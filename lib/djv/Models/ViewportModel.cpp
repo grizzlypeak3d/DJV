@@ -9,10 +9,12 @@
 #include <ftk/UI/Settings.h>
 #include <ftk/GL/Init.h>
 #include <ftk/GL/OffscreenBuffer.h>
+#include <ftk/Core/Format.h>
 #include <ftk/Core/String.h>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <sstream>
 
 namespace djv
@@ -55,6 +57,86 @@ namespace djv
             "Bottom Left",
             "Bottom Right");
 
+        FTK_ENUM_IMPL(
+            ColorPickerFormat,
+            "Float",
+            "8-bit",
+            "10-bit",
+            "12-bit",
+            "16-bit");
+
+        std::vector<int> getColorPickerSampleSizes()
+        {
+            return { 1, 3, 5, 11, 21 };
+        }
+
+        std::string getColorPickerSampleLabel(int value)
+        {
+            return value < 2 ?
+                std::string("1 pixel") :
+                ftk::Format("{0} x {1}").arg(value).arg(value).str();
+        }
+
+        namespace
+        {
+            //! The largest code value of a format, or zero for none.
+            int colorPickerMax(ColorPickerFormat value)
+            {
+                int out = 0;
+                switch (value)
+                {
+                case ColorPickerFormat::U8: out = 255; break;
+                case ColorPickerFormat::U10: out = 1023; break;
+                case ColorPickerFormat::U12: out = 4095; break;
+                case ColorPickerFormat::U16: out = 65535; break;
+                default: break;
+                }
+                return out;
+            }
+        }
+
+        int getColorPickerWidth(ColorPickerFormat value)
+        {
+            int out = 6;
+            switch (value)
+            {
+            case ColorPickerFormat::U8: out = 4; break;
+            case ColorPickerFormat::U10:
+            case ColorPickerFormat::U12: out = 5; break;
+            case ColorPickerFormat::U16: out = 6; break;
+            default: break;
+            }
+            return out;
+        }
+
+        std::string getColorPickerText(
+            const ftk::Color4F& color,
+            ColorPickerFormat format,
+            int width)
+        {
+            const int max = colorPickerMax(format);
+            if (max > 0)
+            {
+                const auto code = [max](float value)
+                {
+                    return static_cast<int>(std::lround(value * max));
+                };
+                return ftk::Format("{0} {1} {2} {3}").
+                    arg(code(color.r), width).
+                    arg(code(color.g), width).
+                    arg(code(color.b), width).
+                    arg(code(color.a), width);
+            }
+            // Three places: the first value above black in an 8-bit picture
+            // is 0.004, and at two it read as black, 0.00, beside pixels the
+            // clipping warning had marked and it had not (#1015).
+            return ftk::Format("{0} {1} {2} {3}").
+                arg(color.r, 3, width).
+                arg(color.g, 3, width).
+                arg(color.b, 3, width).
+                arg(color.a, 3, width);
+        }
+
         struct ViewportModel::Private
         {
             std::weak_ptr<ftk::Context> context;
@@ -68,6 +150,7 @@ namespace djv
             std::shared_ptr<ftk::Observable<tl::HDR_EOTF> > hdrTransfer;
             std::shared_ptr<ftk::Observable<float> > hdrWhite;
             std::shared_ptr<ftk::Observable<bool> > dither;
+            std::shared_ptr<ftk::Observable<ColorPickerOptions> > colorPickerOptions;
             std::shared_ptr<ftk::Observable<HUDOptions> > hudOptions;
         };
 
@@ -141,6 +224,10 @@ namespace djv
             hudOptions.items[HUDItem::Time] = HUDPos::TopRight;
             hudOptions.items[HUDItem::ColorPicker] = HUDPos::BottomLeft;
             p.settings->getT(settingsKeys::viewportHUD, hudOptions);
+
+            ColorPickerOptions colorPickerOptions;
+            p.settings->getT(settingsKeys::viewportColorPicker, colorPickerOptions);
+            p.colorPickerOptions = ftk::Observable<ColorPickerOptions>::create(colorPickerOptions);
             p.hudOptions = ftk::Observable<HUDOptions>::create(hudOptions);
         }
 
@@ -166,6 +253,7 @@ namespace djv
             p.settings->set(settingsKeys::viewportHDRWhite, p.hdrWhite->get());
             p.settings->set(settingsKeys::viewportDither, p.dither->get());
             p.settings->setT(settingsKeys::viewportHUD, p.hudOptions->get());
+            p.settings->setT(settingsKeys::viewportColorPicker, p.colorPickerOptions->get());
         }
 
         std::shared_ptr<ViewportModel> ViewportModel::create(
@@ -358,6 +446,23 @@ namespace djv
             _p->dither->setIfChanged(value);
         }
 
+        const ColorPickerOptions& ViewportModel::getColorPickerOptions() const
+        {
+            return _p->colorPickerOptions->get();
+        }
+
+        std::shared_ptr<ftk::IObservable<ColorPickerOptions> > ViewportModel::observeColorPickerOptions() const
+        {
+            return _p->colorPickerOptions;
+        }
+
+        void ViewportModel::setColorPickerOptions(const ColorPickerOptions& value)
+        {
+            ColorPickerOptions tmp = value;
+            tmp.sampleSize = std::max(1, tmp.sampleSize);
+            _p->colorPickerOptions->setIfChanged(tmp);
+        }
+
         const HUDOptions& ViewportModel::getHUDOptions() const
         {
             return _p->hudOptions->get();
@@ -379,6 +484,12 @@ namespace djv
             json["Options"] = in.options;
         }
 
+        void to_json(nlohmann::json& json, const ColorPickerOptions& in)
+        {
+            json["SampleSize"] = in.sampleSize;
+            json["Format"] = to_string(in.format);
+        }
+
         void to_json(nlohmann::json& json, const HUDOptions& in)
         {
             json["Enabled"] = in.enabled;
@@ -389,6 +500,12 @@ namespace djv
         {
             json.at("Index").get_to(out.index);
             json.at("Options").get_to(out.options);
+        }
+
+        void from_json(const nlohmann::json& json, ColorPickerOptions& out)
+        {
+            json.at("SampleSize").get_to(out.sampleSize);
+            from_string(json.at("Format").get<std::string>(), out.format);
         }
 
         void from_json(const nlohmann::json& json, HUDOptions& out)

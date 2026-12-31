@@ -33,7 +33,73 @@ namespace djv
         {
             _behavior();
             _colorAdjustments();
+            _colorPicker();
             _persistence();
+        }
+
+        void ViewportModelTest::_colorPicker()
+        {
+            // The options: one pixel, as it is, until they are changed;
+            // and a size below one is one.
+            const auto settings = ftk::Settings::create(_context, std::filesystem::path(), true);
+            auto model = models::ViewportModel::create(_context, settings);
+            FTK_CHECK(models::ColorPickerOptions() == model->getColorPickerOptions());
+            FTK_CHECK(1 == model->getColorPickerOptions().sampleSize);
+            FTK_CHECK(models::ColorPickerFormat::Float == model->getColorPickerOptions().format);
+            models::ColorPickerOptions options;
+            options.sampleSize = 0;
+            options.format = models::ColorPickerFormat::U10;
+            model->setColorPickerOptions(options);
+            FTK_CHECK(1 == model->getColorPickerOptions().sampleSize);
+            FTK_CHECK(models::ColorPickerFormat::U10 == model->getColorPickerOptions().format);
+
+            // The sizes offered start with the one pixel and are odd, so
+            // that the pixel picked is in the middle.
+            const auto sizes = models::getColorPickerSampleSizes();
+            FTK_CHECK(!sizes.empty() && 1 == sizes.front());
+            for (int size : sizes)
+            {
+                FTK_CHECK(1 == size % 2);
+            }
+            FTK_CHECK("1 pixel" == models::getColorPickerSampleLabel(1));
+            FTK_CHECK("5 x 5" == models::getColorPickerSampleLabel(5));
+
+            // A color as it is, to three places: the first 8-bit value
+            // above black is not black.
+            const ftk::Color4F color(1.F / 255.F, .5F, 1.F, 1.F);
+            FTK_CHECK("0.004 0.500 1.000 1.000" ==
+                models::getColorPickerText(color, models::ColorPickerFormat::Float));
+            // As code values, rounded.
+            FTK_CHECK("1 128 255 255" ==
+                models::getColorPickerText(color, models::ColorPickerFormat::U8));
+            FTK_CHECK("4 512 1023 1023" ==
+                models::getColorPickerText(color, models::ColorPickerFormat::U10));
+            FTK_CHECK("16 2048 4095 4095" ==
+                models::getColorPickerText(color, models::ColorPickerFormat::U12));
+            FTK_CHECK("257 32768 65535 65535" ==
+                models::getColorPickerText(color, models::ColorPickerFormat::U16));
+            // Past the range of the bit depth they are not clamped, so
+            // that a value over white or under black shows.
+            FTK_CHECK("-26 510 0 255" ==
+                models::getColorPickerText(
+                    ftk::Color4F(-.1F, 2.F, 0.F, 1.F),
+                    models::ColorPickerFormat::U8));
+            // With a width, each value is padded to it.
+            FTK_CHECK("   1  128  255  255" ==
+                models::getColorPickerText(
+                    color,
+                    models::ColorPickerFormat::U8,
+                    models::getColorPickerWidth(models::ColorPickerFormat::U8)));
+
+            // The options are written as they are named.
+            nlohmann::json json;
+            models::ColorPickerOptions written;
+            written.sampleSize = 11;
+            written.format = models::ColorPickerFormat::U16;
+            to_json(json, written);
+            models::ColorPickerOptions read;
+            from_json(json, read);
+            FTK_CHECK(written == read);
         }
 
         void ViewportModelTest::_behavior()
@@ -116,6 +182,10 @@ namespace djv
                 auto settings = ftk::Settings::create(_context, path, true);
                 auto model = models::ViewportModel::create(_context, settings);
                 model->setColorBuffer(ftk::ImageType::RGBA_U16);
+                models::ColorPickerOptions colorPicker;
+                colorPicker.sampleSize = 5;
+                colorPicker.format = models::ColorPickerFormat::U8;
+                model->setColorPickerOptions(colorPicker);
             }
 
             // Recreate from the same file (reset=false loads it) and verify.
@@ -123,6 +193,8 @@ namespace djv
                 auto settings = ftk::Settings::create(_context, path, false);
                 auto model = models::ViewportModel::create(_context, settings);
                 FTK_CHECK(ftk::ImageType::RGBA_U16 == model->getColorBuffer());
+                FTK_CHECK(5 == model->getColorPickerOptions().sampleSize);
+                FTK_CHECK(models::ColorPickerFormat::U8 == model->getColorPickerOptions().format);
             }
 
             std::filesystem::remove(path);

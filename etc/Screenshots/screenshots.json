@@ -1219,6 +1219,14 @@
           "caption": "Pixel location"
         },
         {
+          "id": "ColorPicker.Sample",
+          "caption": "Pixels averaged"
+        },
+        {
+          "id": "ColorPicker.Format",
+          "caption": "How the values are written"
+        },
+        {
           "id": "ColorPicker.Mouse",
           "caption": "Mouse binding"
         }

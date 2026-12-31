@@ -98,6 +98,53 @@ namespace djv
             bool operator == (const HUDOptions&) const = default;
         };
 
+        //! How the color picker writes a color: as it is, or as the code
+        //! values of a bit depth.
+        enum class DJV_MODELS_API_TYPE ColorPickerFormat
+        {
+            Float,
+            U8,
+            U10,
+            U12,
+            U16,
+
+            Count,
+            First = Float
+        };
+        FTK_ENUM(DJV_MODELS_API, ColorPickerFormat);
+
+        //! Color picker options.
+        struct DJV_MODELS_API_TYPE ColorPickerOptions
+        {
+            //! How many pixels of the picture, across and down, the color
+            //! is the average of. One is the pixel that was picked alone.
+            int sampleSize = 1;
+            //! How the color is written, in the tool and the HUD.
+            ColorPickerFormat format = ColorPickerFormat::Float;
+
+            bool operator == (const ColorPickerOptions&) const = default;
+        };
+
+        //! Get the sample sizes the color picker offers.
+        DJV_MODELS_API std::vector<int> getColorPickerSampleSizes();
+
+        //! Get the label of a sample size: "1 pixel", "5 x 5".
+        DJV_MODELS_API std::string getColorPickerSampleLabel(int);
+
+        //! Get the number of characters a color's value takes at the most
+        //! in a format, with a sign, for text that keeps its width.
+        DJV_MODELS_API int getColorPickerWidth(ColorPickerFormat);
+
+        //! Get a color as the color picker writes it, the four values with
+        //! a space between: to three places as it is, or as whole code
+        //! values, which are not kept to the range of the bit depth so
+        //! that a value past it shows. With a width each value is padded
+        //! to it.
+        DJV_MODELS_API std::string getColorPickerText(
+            const ftk::Color4F&,
+            ColorPickerFormat,
+            int width = 0);
+
         //! Viewport model.
         class DJV_MODELS_API_TYPE ViewportModel : public std::enable_shared_from_this<ViewportModel>
         {
@@ -251,6 +298,18 @@ namespace djv
 
             ///@}
 
+            //! \name Color Picker
+            ///@{
+
+            //! Get the color picker options.
+            DJV_MODELS_API const ColorPickerOptions& getColorPickerOptions() const;
+            //! Observe the color picker options.
+            DJV_MODELS_API std::shared_ptr<ftk::IObservable<ColorPickerOptions> > observeColorPickerOptions() const;
+            //! Set the color picker options.
+            DJV_MODELS_API void setColorPickerOptions(const ColorPickerOptions&);
+
+            ///@}
+
             //! \name HUD
             ///@{
 
@@ -271,9 +330,11 @@ namespace djv
         ///@{
 
         DJV_MODELS_API void to_json(nlohmann::json&, const AspectRatioOptions&);
+        DJV_MODELS_API void to_json(nlohmann::json&, const ColorPickerOptions&);
         DJV_MODELS_API void to_json(nlohmann::json&, const HUDOptions&);
 
         DJV_MODELS_API void from_json(const nlohmann::json&, AspectRatioOptions&);
+        DJV_MODELS_API void from_json(const nlohmann::json&, ColorPickerOptions&);
         DJV_MODELS_API void from_json(const nlohmann::json&, HUDOptions&);
 
         ///@}

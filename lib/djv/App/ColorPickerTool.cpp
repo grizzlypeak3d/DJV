@@ -12,6 +12,7 @@
 #include <djv/Models/ViewportModel.h>
 
 #include <ftk/UI/ColorSwatch.h>
+#include <ftk/UI/ComboBox.h>
 #include <ftk/UI/FormLayout.h>
 #include <ftk/UI/Label.h>
 #include <ftk/UI/RowLayout.h>
@@ -27,7 +28,10 @@ namespace djv
             std::shared_ptr<ftk::ColorSwatch> colorSwatch;
             std::weak_ptr<ui::Viewport> viewport;
             std::optional<ftk::Color4F> colorSample;
+            models::ColorPickerOptions options;
 
+            std::shared_ptr<ftk::ComboBox> sampleComboBox;
+            std::shared_ptr<ftk::ComboBox> formatComboBox;
             std::shared_ptr<ftk::Label> colorLabel;
             std::shared_ptr<ftk::Label> luminanceLabel;
             std::shared_ptr<ftk::Label> pixelLabel;
@@ -35,6 +39,7 @@ namespace djv
 
             std::shared_ptr<ftk::Observer<std::optional<ftk::V2I> > > pickObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleObserver;
+            std::shared_ptr<ftk::Observer<models::ColorPickerOptions> > optionsObserver;
             std::shared_ptr<ftk::Observer<tl::HDR_EOTF> > hdrTransferObserver;
             std::shared_ptr<ftk::Observer<float> > hdrWhiteObserver;
             std::shared_ptr<ftk::Observer<models::MouseSettings> > settingsObserver;
@@ -80,6 +85,24 @@ namespace djv
             p.mouseLabel = ftk::Label::create(context);
             ftk::setScreenshotTag(p.mouseLabel, "ColorPicker.Mouse");
 
+            const std::vector<int> sampleSizes = models::getColorPickerSampleSizes();
+            std::vector<std::string> sampleLabels;
+            for (int size : sampleSizes)
+            {
+                sampleLabels.push_back(models::getColorPickerSampleLabel(size));
+            }
+            p.sampleComboBox = ftk::ComboBox::create(context, sampleLabels);
+            p.sampleComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.sampleComboBox->setTooltip(ui::tooltip("Tools/ColorPickerSample"));
+            ftk::setScreenshotTag(p.sampleComboBox, "ColorPicker.Sample");
+
+            p.formatComboBox = ftk::ComboBox::create(
+                context,
+                models::getColorPickerFormatLabels());
+            p.formatComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.formatComboBox->setTooltip(ui::tooltip("Tools/ColorPickerFormat"));
+            ftk::setScreenshotTag(p.formatComboBox, "ColorPicker.Format");
+
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::None);
             p.colorSwatch->setParent(layout);
@@ -89,9 +112,62 @@ namespace djv
             formLayout->addRow("Color:", p.colorLabel);
             formLayout->addRow("Luminance:", p.luminanceLabel);
             formLayout->addRow("Pixel:", p.pixelLabel);
+            formLayout->addRow("Sample:", p.sampleComboBox);
+            formLayout->addRow("Values:", p.formatComboBox);
             formLayout->addRow("Mouse:", p.mouseLabel);
 
             _setWidget(layout);
+
+            // The pixels that are averaged are outlined on the picture
+            // while the tool is open.
+            mainWindow->getViewport()->setSampleOutline(true);
+
+            auto viewportModel = app->getViewportModel();
+            std::weak_ptr<models::ViewportModel> viewportModelWeak(viewportModel);
+            p.sampleComboBox->setIndexCallback(
+                [viewportModelWeak, sampleSizes](int value)
+                {
+                    if (auto viewportModel = viewportModelWeak.lock())
+                    {
+                        if (value >= 0 && value < static_cast<int>(sampleSizes.size()))
+                        {
+                            auto options = viewportModel->getColorPickerOptions();
+                            options.sampleSize = sampleSizes[value];
+                            viewportModel->setColorPickerOptions(options);
+                        }
+                    }
+                });
+            p.formatComboBox->setIndexCallback(
+                [viewportModelWeak](int value)
+                {
+                    if (auto viewportModel = viewportModelWeak.lock())
+                    {
+                        auto options = viewportModel->getColorPickerOptions();
+                        options.format = static_cast<models::ColorPickerFormat>(value);
+                        viewportModel->setColorPickerOptions(options);
+                    }
+                });
+
+            p.optionsObserver = ftk::Observer<models::ColorPickerOptions>::create(
+                viewportModel->observeColorPickerOptions(),
+                [this, sampleSizes](const models::ColorPickerOptions& value)
+                {
+                    FTK_P();
+                    p.options = value;
+                    // A size that is not one of those offered, from a
+                    // settings file or a script, shows as the nearest below.
+                    int index = 0;
+                    for (size_t i = 0; i < sampleSizes.size(); ++i)
+                    {
+                        if (sampleSizes[i] <= value.sampleSize)
+                        {
+                            index = static_cast<int>(i);
+                        }
+                    }
+                    p.sampleComboBox->setCurrentIndex(index);
+                    p.formatComboBox->setCurrentIndex(static_cast<int>(value.format));
+                    _colorUpdate();
+                });
 
             p.pickObserver = ftk::Observer<std::optional<ftk::V2I> >::create(
                 mainWindow->getViewport()->observePick(),
@@ -164,15 +240,7 @@ namespace djv
             {
                 const ftk::Color4F& color = p.colorSample.value();
                 swatch = color;
-                // Three places: the first value above black in an 8-bit
-                // picture is 0.004, and at two it read as black, 0.00,
-                // beside pixels the clipping warning had marked and it had
-                // not (#1015).
-                colorText = ftk::Format("{0} {1} {2} {3}").
-                    arg(color.r, 3).
-                    arg(color.g, 3).
-                    arg(color.b, 3).
-                    arg(color.a, 3);
+                colorText = models::getColorPickerText(color, p.options.format);
                 if (auto viewport = p.viewport.lock())
                 {
                     // The swatch is the color as the picture shows it.
@@ -193,7 +261,12 @@ namespace djv
         {}
 
         ColorPickerTool::~ColorPickerTool()
-        {}
+        {
+            if (auto viewport = _p->viewport.lock())
+            {
+                viewport->setSampleOutline(false);
+            }
+        }
 
         std::shared_ptr<ColorPickerTool> ColorPickerTool::create(
             const std::shared_ptr<ftk::Context>& context,

@@ -409,6 +409,12 @@ def getLabel(arg: HUDPos, /) -> str:
     left", "Queued", "Failed: ...".
     """
 
+@overload
+def getLabel(arg: ColorPickerFormat, /) -> str:
+    """What an export's progress says in a line: "Frame 12 / 48, about a minute
+    left", "Queued", "Failed: ...".
+    """
+
 def getTotalLabel(progress: Sequence[ExportProgress]) -> str:
     """The time the finished exports took, added up: "3 done, 6 min 02 s in
     all". Empty with fewer than two, whose own rows say it. Failed and
@@ -2474,6 +2480,10 @@ def to_string(arg: HUDPos, /) -> str:
     """Convert to a string."""
 
 @overload
+def to_string(arg: ColorPickerFormat, /) -> str:
+    """Convert to a string."""
+
+@overload
 def from_string(arg0: str, arg1: ExportRenderSize, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
@@ -2524,6 +2534,13 @@ def from_string(arg0: str, arg1: HUDItem, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: HUDPos, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: ColorPickerFormat, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
     this only says whether the string is valid.
@@ -3938,6 +3955,77 @@ class HUDPos(enum.Enum):
 def getHUDPosEnums() -> list[HUDPos]:
     """Get every value of HUDPos."""
 
+class ColorPickerFormat(enum.Enum):
+    """How the color picker writes a color: as it is, or as the code values of
+    a bit depth.
+    """
+    Float = 0
+
+def getColorPickerFormatEnums() -> list[ColorPickerFormat]:
+    """Get every value of ColorPickerFormat."""
+
+class ColorPickerOptions:
+    """Color picker options."""
+    def __init__(self) -> None: ...
+
+    @property
+    def sampleSize(self) -> int:
+        """How many pixels of the picture, across and down, the color is the
+        average of. One is the pixel that was picked alone.
+        """
+
+    @sampleSize.setter
+    def sampleSize(self, arg: int, /) -> None: ...
+
+    @property
+    def format(self) -> ColorPickerFormat:
+        """How the color is written, in the tool and the HUD."""
+
+    @format.setter
+    def format(self, arg: ColorPickerFormat, /) -> None: ...
+
+    def __eq__(self, arg: ColorPickerOptions, /) -> bool: ...
+
+    def __ne__(self, arg: ColorPickerOptions, /) -> bool: ...
+
+class ColorPickerOptionsObserver:
+    """Value observer."""
+    def __init__(self, observable: IObservableColorPickerOptions, callback: Callable[[ColorPickerOptions], None], action: feather_tk._feather_tk.ObserverAction = feather_tk._feather_tk.ObserverAction.Trigger) -> None: ...
+
+class IObservableColorPickerOptions:
+    """Base class for observable values."""
+    def get(self) -> ColorPickerOptions:
+        """Get the value."""
+
+    def getObserversCount(self) -> int:
+        """Get the number of observers."""
+
+class ObservableColorPickerOptions(IObservableColorPickerOptions):
+    """Observable value."""
+    def __init__(self, arg: ColorPickerOptions, /) -> None: ...
+
+    def setAlways(self, arg: ColorPickerOptions, /) -> None:
+        """Set the value."""
+
+    def setIfChanged(self, arg: ColorPickerOptions, /) -> bool:
+        """Set the value only if it has changed."""
+
+    def get(self) -> ColorPickerOptions:
+        """Get the value."""
+
+def getColorPickerSampleSizes() -> list[int]:
+    """Get the sample sizes the color picker offers."""
+
+def getColorPickerSampleLabel(value: int) -> str:
+    """Get the label of a sample size: "1 pixel", "5 x 5"."""
+
+def getColorPickerText(color: feather_tk._feather_tk.Color4F, format: ColorPickerFormat, width: int = 0) -> str:
+    """Get a color as the color picker writes it, the four values with a space
+    between: to three places as it is, or as whole code values, which are not
+    kept to the range of the bit depth so that a value past it shows. With a
+    width each value is padded to it.
+    """
+
 class HUDOptions:
     """HUD options."""
     def __init__(self) -> None: ...
@@ -4119,6 +4207,17 @@ class ViewportModel:
     @property
     def observeHUDOptions(self) -> IObservableHUDOptions:
         """Observe the HUD options."""
+
+    @property
+    def colorPickerOptions(self) -> ColorPickerOptions:
+        """Get the color picker options."""
+
+    @colorPickerOptions.setter
+    def colorPickerOptions(self, arg: ColorPickerOptions, /) -> None: ...
+
+    @property
+    def observeColorPickerOptions(self) -> IObservableColorPickerOptions:
+        """Observe the color picker options."""
 
     @property
     def hdrTransfer(self) -> tlrender._tlrender.HDR_EOTF:

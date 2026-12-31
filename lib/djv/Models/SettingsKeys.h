@@ -91,6 +91,7 @@ namespace djv
             constexpr const char* viewportAspectRatio = "/Viewport/AspectRatio.1";
             constexpr const char* viewportBackground = "/Viewport/Background";
             constexpr const char* viewportColorBuffer = "/Viewport/ColorBuffer";
+            constexpr const char* viewportColorPicker = "/Viewport/ColorPicker";
             constexpr const char* viewportDisplay = "/Viewport/Display";
             constexpr const char* viewportDither = "/Viewport/Dither";
             constexpr const char* viewportForeground = "/Viewport/Foreground.1";

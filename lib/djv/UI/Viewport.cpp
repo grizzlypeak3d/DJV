@@ -175,6 +175,8 @@ namespace djv
             std::weak_ptr<models::ViewportModel> viewportModel;
             std::weak_ptr<models::TimeUnitsModel> timeUnitsModel;
             models::HUDOptions hudOptions;
+            models::ColorPickerOptions colorPickerOptions;
+            bool sampleOutline = false;
             ftk::Path path;
             tl::IOInfo ioInfo;
             //! Which layer of the file is being shown. The HUD reports that
@@ -262,6 +264,7 @@ namespace djv
             std::shared_ptr<ftk::Observer<double> > viewZoomObserver;
             std::shared_ptr<ftk::ListObserver<ftk::LogItem> > messagesObserver;
             std::shared_ptr<ftk::Observer<models::HUDOptions> > hudOptionsObserver;
+            std::shared_ptr<ftk::Observer<models::ColorPickerOptions> > colorPickerOptionsObserver;
             std::shared_ptr<ftk::Observer<bool> > timeUnitsObserver;
             std::shared_ptr<ftk::Observer<tl::LUTOptions> > lutOptionsObserver;
             models::MouseSettings mouseSettings;
@@ -771,6 +774,18 @@ namespace djv
                     _hudLayout();
                 });
 
+            // How much of the picture a color sample is the average of, and
+            // how the HUD writes it.
+            p.colorPickerOptionsObserver = ftk::Observer<models::ColorPickerOptions>::create(
+                viewportModel->observeColorPickerOptions(),
+                [this](const models::ColorPickerOptions& value)
+                {
+                    _p->colorPickerOptions = value;
+                    setSampleSize(value.sampleSize);
+                    _hudUpdate();
+                    _hudLayout();
+                });
+
             // The units or whether timecode is drop frame.
             p.timeUnitsObserver = ftk::Observer<bool>::create(
                 timeUnitsModel->observeTimeUnitsChanged(),
@@ -988,6 +1003,15 @@ namespace djv
             {
                 p.binding->setHDRTransfer(value);
             }
+        }
+
+        void Viewport::setSampleOutline(bool value)
+        {
+            FTK_P();
+            if (value == p.sampleOutline)
+                return;
+            p.sampleOutline = value;
+            setDrawUpdate();
         }
 
         void Viewport::setHUDActive(bool value)
@@ -2596,6 +2620,35 @@ namespace djv
                 _drawStroke(event, p.strokeSource, p.stroke, sourceScale(p.strokeSource), 1.F, caret);
             }
 
+            // The pixels the color picker averages, where there are more
+            // than one: a thin line around them, dark under light so that
+            // it reads on any picture.
+            if (p.sampleOutline &&
+                getSampleSize() > 1 &&
+                observePick()->get().has_value())
+            {
+                if (const auto sampleBox = getSampleBox())
+                {
+                    const ftk::Box2F box(
+                        g.min.x + sampleBox->min.x - 1.F,
+                        g.min.y + sampleBox->min.y - 1.F,
+                        sampleBox->w() + 2.F,
+                        sampleBox->h() + 2.F);
+                    for (int pass = 0; pass < 2; ++pass)
+                    {
+                        const float t = pass ? 1.F : 3.F;
+                        const float o = pass ? 0.F : 1.F;
+                        const ftk::Color4F c = pass ?
+                            ftk::Color4F(1.F, 1.F, 1.F, .85F) :
+                            ftk::Color4F(0.F, 0.F, 0.F, .5F);
+                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, box.w() + o * 2.F, t), c);
+                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.max.y - t + o + 1.F, box.w() + o * 2.F, t), c);
+                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, t, box.h() + o * 2.F), c);
+                        event.render->drawRect(ftk::Box2F(box.max.x - t + o + 1.F, box.min.y - o, t, box.h() + o * 2.F), c);
+                    }
+                }
+            }
+
             // The wipe's handles, over the drawings.
             const auto widget = _wipeWidget();
             if (widget.has_value() && p.wipeOpacity > 0.F)
@@ -2944,16 +2997,14 @@ namespace djv
             // sample: the HUD font is monospaced, so the same number of
             // characters is the same width. A dash in every field kept the
             // width too, but read as four missing values rather than none.
-            const int colorWidth = 6;
+            const models::ColorPickerFormat colorFormat = p.colorPickerOptions.format;
+            const int colorWidth = models::getColorPickerWidth(colorFormat);
             const int pickWidth = 4;
             const std::string colorPickerFormat =
-                "Color: {0} {1} {2} {3}, Pixel: {4}, {5}";
+                "Color: {0}, Pixel: {1}, {2}";
             const size_t colorPickerWidth =
                 ftk::Format(colorPickerFormat).
-                arg(0.F, 3, colorWidth).
-                arg(0.F, 3, colorWidth).
-                arg(0.F, 3, colorWidth).
-                arg(0.F, 3, colorWidth).
+                arg(models::getColorPickerText(ftk::Color4F(), colorFormat, colorWidth)).
                 arg(0, pickWidth).
                 arg(0, pickWidth).str().size();
             std::string colorPickerText = "Color: -, Pixel: -";
@@ -2964,10 +3015,7 @@ namespace djv
             {
                 colorPickerText =
                     ftk::Format(colorPickerFormat).
-                    arg(colorSample.value().r, 3, colorWidth).
-                    arg(colorSample.value().g, 3, colorWidth).
-                    arg(colorSample.value().b, 3, colorWidth).
-                    arg(colorSample.value().a, 3, colorWidth).
+                    arg(models::getColorPickerText(colorSample.value(), colorFormat, colorWidth)).
                     arg(pick.value().x, pickWidth).
                     arg(pick.value().y, pickWidth);
             }

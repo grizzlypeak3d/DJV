@@ -78,6 +78,11 @@ namespace djv
             //! it is what to do next, e.g., how to leave presentation mode.
             DJV_UI_API void showHint(const std::string&);
 
+            //! Set whether the pixels the color picker averages are outlined
+            //! on the picture, where it averages more than one. The Color
+            //! Picker tool turns this on while it is open.
+            DJV_UI_API void setSampleOutline(bool);
+
             //! Set whether the heads up display is shown at all. Separate from
             //! the display's own options so that turning it off for
             //! presentation does not forget what was being shown.

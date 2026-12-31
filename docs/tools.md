@@ -72,6 +72,12 @@ the **Mouse** section of the **Settings** tool). The tool shows a color swatch,
 the sampled RGBA values, the pixel position, and the current mouse binding.
 **Luminance** is shown in nits for PQ encoded pictures and in HDR windows.
 
+**Sample** is how much of the picture the color is the average of: the pixel
+that was picked, or a block of pixels around it, from 3 x 3 to 21 x 21, which is
+outlined in the view while the tool is open. **Values** writes the color as it
+is, or as the code values of 8, 10, 12, or 16 bits. Both apply to the color in
+the HUD as well.
+
 ![Color picker tool](assets/color-picker-tool.svg)
 
 ## Magnify

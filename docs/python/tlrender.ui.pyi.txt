@@ -1092,6 +1092,20 @@ class Viewport(feather_tk._feather_tk.IWidget):
         """Observe the sample position, in the viewport's own coordinates."""
 
     @property
+    def sampleSize(self) -> int:
+        """Get the sample size: how many pixels of the picture across and down
+        the color sample is the average of. One is the pixel under the sample
+        position alone.
+        """
+
+    @sampleSize.setter
+    def sampleSize(self, arg: int, /) -> None: ...
+
+    @property
+    def observeSampleSize(self) -> feather_tk._feather_tk.IObservableInt:
+        """Observe the sample size."""
+
+    @property
     def observePick(self) -> IObservableOptionalV2I:
         """Observe picking. Unset when the position is not over an image, where
         there is no pixel to name.
