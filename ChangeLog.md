@@ -48,8 +48,8 @@ Changes:
   Backspace, and Delete (Option on macOS). A double click selects a word and
   a triple click the line (#935).
 * Compare > Tile shows all of the open files when it is turned on (#997).
-* The cursor is a hand while the Review select tool is active, and the move
-  cursor over a stroke (#991).
+* With the Review select tool, the cursor changes to the move cursor over a
+  stroke (#991).
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse
   no longer zooms or pans the secondary window (#767).

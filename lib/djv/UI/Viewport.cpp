@@ -1397,10 +1397,6 @@ namespace djv
                     {
                         shape = ftk::CursorShape::Move;
                     }
-                    else
-                    {
-                        shape = ftk::CursorShape::Hand;
-                    }
                 }
                 window->setCursor(shape);
             }
