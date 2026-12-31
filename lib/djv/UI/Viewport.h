@@ -185,6 +185,14 @@ namespace djv
             //! The select tool: a press picks the stroke under it and starts
             //! moving it, a press on nothing lets the selection go.
             void _selectPress(const ftk::V2I& widgetPos);
+            //! The handle of the selected shape at a position, or -1.
+            int _selectHandleAt(const ftk::V2I& widgetPos);
+            //! The stroke at a position: its index among the strokes of the
+            //! source the position is on.
+            std::optional<size_t> _selectStrokeAt(const SourceHit&);
+            //! Whether the pointer is over something the select tool would
+            //! move, for the cursor.
+            void _selectHoverUpdate();
             void _selectMove(const ftk::V2I& widgetPos, int modifiers);
             void _selectRelease(bool cancel);
             void _selectionClear();
@@ -210,8 +218,10 @@ namespace djv
                 float alpha,
                 const models::TextCaret&);
 
-            //! The cursor follows the drawing mode: a crosshair while the
-            //! pointer is inside and drawing is enabled.
+            //! The cursor follows the drawing mode while the pointer is
+            //! inside and drawing is enabled: a crosshair for the tools that
+            //! draw, and for the select tool a hand, or the move cursor over
+            //! a stroke and while one is dragged.
             void _cursorUpdate();
 
             //! The wipe's line and handles, in window coordinates, while
