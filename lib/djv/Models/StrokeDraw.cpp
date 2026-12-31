@@ -140,9 +140,16 @@ namespace djv
     
         namespace
         {
-            //! The frame around what a stroke covers on the screen.
-            void drawFrame(
-                const std::shared_ptr<ftk::IRender>& render,
+            //! The hover's light and dark, for each of the copies that make
+            //! it, and how far out they go, in pixels at a display scale of
+            //! one.
+            const float hoverLight = .05F;
+            const float hoverDark = .02F;
+            const float hoverLightSize = 3.F;
+            const float hoverDarkSize = 4.5F;
+
+            //! What a stroke covers on the screen, with a little room.
+            ftk::Box2F coverBox(
                 const std::shared_ptr<ftk::FontSystem>& fontSystem,
                 const models::ReviewStroke& stroke,
                 const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
@@ -198,7 +205,18 @@ namespace djv
                     }
                 }
                 const float pad = stroke.width * s / 2.F + 6.F;
-                const ftk::Box2F box(minX - pad, minY - pad, maxX - minX + pad * 2.F, maxY - minY + pad * 2.F);
+                return ftk::Box2F(minX - pad, minY - pad, maxX - minX + pad * 2.F, maxY - minY + pad * 2.F);
+            }
+
+            //! The frame around what a stroke covers on the screen.
+            void drawFrame(
+                const std::shared_ptr<ftk::IRender>& render,
+                const std::shared_ptr<ftk::FontSystem>& fontSystem,
+                const models::ReviewStroke& stroke,
+                const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
+                float scale)
+            {
+                const ftk::Box2F box = coverBox(fontSystem, stroke, toScreen, scale);
                 const ftk::Color4F color(1.F, 1.F, 1.F, .85F);
                 const ftk::Color4F shadow(0.F, 0.F, 0.F, .5F);
                 for (int pass = 0; pass < 2; ++pass)
@@ -253,30 +271,33 @@ namespace djv
             {
                 return;
             }
+            // As faint as the hover of a button: a little light around the
+            // stroke, strongest beside it, with a trace of dark further out
+            // for a picture that is light itself.
+            const ftk::Color4F light(1.F, 1.F, 1.F, hoverLight);
+            const ftk::Color4F dark(0.F, 0.F, 0.F, hoverDark);
             if (models::ReviewStrokeKind::Text == stroke.kind)
             {
-                drawFrame(render, fontSystem, stroke, toScreen, scale);
+                // Text is a block: a plate over what it covers.
+                const ftk::Box2F box = coverBox(fontSystem, stroke, toScreen, scale);
+                const float e = displayScale;
+                render->drawRect(
+                    ftk::Box2F(box.min.x - e, box.min.y - e, box.w() + e * 2.F, box.h() + e * 2.F),
+                    ftk::Color4F(0.F, 0.F, 0.F, hoverDark * 3.F));
+                render->drawRect(box, ftk::Color4F(1.F, 1.F, 1.F, hoverLight * 3.F));
                 return;
             }
             // The stroke again, moved a little each way around where it
-            // is: dark, then light not as far. Drawn wider instead, an
-            // arrow's head grew with the width.
-            const float rim = 2.F * displayScale;
-            const float edge = 1.F * displayScale;
+            // is. Drawn wider instead, an arrow's head grew with the width.
             const auto around = [&](float distance, const ftk::Color4F& color)
             {
                 models::ReviewStroke copy = stroke;
                 copy.color = color;
-                const float d = distance * .7071F;
-                const ftk::V2F offsets[] =
+                const int count = 16;
+                for (int i = 0; i < count; ++i)
                 {
-                    ftk::V2F(distance, 0.F), ftk::V2F(-distance, 0.F),
-                    ftk::V2F(0.F, distance), ftk::V2F(0.F, -distance),
-                    ftk::V2F(d, d), ftk::V2F(-d, d),
-                    ftk::V2F(d, -d), ftk::V2F(-d, -d)
-                };
-                for (const auto& offset : offsets)
-                {
+                    const float a = i * 6.2831853F / count;
+                    const ftk::V2F offset(std::cos(a) * distance, std::sin(a) * distance);
                     drawStroke(
                         render,
                         fontSystem,
@@ -289,8 +310,8 @@ namespace djv
                         scale);
                 }
             };
-            around(rim + edge, ftk::Color4F(0.F, 0.F, 0.F, .3F));
-            around(rim, ftk::Color4F(1.F, 1.F, 1.F, .85F));
+            around(hoverDarkSize * displayScale, dark);
+            around(hoverLightSize * displayScale, light);
         }
     }
 }

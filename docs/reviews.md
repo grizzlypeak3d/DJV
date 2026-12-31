@@ -85,7 +85,7 @@ The select tool picks a stroke: click it, and drag to move it. Lines, arrows,
 rectangles, and ellipses have a handle at each end to drag. While a stroke is
 selected, the color and sizes change it, <kbd>Delete</kbd> removes it, and a
 double click or <kbd>Return</kbd> edits text. The cursor is a hand while the
-select tool is active, and the stroke under it is outlined.
+select tool is active, and the stroke under it is faintly lit.
 
 ![A selected arrow, with its frame and the handles at its two ends](assets/review-handles.svg)
 
