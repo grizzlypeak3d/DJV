@@ -83,20 +83,20 @@ namespace djv
     {
         namespace
         {
-            // A context menu of window chrome visibility toggles. The
-            // actions are the Window menu's own, so the check marks stay in
-            // sync and the toggles go through the same commands; the Window
-            // menu remains the complete inventory, and these are a second
-            // door to part of it.
+            // The context menu of the window: the visibility toggles of its
+            // parts, in the Window menu's order, with a divider between
+            // the groups. The actions are the Window menu's own, so the
+            // check marks stay in sync and the toggles go through the same
+            // commands.
             std::function<std::shared_ptr<ftk::Menu>(void)> chromeMenuCallback(
                 const std::shared_ptr<ftk::Context>& context,
                 const std::shared_ptr<WindowActions>& windowActions,
-                const std::vector<std::string>& names)
+                const std::vector<std::vector<std::string> >& groups)
             {
                 std::weak_ptr<ftk::Context> contextWeak(context);
                 std::weak_ptr<WindowActions> windowActionsWeak(windowActions);
                 return
-                    [contextWeak, windowActionsWeak, names]() ->
+                    [contextWeak, windowActionsWeak, groups]() ->
                     std::shared_ptr<ftk::Menu>
                     {
                         auto context = contextWeak.lock();
@@ -105,9 +105,16 @@ namespace djv
                             return nullptr;
                         auto out = ftk::Menu::create(context);
                         auto actions = windowActions->getActions();
-                        for (const auto& name : names)
+                        for (size_t i = 0; i < groups.size(); ++i)
                         {
-                            out->addAction(actions[name]);
+                            if (i > 0)
+                            {
+                                out->addDivider();
+                            }
+                            for (const auto& name : groups[i])
+                            {
+                                out->addAction(actions[name]);
+                            }
                         }
                         return out;
                     };
@@ -463,70 +470,40 @@ namespace djv
             p.bottomToolBar->setParent(p.layout);
             p.statusBar->setParent(p.layout);
 
-            // Each context menu offers the band it belongs to, and only
-            // that band; the Window menu remains the one place that lists
-            // every piece of chrome together.
-            p.toolBarLayout->setContextMenuCallback(chromeMenuCallback(
-                context,
-                p.windowActions,
-                {
-                    "FileToolBar",
-                    "CompareToolBar",
-                    "ViewToolBar",
-                    "WindowToolBar",
-                    "ToolsToolBar"
-                }));
-
-            // The timeline, playback controls and status bar form one band
-            // across the bottom of the window, so right clicking any of
-            // them offers the whole band rather than only itself.
-            const std::vector<std::string> bottomChrome =
-            {
-                "Timeline",
-                "BottomToolBar",
-                "StatusToolBar"
-            };
-            p.timelineWidget->setContextMenuCallback(
-                chromeMenuCallback(context, p.windowActions, bottomChrome));
-            p.bottomToolBar->setContextMenuCallback(
-                chromeMenuCallback(context, p.windowActions, bottomChrome));
-            p.statusBar->setContextMenuCallback(
-                chromeMenuCallback(context, p.windowActions, bottomChrome));
-
-            // The viewport, and the tab bar over it, offer every toggle:
-            // the viewport can never be hidden, so this is the one door that
-            // cannot be closed by hiding chrome. On the window as a whole it
-            // also answered a click in the Tools panel, which looked like a
-            // menu about the tool rather than the window's.
+            // One context menu wherever the window is right clicked: every
+            // part's toggle, so a part that was hidden can be shown again
+            // from whatever is left. A menu for each band could only hide
+            // it, and the one for the Tools panel had a single item. A
+            // widget that uses the right button itself keeps it.
             auto chromeMenu = chromeMenuCallback(
                 context,
                 p.windowActions,
                 {
-                    "FileToolBar",
-                    "CompareToolBar",
-                    "ViewToolBar",
-                    "WindowToolBar",
-                    "ToolsToolBar",
-                    "TabBar",
-                    "Timeline",
-                    "BottomToolBar",
-                    "StatusToolBar",
-                    "Tools"
+                    {
+                        "FileToolBar",
+                        "CompareToolBar",
+                        "ViewToolBar",
+                        "WindowToolBar",
+                        "ToolsToolBar"
+                    },
+                    {
+                        "TabBar",
+                        "Timeline",
+                        "BottomToolBar",
+                        "StatusToolBar"
+                    },
+                    {
+                        "Tools"
+                    }
                 });
-            const auto viewportMenu =
+            setContextMenuCallback(
                 [this, chromeMenu]() -> std::shared_ptr<ftk::Menu>
                 {
-                    // Presentation mode hides every piece of chrome
-                    // regardless of these settings, so the toggles would
-                    // do nothing you could see. Escape leaves the mode.
+                    // Presentation mode hides every part regardless of
+                    // these settings, so the toggles would do nothing you
+                    // could see. Escape leaves the mode.
                     return _p->presentMode->get() ? nullptr : chromeMenu();
-                };
-            p.viewport->setContextMenuCallback(viewportMenu);
-            p.tabBar->setContextMenuCallback(viewportMenu);
-
-            // The Tools panel is a band of its own.
-            p.toolsWidget->setContextMenuCallback(
-                chromeMenuCallback(context, p.windowActions, { "Tools" }));
+                });
 
             // Unless the application has something to settle first, which
             // then shows it itself (App::isSetupReady()).

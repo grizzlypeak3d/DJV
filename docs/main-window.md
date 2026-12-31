@@ -39,7 +39,8 @@ Each part can be shown or hidden from the **Window** menu:
 **Window > Tools Tool Bar**, **Window > Tab Bar**, **Window > Timeline**,
 **Window > Bottom Tool Bar**, **Window > Status Tool Bar**, and
 **Window > Tools** for the tools panel. Hiding parts leaves more room for the
-view, and the choice is kept between runs.
+view, and the choice is kept between runs. A right click anywhere in the window
+shows the same list.
 
 **Window > Resize** sets the window to one of a few common sizes.
 

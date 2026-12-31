@@ -52,6 +52,8 @@ Changes:
   cursor over a stroke (#991).
 * The drawing tools are on the View tool bar with the mouse tools, and the
   button shows the tool that is on (#991).
+* A right click anywhere in the main window shows the same menu, of all the
+  window's parts.
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse
   no longer zooms or pans the secondary window (#767).
