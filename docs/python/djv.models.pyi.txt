@@ -2696,7 +2696,6 @@ class ExportSettings:
     def __ne__(self, arg: ExportSettings, /) -> bool: ...
 
 class FileBrowserSettings:
-    """File browser settings."""
     def __init__(self) -> None: ...
 
     @property
@@ -2718,6 +2717,16 @@ class FileBrowserSettings:
 
     @path.setter
     def path(self, arg: str, /) -> None: ...
+
+    @property
+    def dirs(self) -> dict[str, str]:
+        """The directory a file was last chosen from for each purpose the file
+        browser is opened for (media, a LUT, a review), so that each opens
+        where it was last used. Kept the same way as the path.
+        """
+
+    @dirs.setter
+    def dirs(self, arg: Mapping[str, str], /) -> None: ...
 
     @property
     def options(self) -> feather_tk._feather_tk.FileBrowserOptions:

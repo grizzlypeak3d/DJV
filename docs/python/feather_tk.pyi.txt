@@ -8357,11 +8357,23 @@ class FileBrowserOpenOptions:
     @property
     def path(self) -> pathlib.Path:
         """The directory to open at. Empty stays wherever the browser was last
-        left.
+        left, or where one with the same purpose was.
         """
 
     @path.setter
     def path(self, arg: str | os.PathLike, /) -> None: ...
+
+    @property
+    def purpose(self) -> str:
+        """What the browser is opened for ("Media", "LUT"), to remember the
+        directory by: with no path given, the browser opens in the directory a
+        file was last chosen from for the same purpose, rather than wherever
+        any browser was last left. Empty remembers nothing of its own. See
+        FileBrowserSystem::getDirs().
+        """
+
+    @purpose.setter
+    def purpose(self, arg: str, /) -> None: ...
 
     @property
     def mode(self) -> FileBrowserMode:
@@ -8700,6 +8712,15 @@ class FileBrowserSystem(ISystem):
     @recentDirsModel.setter
     def recentDirsModel(self, arg: RecentFilesModel, /) -> None: ...
 
+    @property
+    def dirs(self) -> dict[str, pathlib.Path]:
+        """Get the directory a file was last chosen from for each purpose; see
+        FileBrowserOpenOptions::purpose.
+        """
+
+    @dirs.setter
+    def dirs(self, arg: Mapping[str, str | os.PathLike], /) -> None: ...
+
 def to_json(arg: FileBrowserOptions, /) -> str:
     """Serialize a path.
 
@@ -8850,6 +8871,13 @@ class FileEdit(IContainer):
 
     @path.setter
     def path(self, arg: str, /) -> None: ...
+
+    @property
+    def purpose(self) -> str:
+        """Get what the browser is opened for."""
+
+    @purpose.setter
+    def purpose(self, arg: str, /) -> None: ...
 
     def setCallback(self, arg: Callable[[Path], None], /) -> None:
         """Set the callback."""

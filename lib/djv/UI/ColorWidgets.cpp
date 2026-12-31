@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/UI/ColorWidgets.h>
+#include <djv/Models/SettingsModel.h>
 
 #include <djv/UI/FolderAccess.h>
 #include <djv/UI/Tooltips.h>
@@ -65,6 +66,7 @@ namespace djv
             {
                 ftk::FileBrowserOpenOptions options;
                 options.title = "Open LUT";
+                options.purpose = models::fileBrowserPurpose::lut;
                 const std::string& fileName = colorModel->getLUTOptions().fileName;
                 if (!fileName.empty())
                 {
@@ -149,6 +151,7 @@ namespace djv
             ftk::setScreenshotTag(p.configComboBox, "Color.OCIO.Config");
 
             p.fileEdit = ftk::FileEdit::create(context);
+            p.fileEdit->setPurpose(models::fileBrowserPurpose::ocio);
             ftk::setScreenshotTag(p.fileEdit, "Color.OCIO.File");
 
             p.layout = ftk::FormLayout::create(context);

@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/App/AppPrivate.h>
+#include <djv/Models/SettingsModel.h>
 #include <tlRender/UI/TimelineWidget.h>
 #include <djv/App/MainWindow.h>
 #include <djv/UI/DetectCutsDialog.h>
@@ -439,6 +440,7 @@ namespace djv
             ftk::FileBrowserOpenOptions options;
             options.title = title;
             options.path = startPath;
+            options.purpose = models::fileBrowserPurpose::review;
             options.mode = mode;
             if (ftk::FileBrowserMode::Save == mode)
             {
@@ -704,6 +706,7 @@ namespace djv
             auto fileBrowserSystem = _context->getSystem<ftk::FileBrowserSystem>();
             ftk::FileBrowserOpenOptions options;
             options.title = "Import";
+            options.purpose = models::fileBrowserPurpose::review;
             options.mode = ftk::FileBrowserMode::Open;
             options.extensions = { ".otio", ".otioz" };
             options.extensionsLabel = "Timeline";
@@ -723,6 +726,7 @@ namespace djv
             auto fileBrowserSystem = _context->getSystem<ftk::FileBrowserSystem>();
             ftk::FileBrowserOpenOptions options;
             options.title = "Export";
+            options.purpose = models::fileBrowserPurpose::review;
             options.mode = ftk::FileBrowserMode::Save;
             options.path = p.reviewPath.empty() ?
                 std::filesystem::path() : p.reviewPath.parent_path();

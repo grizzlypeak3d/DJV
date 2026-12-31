@@ -48,6 +48,10 @@ djv render.#.exr -frameRange 1-100 -frameStep 10
 The native file browser is enabled by default on Windows and macOS. To use DJV's
 built-in file browser instead, change the option in the **Settings** tool.
 
+The file browser opens in the folder a file was last chosen from for the same
+purpose: media, audio, playlists, reviews, LUTs, OpenColorIO configurations, and
+the export folder each have their own, kept between runs.
+
 ### The built-in file browser
 
 The built-in file browser has a panel on the left for navigation and a file list

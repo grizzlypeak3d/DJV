@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/UI/ExportWidget.h>
+#include <djv/Models/SettingsModel.h>
 
 #include <djv/UI/Tooltips.h>
 
@@ -122,6 +123,7 @@ namespace djv
             p.viewportModel = viewportModel;
 
             p.dirEdit = ftk::FileEdit::create(context, ftk::FileBrowserMode::Dir);
+            p.dirEdit->setPurpose(models::fileBrowserPurpose::exportDir);
             ftk::setScreenshotTag(p.dirEdit, "Export.Dir");
 
             p.renderSizeComboBox = ftk::ComboBox::create(context, models::getExportRenderSizeLabels());

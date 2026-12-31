@@ -48,6 +48,8 @@ Changes:
   Backspace, and Delete (Option on macOS). A double click selects a word and
   a triple click the line (#935).
 * Compare > Tile shows all of the open files when it is turned on (#997).
+* The file browser opens in the folder last used for the same kind of file,
+  so choosing a LUT no longer changes where media is opened from (#694).
 * The command line takes an image sequence named with a printf frame number
   ("render.%04d.exr"), "-noSequences" opens a frame as the single image it
   is, and "-frameStep" opens every so many frames of a sequence (#607).

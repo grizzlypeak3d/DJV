@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/UI/SeparateAudioDialog.h>
+#include <djv/Models/SettingsModel.h>
 
 #include <ftk/UI/Divider.h>
 #include <ftk/UI/FileEdit.h>
@@ -42,8 +43,10 @@ namespace djv
             _setMousePressEnabled(true);
 
             p.videoFileEdit = ftk::FileEdit::create(context);
+            p.videoFileEdit->setPurpose(models::fileBrowserPurpose::media);
 
             p.audioFileEdit = ftk::FileEdit::create(context);
+            p.audioFileEdit->setPurpose(models::fileBrowserPurpose::audio);
             // The dialog is as wide as they ask for.
             for (const auto& edit : { p.videoFileEdit, p.audioFileEdit })
             {

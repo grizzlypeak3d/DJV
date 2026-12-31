@@ -78,6 +78,7 @@ namespace djv
                 .def(nb::init())
                 .def_rw("nativeFileDialog", &FileBrowserSettings::nativeFileDialog)
                 .def_rw("path", &FileBrowserSettings::path)
+                .def_rw("dirs", &FileBrowserSettings::dirs)
                 .def_rw("options", &FileBrowserSettings::options)
                 .def_rw("ext", &FileBrowserSettings::ext)
                 .def(nanobind::self == nanobind::self)

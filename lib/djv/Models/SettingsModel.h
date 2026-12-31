@@ -192,6 +192,20 @@ namespace djv
             const std::string& fileName);
 
         //! File browser settings.
+        //! What the file browser is opened for, which is what it remembers
+        //! its directory by: see FileBrowserSettings::dirs.
+        namespace fileBrowserPurpose
+        {
+            constexpr const char* media = "Media";
+            constexpr const char* audio = "Audio";
+            constexpr const char* playlist = "Playlist";
+            constexpr const char* review = "Review";
+            constexpr const char* lut = "LUT";
+            constexpr const char* ocio = "OCIO";
+            constexpr const char* exportDir = "Export";
+            constexpr const char* program = "Program";
+        }
+
         struct DJV_MODELS_API_TYPE FileBrowserSettings
         {
             //! Whether files are chosen with the platform's own file dialog
@@ -208,6 +222,11 @@ namespace djv
             //! settings are saved, so setting it does not move the file
             //! browser.
             std::string path;
+            //! The directory a file was last chosen from for each purpose
+            //! the file browser is opened for (media, a LUT, a review), so
+            //! that each opens where it was last used. Kept the same way as
+            //! the path.
+            std::map<std::string, std::string> dirs;
             //! The built-in file browser's options, kept the same way as the
             //! path.
             ftk::FileBrowserOptions options;

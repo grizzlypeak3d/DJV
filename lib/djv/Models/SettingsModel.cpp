@@ -334,6 +334,14 @@ namespace djv
             {
                 fileBrowserSystem->getModel()->setPath(fileBrowserPath);
             }
+            // The file browser itself leaves out one that has gone, when
+            // it comes to open there.
+            std::map<std::string, std::filesystem::path> fileBrowserDirs;
+            for (const auto& i : fileBrowser.dirs)
+            {
+                fileBrowserDirs[i.first] = ftk::toFileSystem(i.second);
+            }
+            fileBrowserSystem->setDirs(fileBrowserDirs);
             fileBrowserSystem->getModel()->setOptions(fileBrowser.options);
             fileBrowserSystem->getModel()->setExt(fileBrowser.ext);
 
@@ -493,6 +501,11 @@ namespace djv
             auto context = p.context.lock();
             auto fileBrowserSystem = context->getSystem<ftk::FileBrowserSystem>();
             fileBrowser.path = ftk::fromFileSystem(fileBrowserSystem->getModel()->getPath());
+            fileBrowser.dirs.clear();
+            for (const auto& i : fileBrowserSystem->getDirs())
+            {
+                fileBrowser.dirs[i.first] = ftk::fromFileSystem(i.second);
+            }
             fileBrowser.options = fileBrowserSystem->getModel()->getOptions();
             fileBrowser.ext = fileBrowserSystem->getModel()->getExt();
             // Changed from inside the browser, like the path above it.
@@ -1179,6 +1192,7 @@ namespace djv
             json["Pinned"] = value.pinned;
             json["WindowSize"] = value.windowSize;
             json["Path"] = value.path;
+            json["Dirs"] = value.dirs;
             json["Options"] = value.options;
             json["Ext"] = value.ext;
         }
@@ -1403,6 +1417,10 @@ namespace djv
                 i->get_to(value.windowSize);
             }
             json.at("Path").get_to(value.path);
+            if (const auto i = json.find("Dirs"); i != json.end())
+            {
+                i->get_to(value.dirs);
+            }
             json.at("Options").get_to(value.options);
             json.at("Ext").get_to(value.ext);
         }

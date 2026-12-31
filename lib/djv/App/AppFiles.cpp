@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/App/AppPrivate.h>
+#include <djv/Models/SettingsModel.h>
 #include <djv/App/MainWindow.h>
 #include <djv/Models/AudioModel.h>
 #include <djv/Models/ExportRender.h>
@@ -74,6 +75,7 @@ namespace djv
             ftk::FileBrowserOpenOptions options;
             options.multiple = true;
             options.path = path;
+            options.purpose = models::fileBrowserPurpose::media;
             options.builtIn = builtIn;
             auto fileBrowserSystem = _context->getSystem<ftk::FileBrowserSystem>();
             fileBrowserSystem->open(
@@ -180,6 +182,7 @@ namespace djv
             FTK_P();
             ftk::FileBrowserOpenOptions options;
             options.title = "Open Playlist";
+            options.purpose = models::fileBrowserPurpose::playlist;
             options.extensions.push_back(".otio");
             options.extensionsLabel = "Playlists";
             auto fileBrowserSystem = _context->getSystem<ftk::FileBrowserSystem>();
@@ -249,6 +252,7 @@ namespace djv
             FTK_P();
             ftk::FileBrowserOpenOptions options;
             options.title = "Save Playlist";
+            options.purpose = models::fileBrowserPurpose::playlist;
             options.mode = ftk::FileBrowserMode::Save;
             options.fileName = "playlist.otio";
             options.extensions.push_back(".otio");

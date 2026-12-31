@@ -2,6 +2,7 @@
 // Copyright Contributors to the DJV project.
 
 #include <djv/UI/SettingsWidgets.h>
+#include <djv/Models/SettingsModel.h>
 
 #include <djv/UI/Tooltips.h>
 
@@ -1425,11 +1426,13 @@ namespace djv
             ftk::setScreenshotTag(p.threadsEdit, "FFmpeg.Threads");
 
             p.ffmpegEdit = ftk::FileEdit::create(context);
+            p.ffmpegEdit->setPurpose(models::fileBrowserPurpose::program);
             p.ffmpegEdit->setTooltip(
                 tooltip("Settings/FFmpegCommand"));
             ftk::setScreenshotTag(p.ffmpegEdit, "FFmpeg.FFmpegPath");
 
             p.ffprobeEdit = ftk::FileEdit::create(context);
+            p.ffprobeEdit->setPurpose(models::fileBrowserPurpose::program);
             p.ffprobeEdit->setTooltip(
                 tooltip("Settings/FFprobeCommand"));
             ftk::setScreenshotTag(p.ffprobeEdit, "FFmpeg.FFprobePath");
