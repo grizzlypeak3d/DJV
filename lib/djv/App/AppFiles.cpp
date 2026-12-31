@@ -336,8 +336,11 @@ namespace djv
             }
             // Gathering a directory's frames into sequences and taking one
             // frame to name its sequence are the same thing said twice; a
-            // stated range has already said what it wants.
-            dirListOptions.seq = gatherSeq && !frames.has_value();
+            // stated range has already said what it wants. A name with a
+            // frame number wildcard is a sequence whatever was asked.
+            dirListOptions.seq =
+                (gatherSeq || path.hasSeqWildcard()) &&
+                !frames.has_value();
             const std::optional<ftk::RangeI64> inputFrames = path.getFrames();
             bool first = true;
             std::vector<std::shared_ptr<models::FilesModelItem> > items;
@@ -754,6 +757,11 @@ namespace djv
                 ftk::PathOptions pathOptions;
                 pathOptions.seqMaxDigits = p.settingsModel->getImageSeq().maxDigits;
 
+                // A numbered image is opened as the sequence it is a frame
+                // of, unless that is turned off. A name with a wildcard is
+                // a sequence either way; see _openItems().
+                const bool gatherSeq = !p.cmdLine.noSequences->found();
+
                 // A review (".djvr") describes an entire session; open it and
                 // ignore any other inputs.
                 {
@@ -768,14 +776,18 @@ namespace djv
 
                 if (p.cmdLine.compareFileName->found())
                 {
-                    ftk::Path path(p.cmdLine.compareFileName->getValue());
+                    ftk::Path path(models::seqWildcard(p.cmdLine.compareFileName->getValue()));
                     if (path.hasSeqWildcard())
                     {
                         path = ftk::expandSeq(path, pathOptions);
                     }
                     {
                         Private::OpeningInputs opening(p.openingInputs);
-                        open(path);
+                        open(
+                            path,
+                            ftk::Path(),
+                            std::optional<ftk::RangeI64>(),
+                            gatherSeq);
                     }
                     tl::CompareOptions options;
                     if (p.cmdLine.compare->found())
@@ -809,7 +821,7 @@ namespace djv
                 std::vector<ftk::Path> paths;
                 for (const auto& input : p.cmdLine.inputs->getList())
                 {
-                    ftk::Path path(input);
+                    ftk::Path path(models::seqWildcard(input));
                     if (path.hasSeqWildcard())
                     {
                         path = ftk::expandSeq(path, pathOptions);
@@ -824,7 +836,7 @@ namespace djv
                 const size_t filesBefore = p.filesModel->getFiles().size();
                 {
                     Private::OpeningInputs opening(p.openingInputs);
-                    open(paths, ftk::Path(audioFileName), frameRange);
+                    open(paths, ftk::Path(audioFileName), frameRange, gatherSeq);
                 }
                 if (p.cmdLine.mediaReference->found())
                 {

@@ -271,6 +271,13 @@ namespace djv
                 "open: 1 opens the directory alone.",
                 "Directories",
                 1);
+            p.cmdLine.noSequences = ftk::CmdLineFlag::create(
+                { "-noSequences" },
+                "Open each file on the command line as the one file it is, "
+                "where a numbered image is otherwise opened as the image "
+                "sequence it is a frame of. A name with a frame number "
+                "wildcard (\"#\" or \"%04d\") is still a sequence.",
+                "Directories");
             p.cmdLine.speed = ftk::CmdLineOption<double>::create(
                 { "-speed" },
                 "Playback speed.",
@@ -460,6 +467,7 @@ namespace djv
                 p.cmdLine.outPoint,
                 p.cmdLine.dirFilter,
                 p.cmdLine.dirDepth,
+                p.cmdLine.noSequences,
                 p.cmdLine.cacheVideoGB,
                 p.cmdLine.cacheAudioGB,
 #if defined(TLRENDER_FFMPEG_PLUGIN)

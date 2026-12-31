@@ -131,11 +131,15 @@ One or more files, directories, or timelines can be given on the command line:
 djv render.mov
 ```
 
-Image sequences can be opened by specifying the first frame or using the "#"
-wildcard (see [File formats](formats.html#partial-image-sequences)):
+Image sequences can be opened by naming one of the frames, or with a wildcard
+for the frame number, "#" or "%04d" (see
+[File formats](formats.html#partial-image-sequences)); **-noSequences** opens a
+frame as the single image it is:
 
 ```
 djv render.#.exr
+djv render.%04d.exr
+djv render.0001.exr -noSequences
 ```
 
 The tour that is shown on the first run is automatically hidden when

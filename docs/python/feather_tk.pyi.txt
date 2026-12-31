@@ -3554,7 +3554,9 @@ class Path:
 
     @property
     def hasSeqWildcard(self) -> bool:
-        """Get whether this has a sequence wildcard ('#')."""
+        """Get whether this has a sequence wildcard: a '#', or a run of them
+        that gives the padding ("render.####.exr").
+        """
 
     @property
     def hasDir(self) -> bool:

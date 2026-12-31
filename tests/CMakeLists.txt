@@ -129,6 +129,20 @@ if(NOT DJV_TESTS_NO_GL)
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
     set_tests_properties(djv-cmdline-times PROPERTIES
         ENVIRONMENT_MODIFICATION "${DJV_CAPTURE_ENV}")
+
+    # An image sequence on the command line: a "#" or a printf frame
+    # number, one frame naming its sequence, and one frame alone
+    # (cmdline/sequences.cmake).
+    add_test(
+        NAME djv-cmdline-sequences
+        COMMAND ${CMAKE_COMMAND}
+            -DPROGRAM=$<TARGET_FILE:djv>
+            -DDIR=etc/SampleData
+            -DOUTPUT=${DJV_CAPTURE_OUTPUT}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmdline/sequences.cmake
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    set_tests_properties(djv-cmdline-sequences PROPERTIES
+        ENVIRONMENT_MODIFICATION "${DJV_CAPTURE_ENV}")
 endif()
 
 if(DJV_PYTHON)

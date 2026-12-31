@@ -30,11 +30,16 @@ The **File** menu items:
 - **File > Export Still** (<kbd>Ctrl/Cmd+Shift+S</kbd>); see
   [Export Still](export.html#still)
 
-Image sequences can be opened from the command line by either specifying the
-first frame or using the "#" wildcard. For example:
+Image sequences can be opened from the command line by naming one of the
+frames, or with a wildcard for the frame number: "#", a run of "#" that gives
+the padding, or the "%04d" form. **-noSequences** opens a frame as the single
+image it is. For example:
 
 ```
 djv render.#.exr
+djv render.####.exr
+djv render.%04d.exr
+djv render.0001.exr -noSequences
 ```
 
 The native file browser is enabled by default on Windows and macOS. To use DJV's

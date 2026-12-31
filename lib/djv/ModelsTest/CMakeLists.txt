@@ -11,6 +11,7 @@ set(HEADERS
     InfoTest.h
     ModelsTestUtil.h
     MarkersModelTest.h
+    ParseTest.h
     PlaylistTest.h
     RecentFilesModelTest.h
     ReviewTest.h
@@ -37,6 +38,7 @@ set(SOURCE
     HUDTest.cpp
     InfoTest.cpp
     MarkersModelTest.cpp
+    ParseTest.cpp
     PlaylistTest.cpp
     RecentFilesModelTest.cpp
     ReviewTest.cpp

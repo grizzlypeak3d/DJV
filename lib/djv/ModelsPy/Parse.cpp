@@ -30,6 +30,7 @@ namespace djv
             using namespace models;
 
             m.def("parseFrameRange", &parseFrameRange, nb::arg("value"));
+            m.def("seqWildcard", &seqWildcard, nb::arg("value"));
             m.def(
                 "parseTime",
                 &parseTime,
