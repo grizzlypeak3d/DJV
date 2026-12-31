@@ -96,10 +96,11 @@ Tools/Export - Toggle the Export tool; e.g., { "value": true }.
 <h2 id="command-line-basics">Command line basics</h2>
 <p>One or more files, directories, or timelines can be given on the command line:</p>
 <pre><code>djv render.mov</code></pre>
-<p>Image sequences can be opened by naming one of the frames, or with a wildcard for the frame number, "#" or "%04d" (see <a href="formats.html#partial-image-sequences">File formats</a>); <strong>-noSequences</strong> opens a frame as the single image it is:</p>
+<p>Image sequences can be opened by naming one of the frames, or with a wildcard for the frame number, "#" or "%04d" (see <a href="formats.html#partial-image-sequences">File formats</a>); <strong>-noSequences</strong> opens a frame as the single image it is, and <strong>-frameStep</strong> opens every so many frames of a sequence:</p>
 <pre><code>djv render.#.exr
 djv render.%04d.exr
-djv render.0001.exr -noSequences</code></pre>
+djv render.0001.exr -noSequences
+djv render.#.exr -frameStep 10</code></pre>
 <p>The tour that is shown on the first run is automatically hidden when <strong>-command</strong> is used, and stays available for the next interactive run. The <strong>-hideSetup</strong> option hides it for other automated runs.</p>
 <p>The <a href="command-line.html">Command line</a> page lists every option, as <strong>-h</strong> prints them, including playback, comparison, color, and window options.</p>
 <h2 id="debugging">Debugging and introspection</h2>

@@ -134,12 +134,14 @@ djv render.mov
 Image sequences can be opened by naming one of the frames, or with a wildcard
 for the frame number, "#" or "%04d" (see
 [File formats](formats.html#partial-image-sequences)); **-noSequences** opens a
-frame as the single image it is:
+frame as the single image it is, and **-frameStep** opens every so many frames
+of a sequence:
 
 ```
 djv render.#.exr
 djv render.%04d.exr
 djv render.0001.exr -noSequences
+djv render.#.exr -frameStep 10
 ```
 
 The tour that is shown on the first run is automatically hidden when

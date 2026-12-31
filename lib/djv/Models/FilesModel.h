@@ -84,6 +84,11 @@ namespace djv
             //! since last time are picked up.
             bool                     framesStated = false;
 
+            //! The step an image sequence is read with: of ten, every tenth
+            //! frame from its first is the sequence's and the frames between
+            //! are left out, as missing frames are. One reads them all.
+            int                      frameStep = 1;
+
             //! Whether the frames on the path were just listed from disk,
             //! as the item was made: the first timeline takes them as they
             //! are rather than listing the directory a second time, which on

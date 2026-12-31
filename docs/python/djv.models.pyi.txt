@@ -1191,6 +1191,16 @@ class FilesModelItem:
     def framesStated(self, arg: bool, /) -> None: ...
 
     @property
+    def frameStep(self) -> int:
+        """The step an image sequence is read with: of ten, every tenth frame
+        from its first is the sequence's and the frames between are left out,
+        as missing frames are. One reads them all.
+        """
+
+    @frameStep.setter
+    def frameStep(self, arg: int, /) -> None: ...
+
+    @property
     def newFile(self) -> bool:
         """Whether the file has just been opened and not yet been the current
         file. Playback starts on a new file when the playback settings say so.

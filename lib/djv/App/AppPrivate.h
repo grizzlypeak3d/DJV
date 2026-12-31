@@ -70,6 +70,7 @@ namespace djv
             std::shared_ptr<ftk::CmdLineOption<std::string> > dirFilter;
             std::shared_ptr<ftk::CmdLineOption<int> > dirDepth;
             std::shared_ptr<ftk::CmdLineFlag> noSequences;
+            std::shared_ptr<ftk::CmdLineOption<int> > frameStep;
             std::shared_ptr<ftk::CmdLineOption<double> > speed;
             std::shared_ptr<ftk::CmdLineOption<tl::Playback> > playback;
             std::shared_ptr<ftk::CmdLineOption<tl::Loop> > loop;

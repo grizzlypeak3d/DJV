@@ -533,10 +533,19 @@ namespace djv
                 [this](const models::ImageSeqSettings& value)
                 {
                     FTK_P();
+                    // And a sequence read with a frame step is built from
+                    // the frames it keeps unless the policy fills in the
+                    // rest, so any change of policy opens it again.
+                    bool step = false;
+                    for (const auto& file : p.filesModel->getFiles())
+                    {
+                        step |= file->frameStep > 1;
+                    }
                     const bool reopen =
                         value.io.missingFrames != p.missingFrames &&
                         (tl::isStructural(value.io.missingFrames) ||
-                            tl::isStructural(p.missingFrames));
+                            tl::isStructural(p.missingFrames) ||
+                            step);
                     p.missingFrames = value.io.missingFrames;
                     if (reopen)
                     {

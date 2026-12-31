@@ -131,8 +131,8 @@ if(NOT DJV_TESTS_NO_GL)
         ENVIRONMENT_MODIFICATION "${DJV_CAPTURE_ENV}")
 
     # An image sequence on the command line: a "#" or a printf frame
-    # number, one frame naming its sequence, and one frame alone
-    # (cmdline/sequences.cmake).
+    # number, one frame naming its sequence, one frame alone, and a
+    # frame step (cmdline/sequences.cmake).
     add_test(
         NAME djv-cmdline-sequences
         COMMAND ${CMAKE_COMMAND}

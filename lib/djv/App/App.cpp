@@ -253,6 +253,16 @@ namespace djv
                 "following the missing frames setting. Applies to the first "
                 "file opened.",
                 "Playback");
+            p.cmdLine.frameStep = ftk::CmdLineOption<int>::create(
+                { "-frameStep", "-fs" },
+                "Frame step of the image sequences on the command line "
+                "(e.g., 10): every tenth frame of each is opened, counted "
+                "from its first, and the frames between are not read. They "
+                "are left out, so the frames that are opened play one after "
+                "the other, unless the missing frames setting holds a frame, "
+                "shows black, or leaves a gap in their place.",
+                "Playback",
+                1);
             p.cmdLine.mediaReference = ftk::CmdLineOption<std::string>::create(
                 { "-mediaReference", "-mr" },
                 "Media reference to open OTIO timelines with, for clips that "
@@ -462,6 +472,7 @@ namespace djv
                 p.cmdLine.timeUnits,
                 p.cmdLine.seek,
                 p.cmdLine.frameRange,
+                p.cmdLine.frameStep,
                 p.cmdLine.mediaReference,
                 p.cmdLine.inPoint,
                 p.cmdLine.outPoint,

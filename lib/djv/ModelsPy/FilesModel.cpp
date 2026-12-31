@@ -50,6 +50,7 @@ namespace djv
                 .def_rw("inOutRange", &FilesModelItem::inOutRange)
                 .def_rw("timeRange", &FilesModelItem::timeRange)
                 .def_rw("framesStated", &FilesModelItem::framesStated)
+                .def_rw("frameStep", &FilesModelItem::frameStep)
                 .def_rw("newFile", &FilesModelItem::newFile);
 
             ftk::python::observable<std::shared_ptr<FilesModelItem> >(m, "FilesModelItem");

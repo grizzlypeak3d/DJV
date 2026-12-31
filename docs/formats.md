@@ -77,6 +77,15 @@ A render in progress picks up new frames as they are written, except with
 **Skip** and **Gaps**, which only see the frames that were there when the file
 was opened; reopen the file to see the new ones.
 
+### Frame step
+
+The **-frameStep** command line option opens every so many frames of the image
+sequences it is given, counted from the first frame of each, and does not read
+the frames between; with a step of 10, frames 1, 11, 21 and so on. Those frames
+are left out as missing frames are: under **Hold**, **Black**, and **Gaps** the
+frames that are opened keep their times, and otherwise they play one after the
+other, as under **Skip**.
+
 ### Frame numbers
 
 Under **Skip** the sequence is shorter than the range it covers, so counting

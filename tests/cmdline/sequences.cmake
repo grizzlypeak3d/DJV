@@ -37,3 +37,7 @@ check("frame" 0 10 "${DIR}/Counter.3.png")
 check("frame alone" 3 1 "${DIR}/Counter.3.png" -noSequences)
 # A wildcard is a sequence either way.
 check("printf, no sequences" 0 10 "${DIR}/Counter.%d.png" -noSequences)
+# Every third frame: 0, 3, 6 and 9, one after the other.
+check("step" 0 4 "${DIR}/Counter.#.png" -frameStep 3)
+# And of the range asked for: 2, 5 and 8 of frames 2 to 9.
+check("step of a range" 2 3 "${DIR}/Counter.#.png" -frameStep 3 -frameRange 2-9)

@@ -33,13 +33,16 @@ The **File** menu items:
 Image sequences can be opened from the command line by naming one of the
 frames, or with a wildcard for the frame number: "#", a run of "#" that gives
 the padding, or the "%04d" form. **-noSequences** opens a frame as the single
-image it is. For example:
+image it is. **-frameRange** gives the frames the sequence covers, and
+**-frameStep** opens every so many of them; see
+[Partial image sequences](formats.html#partial-image-sequences). For example:
 
 ```
 djv render.#.exr
 djv render.####.exr
 djv render.%04d.exr
 djv render.0001.exr -noSequences
+djv render.#.exr -frameRange 1-100 -frameStep 10
 ```
 
 The native file browser is enabled by default on Windows and macOS. To use DJV's

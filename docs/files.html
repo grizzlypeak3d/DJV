@@ -57,11 +57,12 @@
 <pre><code>djv shots -dirFilter "*latest*" -dirDepth 3</code></pre>
 <p>The <strong>File</strong> menu items:</p>
 <ul><li><strong>File &gt; Open</strong> (<kbd>Ctrl/Cmd+O</kbd>) and <strong>File &gt; Open With Audio</strong> (<kbd>Ctrl/Cmd+Shift+O</kbd>), which pairs an audio file with the one opened</li><li><strong>File &gt; Recent Files</strong> (<kbd>Ctrl/Cmd+Shift+R</kbd>); see <a href="#recent-files">Recent files</a></li><li><strong>File &gt; Reload</strong> (<kbd>Ctrl/Cmd+R</kbd>) reads the current file again from disk, for a render that has been written over</li><li><strong>File &gt; Close</strong> (<kbd>Ctrl/Cmd+E</kbd>) and <strong>File &gt; Close All</strong> (<kbd>Ctrl/Cmd+Shift+E</kbd>)</li><li><strong>File &gt; Export Still</strong> (<kbd>Ctrl/Cmd+Shift+S</kbd>); see <a href="export.html#still">Export Still</a></li></ul>
-<p>Image sequences can be opened from the command line by naming one of the frames, or with a wildcard for the frame number: "#", a run of "#" that gives the padding, or the "%04d" form. <strong>-noSequences</strong> opens a frame as the single image it is. For example:</p>
+<p>Image sequences can be opened from the command line by naming one of the frames, or with a wildcard for the frame number: "#", a run of "#" that gives the padding, or the "%04d" form. <strong>-noSequences</strong> opens a frame as the single image it is. <strong>-frameRange</strong> gives the frames the sequence covers, and <strong>-frameStep</strong> opens every so many of them; see <a href="formats.html#partial-image-sequences">Partial image sequences</a>. For example:</p>
 <pre><code>djv render.#.exr
 djv render.####.exr
 djv render.%04d.exr
-djv render.0001.exr -noSequences</code></pre>
+djv render.0001.exr -noSequences
+djv render.#.exr -frameRange 1-100 -frameStep 10</code></pre>
 <p>The native file browser is enabled by default on Windows and macOS. To use DJV's built-in file browser instead, change the option in the <strong>Settings</strong> tool.</p>
 <h3 id="the-built-in-file-browser">The built-in file browser</h3>
 <p>The built-in file browser has a panel on the left for navigation and a file list on the right:</p>

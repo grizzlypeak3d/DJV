@@ -384,6 +384,10 @@ namespace djv
                     dirListOptions.seq &&
                     !frames.has_value() &&
                     i.isSeq();
+                if (p.openingInputs && p.cmdLine.frameStep->found())
+                {
+                    item->frameStep = std::max(1, p.cmdLine.frameStep->getValue());
+                }
                 first = false;
                 item->audioPath = audioPath;
                 items.push_back(item);
@@ -1021,6 +1025,11 @@ namespace djv
                 options.ioOptions = p.settingsModel->getIOOptions();
                 options.pathOptions.seqMaxDigits = imageSeq.maxDigits;
                 options.readThreadCount = imageSeq.readThreadCount;
+                if (item->frameStep > 1)
+                {
+                    options.ioOptions["SeqIO/Step"] =
+                        ftk::Format("{0}").arg(item->frameStep);
+                }
 
                 // A range that was asked for is used as it is. One that was
                 // not is looked for on disk again here, so that reopening
