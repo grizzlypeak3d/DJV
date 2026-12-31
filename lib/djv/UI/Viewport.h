@@ -191,7 +191,7 @@ namespace djv
             //! source the position is on.
             std::optional<size_t> _selectStrokeAt(const SourceHit&);
             //! The stroke the pointer is over with the select tool, which is
-            //! drawn highlighted.
+            //! drawn with a faint frame.
             void _selectHoverUpdate();
             void _selectMove(const ftk::V2I& widgetPos, int modifiers);
             void _selectRelease(bool cancel);
@@ -201,7 +201,7 @@ namespace djv
             //! Apply a change of color or size to the selected stroke.
             void _selectionUpdate(const std::function<void(models::ReviewStroke&)>&);
 
-            //! Draw the highlight of the stroke the pointer is over.
+            //! Draw the frame of the stroke the pointer is over.
             void _drawHover(
                 const ftk::DrawEvent&,
                 int index,

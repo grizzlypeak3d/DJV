@@ -49,7 +49,7 @@ Changes:
   a triple click the line (#935).
 * Compare > Tile shows all of the open files when it is turned on (#997).
 * The cursor is a hand while the Review select tool is active, and the
-  stroke under it is faintly lit (#991).
+  stroke under it has a faint frame (#991).
 * The drawing tools are on the View tool bar with the mouse tools, and the
   button shows the tool that is on (#991). Closing the Review tool no longer
   turns drawing off.

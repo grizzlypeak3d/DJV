@@ -140,13 +140,9 @@ namespace djv
     
         namespace
         {
-            //! The hover's light and dark, for each of the copies that make
-            //! it, and how far out they go, in pixels at a display scale of
-            //! one.
-            const float hoverLight = .05F;
-            const float hoverDark = .02F;
-            const float hoverLightSize = 3.F;
-            const float hoverDarkSize = 4.5F;
+            //! How strong the frame of the stroke under the pointer is,
+            //! beside the frame of the selected one.
+            const float hoverAlpha = .4F;
 
             //! What a stroke covers on the screen, with a little room.
             ftk::Box2F coverBox(
@@ -214,11 +210,12 @@ namespace djv
                 const std::shared_ptr<ftk::FontSystem>& fontSystem,
                 const models::ReviewStroke& stroke,
                 const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
-                float scale)
+                float scale,
+                float alpha = 1.F)
             {
                 const ftk::Box2F box = coverBox(fontSystem, stroke, toScreen, scale);
-                const ftk::Color4F color(1.F, 1.F, 1.F, .85F);
-                const ftk::Color4F shadow(0.F, 0.F, 0.F, .5F);
+                const ftk::Color4F color(1.F, 1.F, 1.F, .85F * alpha);
+                const ftk::Color4F shadow(0.F, 0.F, 0.F, .5F * alpha);
                 for (int pass = 0; pass < 2; ++pass)
                 {
                     const float t = pass ? 1.F : 3.F;
@@ -264,54 +261,13 @@ namespace djv
             const std::shared_ptr<ftk::FontSystem>& fontSystem,
             const models::ReviewStroke& stroke,
             const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
-            float scale,
-            float displayScale)
+            float scale)
         {
             if (stroke.points.empty())
             {
                 return;
             }
-            // As faint as the hover of a button: a little light around the
-            // stroke, strongest beside it, with a trace of dark further out
-            // for a picture that is light itself.
-            const ftk::Color4F light(1.F, 1.F, 1.F, hoverLight);
-            const ftk::Color4F dark(0.F, 0.F, 0.F, hoverDark);
-            if (models::ReviewStrokeKind::Text == stroke.kind)
-            {
-                // Text is a block: a plate over what it covers.
-                const ftk::Box2F box = coverBox(fontSystem, stroke, toScreen, scale);
-                const float e = displayScale;
-                render->drawRect(
-                    ftk::Box2F(box.min.x - e, box.min.y - e, box.w() + e * 2.F, box.h() + e * 2.F),
-                    ftk::Color4F(0.F, 0.F, 0.F, hoverDark * 3.F));
-                render->drawRect(box, ftk::Color4F(1.F, 1.F, 1.F, hoverLight * 3.F));
-                return;
-            }
-            // The stroke again, moved a little each way around where it
-            // is. Drawn wider instead, an arrow's head grew with the width.
-            const auto around = [&](float distance, const ftk::Color4F& color)
-            {
-                models::ReviewStroke copy = stroke;
-                copy.color = color;
-                const int count = 16;
-                for (int i = 0; i < count; ++i)
-                {
-                    const float a = i * 6.2831853F / count;
-                    const ftk::V2F offset(std::cos(a) * distance, std::sin(a) * distance);
-                    drawStroke(
-                        render,
-                        fontSystem,
-                        copy,
-                        [&toScreen, &offset](const ftk::V2F& point)
-                        {
-                            const ftk::V2F out = toScreen(point);
-                            return ftk::V2F(out.x + offset.x, out.y + offset.y);
-                        },
-                        scale);
-                }
-            };
-            around(hoverDarkSize * displayScale, dark);
-            around(hoverLightSize * displayScale, light);
+            drawFrame(render, fontSystem, stroke, toScreen, scale, hoverAlpha);
         }
     }
 }

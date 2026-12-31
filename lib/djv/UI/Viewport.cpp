@@ -340,8 +340,8 @@ namespace djv
             //! or none while the whole stroke moves.
             int handle = -1;
             //! The stroke the pointer is over with the select tool, which
-            //! is drawn highlighted; none over the selected stroke, which
-            //! has its frame.
+            //! is drawn with a faint frame; none over the selected stroke,
+            //! which has its own.
             std::optional<Selection> hover;
             //! When the selection was last pressed, for the double click
             //! that opens text.
@@ -2546,17 +2546,17 @@ namespace djv
                     {
                         continue;
                     }
-                    if (p.hover.has_value() &&
+                    _drawStroke(event, index, stroke, scale, alpha, models::TextCaret());
+                    if (selected)
+                    {
+                        _drawSelection(event, index, stroke, scale);
+                    }
+                    else if (p.hover.has_value() &&
                         p.hover->source == index &&
                         p.hover->index == i &&
                         models::sameTime(annotation.time, p.hover->time))
                     {
                         _drawHover(event, index, stroke, scale);
-                    }
-                    _drawStroke(event, index, stroke, scale, alpha, models::TextCaret());
-                    if (selected)
-                    {
-                        _drawSelection(event, index, stroke, scale);
                     }
                 }
             }
@@ -2762,8 +2762,7 @@ namespace djv
                     out.y += g.min.y;
                     return out;
                 },
-                scale * static_cast<float>(getZoom()),
-                _displayScale());
+                scale * static_cast<float>(getZoom()));
         }
 
         void Viewport::_frameStoreUpdate()
