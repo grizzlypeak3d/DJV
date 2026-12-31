@@ -220,8 +220,8 @@ namespace djv
 
             //! The cursor follows the drawing mode while the pointer is
             //! inside and drawing is enabled: a crosshair for the tools that
-            //! draw, and for the select tool the move cursor over a stroke
-            //! and while one is dragged.
+            //! draw, and for the select tool a hand, or the move cursor over
+            //! a stroke and while one is dragged.
             void _cursorUpdate();
 
             //! The wipe's line and handles, in window coordinates, while
