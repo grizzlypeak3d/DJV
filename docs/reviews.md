@@ -66,7 +66,8 @@ timeline, with that file, and closing a file removes its drawings.
 
 Selecting a tool turns drawing on, and clicking it again turns it off. The tools
 are the pen, line, arrow, rectangle, ellipse, text, eraser, and select; they are
-also in the **Review** menu. Hold <kbd>Shift</kbd> while dragging to keep lines
+also in the **Review** menu and on the **View** tool bar, whose button shows the
+tool that is on. Hold <kbd>Shift</kbd> while dragging to keep lines
 and arrows to multiples of 45 degrees, rectangles square, and ellipses round;
 **Review > Square and Straight Shapes** does the same without a key.
 

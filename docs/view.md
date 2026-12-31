@@ -45,6 +45,10 @@ Bindings with modifier keys keep working while a tool is chosen. The tools are
 also on the **View** tool bar, and the bindings are in the **Mouse** section of
 the **Settings** tool; see [Settings](settings.html).
 
+The drawing tools of the **Review** tool take the plain left button in a mouse
+tool's place, and are on the same button of the **View** tool bar: it shows the
+tool that is on, and turns it off. See [Reviews](reviews.html).
+
 Locations: **View** menu, **View** tool bar, **Settings** tool
 
 ## Color channels

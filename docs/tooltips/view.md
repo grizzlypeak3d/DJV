@@ -80,7 +80,7 @@ Display aspect ratio: the finished shape of the image.
 
 ## View/MouseToolMenu
 
-Choose the mouse tool.
+Choose the mouse tool or the drawing tool.
 
 ## View/MouseTool
 

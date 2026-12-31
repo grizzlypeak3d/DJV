@@ -50,6 +50,8 @@ Changes:
 * Compare > Tile shows all of the open files when it is turned on (#997).
 * The cursor is a hand while the Review select tool is active, and the move
   cursor over a stroke (#991).
+* The drawing tools are on the View tool bar with the mouse tools, and the
+  button shows the tool that is on (#991).
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse
   no longer zooms or pans the secondary window (#767).

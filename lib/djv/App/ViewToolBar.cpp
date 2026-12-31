@@ -10,6 +10,7 @@
 
 #include <djv/App/App.h>
 #include <djv/App/MainWindow.h>
+#include <djv/App/ReviewActions.h>
 #include <djv/App/ViewActions.h>
 #include <djv/UI/Viewport.h>
 
@@ -75,7 +76,20 @@ namespace djv
             {
                 mouseToolActions.push_back(actions[ftk::Format("MouseTool_{0}").arg(i)]);
             }
+            // The drawing tools are the same choice, what the plain left
+            // button does, so they share the button: it shows the one that
+            // is on and turns it off, where with the Review tool closed
+            // nothing else in the window says that a click draws. They are
+            // in the Review tool's order.
+            const size_t drawToolsIndex = mouseToolActions.size();
+            auto reviewActions = mainWindow->getReviewActions()->getActions();
+            for (const std::string name :
+                { "Select", "Draw", "Line", "Arrow", "Rectangle", "Ellipse", "Text", "Erase" })
+            {
+                mouseToolActions.push_back(reviewActions[name]);
+            }
             p.mouseToolButton = ftk::ChoiceToolButton::create(context, mouseToolActions);
+            p.mouseToolButton->setDividers({ drawToolsIndex });
             p.mouseToolButton->getMenuButton()->setTooltip(ui::tooltip("View/MouseToolMenu"));
             ftk::setScreenshotTag(p.mouseToolButton->getButton(), "View.MouseTool");
             ftk::setScreenshotTag(p.mouseToolButton->getMenuButton(), "View.MouseToolMenu");
