@@ -218,8 +218,6 @@ namespace djv
             std::shared_ptr<ftk::ListObserver<models::ReviewAnnotation> > annotationsModifiedObserver;
             std::shared_ptr<ftk::ListObserver<models::ReviewMarker> > markersObserver;
             std::shared_ptr<ftk::ListObserver<models::ReviewAnnotation> > annotationsObserver;
-            std::shared_ptr<ftk::ListObserver<std::string> > drawToolsObserver;
-            bool drawReviewToolOpen = false;
             std::shared_ptr<ftk::Observer<models::ReviewSettings> > reviewSettingsObserver;
             std::shared_ptr<ftk::Observer<bool> > drawEnabledToolObserver;
             std::shared_ptr<ftk::Observer<models::MouseSettings> > mouseToolDrawObserver;

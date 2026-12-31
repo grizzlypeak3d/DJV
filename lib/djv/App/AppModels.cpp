@@ -596,25 +596,6 @@ namespace djv
                     _markModified();
                 },
                 ftk::ObserverAction::Suppress);
-            // Closing the Review tool disarms the pen, or an invisible mode
-            // is left painting over playback and the color picker. Only the
-            // closing does: a drawing tool chosen from the menu with the
-            // Review tool closed stays on when another tool is opened or
-            // closed.
-            p.drawToolsObserver = ftk::ListObserver<std::string>::create(
-                p.toolsModel->observeOpenTools(),
-                [this](const std::vector<std::string>& value)
-                {
-                    FTK_P();
-                    const bool open =
-                        std::find(value.begin(), value.end(), "Review") !=
-                        value.end();
-                    if (p.drawReviewToolOpen && !open)
-                    {
-                        p.drawModel->setEnabled(false);
-                    }
-                    p.drawReviewToolOpen = open;
-                });
             p.annotationsObserver = ftk::ListObserver<models::ReviewAnnotation>::create(
                 p.annotationsModel->observeAnnotations(),
                 [this](const std::vector<models::ReviewAnnotation>&)

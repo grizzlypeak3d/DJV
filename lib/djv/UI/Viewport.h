@@ -190,8 +190,8 @@ namespace djv
             //! The stroke at a position: its index among the strokes of the
             //! source the position is on.
             std::optional<size_t> _selectStrokeAt(const SourceHit&);
-            //! Whether the pointer is over something the select tool would
-            //! move, for the cursor.
+            //! The stroke the pointer is over with the select tool, which is
+            //! drawn highlighted.
             void _selectHoverUpdate();
             void _selectMove(const ftk::V2I& widgetPos, int modifiers);
             void _selectRelease(bool cancel);
@@ -200,6 +200,13 @@ namespace djv
             void _selectionEditText();
             //! Apply a change of color or size to the selected stroke.
             void _selectionUpdate(const std::function<void(models::ReviewStroke&)>&);
+
+            //! Draw the highlight of the stroke the pointer is over.
+            void _drawHover(
+                const ftk::DrawEvent&,
+                int index,
+                const models::ReviewStroke&,
+                float scale);
 
             //! Draw the frame around the selected stroke.
             void _drawSelection(
@@ -220,8 +227,7 @@ namespace djv
 
             //! The cursor follows the drawing mode while the pointer is
             //! inside and drawing is enabled: a crosshair for the tools that
-            //! draw, and for the select tool a hand, or the move cursor over
-            //! a stroke and while one is dragged.
+            //! draw, and a hand for the select tool.
             void _cursorUpdate();
 
             //! The wipe's line and handles, in window coordinates, while

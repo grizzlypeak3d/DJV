@@ -55,6 +55,21 @@
       ]
     },
     {
+      "id": "drawing-outlives-review-tool",
+      "strict": true,
+      "window": { "w": 1920, "h": 600 },
+      "setup": [
+        { "open": "etc/SampleData/Counter.#.png" },
+        { "tool": "Review" },
+        { "command": "Review/Draw", "args": { "value": true } },
+        { "expect": "View.MouseTool", "checked": true },
+        { "command": "Tools/Review", "args": { "value": false } },
+        { "expect": "View.MouseTool", "checked": true },
+        { "click": "View.MouseTool" },
+        { "expect": "View.MouseTool", "checked": false }
+      ]
+    },
+    {
       "id": "toolbar-fits",
       "strict": true,
       "window": { "w": 1920, "h": 600 },

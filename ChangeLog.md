@@ -48,10 +48,11 @@ Changes:
   Backspace, and Delete (Option on macOS). A double click selects a word and
   a triple click the line (#935).
 * Compare > Tile shows all of the open files when it is turned on (#997).
-* The cursor is a hand while the Review select tool is active, and the move
-  cursor over a stroke (#991).
+* The cursor is a hand while the Review select tool is active, and the
+  stroke under it is outlined (#991).
 * The drawing tools are on the View tool bar with the mouse tools, and the
-  button shows the tool that is on (#991).
+  button shows the tool that is on (#991). Closing the Review tool no longer
+  turns drawing off.
 * A right click anywhere in the main window shows the same menu, of all the
   window's parts.
 * While the tools panel is hidden no tool is shown as open, and a tool's

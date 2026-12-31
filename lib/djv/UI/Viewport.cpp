@@ -339,9 +339,10 @@ namespace djv
             //! The handle being dragged, one of the two points of a shape,
             //! or none while the whole stroke moves.
             int handle = -1;
-            //! Whether the pointer is over a stroke, or a handle of the
-            //! selected one, with the select tool.
-            bool selectHover = false;
+            //! The stroke the pointer is over with the select tool, which
+            //! is drawn highlighted; none over the selected stroke, which
+            //! has its frame.
+            std::optional<Selection> hover;
             //! When the selection was last pressed, for the double click
             //! that opens text.
             std::chrono::steady_clock::time_point selectPressTime;
@@ -1389,18 +1390,9 @@ namespace djv
                 ftk::CursorShape shape = ftk::CursorShape::Arrow;
                 if (_isMouseInside() && p.drawModel->isEnabled())
                 {
-                    if (p.drawModel->getTool() != models::DrawTool::Select)
-                    {
-                        shape = ftk::CursorShape::Crosshair;
-                    }
-                    else if (p.moving.has_value() || p.selectHover)
-                    {
-                        shape = ftk::CursorShape::Move;
-                    }
-                    else
-                    {
-                        shape = ftk::CursorShape::Hand;
-                    }
+                    shape = p.drawModel->getTool() != models::DrawTool::Select ?
+                        ftk::CursorShape::Crosshair :
+                        ftk::CursorShape::Hand;
                 }
                 window->setCursor(shape);
             }
@@ -2015,7 +2007,7 @@ namespace djv
                 const auto strokes = p.annotationsModel->getStrokes(p.selection->sourceId, p.selection->time);
                 p.moving = strokes[p.selection->index];
                 setDrawUpdate();
-                _cursorUpdate();
+                _selectHoverUpdate();
                 return;
             }
             const SourceHit hit = _hitTest(widgetPos);
@@ -2055,7 +2047,7 @@ namespace djv
                 p.movePressPos = hit.pos;
             }
             setDrawUpdate();
-            _cursorUpdate();
+            _selectHoverUpdate();
         }
 
         int Viewport::_selectHandleAt(const ftk::V2I& widgetPos)
@@ -2108,23 +2100,48 @@ namespace djv
         void Viewport::_selectHoverUpdate()
         {
             FTK_P();
-            // The text being typed takes the press itself.
-            bool hover = false;
+            // Not while a stroke is dragged, which is drawn where it is
+            // going, nor over the text being typed, which takes the press
+            // itself.
+            std::optional<Private::Selection> hover;
             if (_isMouseInside() &&
                 p.wipePointerPos.has_value() &&
+                p.currentTime.has_value() &&
                 p.drawModel->isEnabled() &&
                 models::DrawTool::Select == p.drawModel->getTool() &&
+                !p.moving.has_value() &&
                 !p.textEditing)
             {
                 const ftk::V2I widgetPos = *p.wipePointerPos - getGeometry().min;
-                hover =
-                    _selectHandleAt(widgetPos) >= 0 ||
-                    _selectStrokeAt(_hitTest(widgetPos)).has_value();
+                const SourceHit hit = _hitTest(widgetPos);
+                const auto found = _selectStrokeAt(hit);
+                const auto& active = p.filesModel->getActive();
+                if (found.has_value() &&
+                    hit.index >= 0 &&
+                    hit.index < static_cast<int>(active.size()) &&
+                    _selectHandleAt(widgetPos) < 0 &&
+                    !(p.selection.has_value() &&
+                      p.selection->source == hit.index &&
+                      p.selection->index == *found))
+                {
+                    Private::Selection value;
+                    value.source = hit.index;
+                    value.sourceId = active[hit.index]->id;
+                    value.time = *p.currentTime;
+                    value.index = *found;
+                    hover = value;
+                }
             }
-            if (hover != p.selectHover)
+            const bool changed =
+                hover.has_value() != p.hover.has_value() ||
+                (hover.has_value() &&
+                 (hover->source != p.hover->source ||
+                  hover->index != p.hover->index ||
+                  !models::sameTime(hover->time, p.hover->time)));
+            if (changed)
             {
-                p.selectHover = hover;
-                _cursorUpdate();
+                p.hover = hover;
+                setDrawUpdate();
             }
         }
 
@@ -2192,7 +2209,6 @@ namespace djv
             p.moving.reset();
             p.handle = -1;
             setDrawUpdate();
-            _cursorUpdate();
             _selectHoverUpdate();
         }
 
@@ -2212,6 +2228,7 @@ namespace djv
                     setAcceptsKeyFocus(false);
                 }
                 setDrawUpdate();
+                _selectHoverUpdate();
             }
         }
 
@@ -2529,6 +2546,13 @@ namespace djv
                     {
                         continue;
                     }
+                    if (p.hover.has_value() &&
+                        p.hover->source == index &&
+                        p.hover->index == i &&
+                        models::sameTime(annotation.time, p.hover->time))
+                    {
+                        _drawHover(event, index, stroke, scale);
+                    }
                     _drawStroke(event, index, stroke, scale, alpha, models::TextCaret());
                     if (selected)
                     {
@@ -2702,6 +2726,32 @@ namespace djv
             }
             const ftk::Box2I& g = getGeometry();
             models::drawSelection(
+                event.render,
+                event.fontSystem,
+                stroke,
+                [this, index, &g](const ftk::V2F& point)
+                {
+                    ftk::V2F out = _imageToWidget(index, point);
+                    out.x += g.min.x;
+                    out.y += g.min.y;
+                    return out;
+                },
+                scale * static_cast<float>(getZoom()),
+                _displayScale());
+        }
+
+        void Viewport::_drawHover(
+            const ftk::DrawEvent& event,
+            int index,
+            const models::ReviewStroke& stroke,
+            float scale)
+        {
+            if (!_imageMapping(index).isValid())
+            {
+                return;
+            }
+            const ftk::Box2I& g = getGeometry();
+            models::drawHover(
                 event.render,
                 event.fontSystem,
                 stroke,

@@ -138,6 +138,82 @@ namespace djv
             }
         }
     
+        namespace
+        {
+            //! The frame around what a stroke covers on the screen.
+            void drawFrame(
+                const std::shared_ptr<ftk::IRender>& render,
+                const std::shared_ptr<ftk::FontSystem>& fontSystem,
+                const models::ReviewStroke& stroke,
+                const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
+                float scale)
+            {
+                // What the stroke covers on the screen.
+                float minX = 0.F, minY = 0.F, maxX = 0.F, maxY = 0.F;
+                bool first = true;
+                auto add = [&](const ftk::V2F& point)
+                {
+                    const ftk::V2F s = toScreen(point);
+                    if (first)
+                    {
+                        minX = maxX = s.x;
+                        minY = maxY = s.y;
+                        first = false;
+                    }
+                    minX = std::min(minX, s.x);
+                    minY = std::min(minY, s.y);
+                    maxX = std::max(maxX, s.x);
+                    maxY = std::max(maxY, s.y);
+                };
+                const float s = std::max(.001F, scale);
+                if (models::ReviewStrokeKind::Text == stroke.kind)
+                {
+                    // Measured on the screen, where the text is drawn: taken
+                    // back to the image and out again, it came out short where
+                    // the view stretches the image one way more than the other
+                    // (a pixel aspect, or an aspect ratio set in the view).
+                    ftk::FontInfo fontInfo;
+                    fontInfo.size = std::max(1, static_cast<int>(std::round(stroke.textSize * s)));
+                    const ftk::Size2I size = fontSystem->getSize(stroke.text, fontInfo);
+                    const ftk::V2F a = toScreen(stroke.points.front());
+                    minX = maxX = a.x;
+                    minY = maxY = a.y;
+                    maxX += size.w;
+                    maxY += std::max(static_cast<float>(size.h), fontInfo.size * 1.F);
+                    if (stroke.textBackground && !stroke.text.empty())
+                    {
+                        const float mx = fontInfo.size * textBackgroundMarginX;
+                        const float my = fontInfo.size * textBackgroundMarginY;
+                        minX -= mx;
+                        maxX += mx;
+                        minY -= my;
+                        maxY += my;
+                    }
+                }
+                else
+                {
+                    for (const auto& point : models::shapePath(stroke.kind, stroke.points))
+                    {
+                        add(point);
+                    }
+                }
+                const float pad = stroke.width * s / 2.F + 6.F;
+                const ftk::Box2F box(minX - pad, minY - pad, maxX - minX + pad * 2.F, maxY - minY + pad * 2.F);
+                const ftk::Color4F color(1.F, 1.F, 1.F, .85F);
+                const ftk::Color4F shadow(0.F, 0.F, 0.F, .5F);
+                for (int pass = 0; pass < 2; ++pass)
+                {
+                    const float t = pass ? 1.F : 3.F;
+                    const float o = pass ? 0.F : 1.F;
+                    const ftk::Color4F& c = pass ? color : shadow;
+                    render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, box.w() + o * 2.F, t), c);
+                    render->drawRect(ftk::Box2F(box.min.x - o, box.max.y - t + o + 1.F, box.w() + o * 2.F, t), c);
+                    render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, t, box.h() + o * 2.F), c);
+                    render->drawRect(ftk::Box2F(box.max.x - t + o + 1.F, box.min.y - o, t, box.h() + o * 2.F), c);
+                }
+            }
+        }
+
         void drawSelection(
             const std::shared_ptr<ftk::IRender>& render,
             const std::shared_ptr<ftk::FontSystem>& fontSystem,
@@ -149,55 +225,6 @@ namespace djv
             if (stroke.points.empty())
             {
                 return;
-            }
-            // What the stroke covers on the screen.
-            float minX = 0.F, minY = 0.F, maxX = 0.F, maxY = 0.F;
-            bool first = true;
-            auto add = [&](const ftk::V2F& point)
-            {
-                const ftk::V2F s = toScreen(point);
-                if (first)
-                {
-                    minX = maxX = s.x;
-                    minY = maxY = s.y;
-                    first = false;
-                }
-                minX = std::min(minX, s.x);
-                minY = std::min(minY, s.y);
-                maxX = std::max(maxX, s.x);
-                maxY = std::max(maxY, s.y);
-            };
-            const float s = std::max(.001F, scale);
-            if (models::ReviewStrokeKind::Text == stroke.kind)
-            {
-                // Measured on the screen, where the text is drawn: taken
-                // back to the image and out again, it came out short where
-                // the view stretches the image one way more than the other
-                // (a pixel aspect, or an aspect ratio set in the view).
-                ftk::FontInfo fontInfo;
-                fontInfo.size = std::max(1, static_cast<int>(std::round(stroke.textSize * s)));
-                const ftk::Size2I size = fontSystem->getSize(stroke.text, fontInfo);
-                const ftk::V2F a = toScreen(stroke.points.front());
-                minX = maxX = a.x;
-                minY = maxY = a.y;
-                maxX += size.w;
-                maxY += std::max(static_cast<float>(size.h), fontInfo.size * 1.F);
-                if (stroke.textBackground && !stroke.text.empty())
-                {
-                    const float mx = fontInfo.size * textBackgroundMarginX;
-                    const float my = fontInfo.size * textBackgroundMarginY;
-                    minX -= mx;
-                    maxX += mx;
-                    minY -= my;
-                    maxY += my;
-                }
-            }
-            else
-            {
-                for (const auto& point : models::shapePath(stroke.kind, stroke.points))
-                {
-                    add(point);
-                }
             }
             // The two points of a shape, as handles to drag.
             for (const auto& point : models::strokeHandles(stroke))
@@ -211,20 +238,59 @@ namespace djv
                     ftk::Box2F(p.x - h / 2.F, p.y - h / 2.F, h, h),
                     ftk::Color4F(1.F, 1.F, 1.F, .95F));
             }
-            const float pad = stroke.width * s / 2.F + 6.F;
-            const ftk::Box2F box(minX - pad, minY - pad, maxX - minX + pad * 2.F, maxY - minY + pad * 2.F);
-            const ftk::Color4F color(1.F, 1.F, 1.F, .85F);
-            const ftk::Color4F shadow(0.F, 0.F, 0.F, .5F);
-            for (int pass = 0; pass < 2; ++pass)
+            drawFrame(render, fontSystem, stroke, toScreen, scale);
+        }
+
+        void drawHover(
+            const std::shared_ptr<ftk::IRender>& render,
+            const std::shared_ptr<ftk::FontSystem>& fontSystem,
+            const models::ReviewStroke& stroke,
+            const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
+            float scale,
+            float displayScale)
+        {
+            if (stroke.points.empty())
             {
-                const float t = pass ? 1.F : 3.F;
-                const float o = pass ? 0.F : 1.F;
-                const ftk::Color4F& c = pass ? color : shadow;
-                render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, box.w() + o * 2.F, t), c);
-                render->drawRect(ftk::Box2F(box.min.x - o, box.max.y - t + o + 1.F, box.w() + o * 2.F, t), c);
-                render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, t, box.h() + o * 2.F), c);
-                render->drawRect(ftk::Box2F(box.max.x - t + o + 1.F, box.min.y - o, t, box.h() + o * 2.F), c);
+                return;
             }
+            if (models::ReviewStrokeKind::Text == stroke.kind)
+            {
+                drawFrame(render, fontSystem, stroke, toScreen, scale);
+                return;
+            }
+            // The stroke again, moved a little each way around where it
+            // is: dark, then light not as far. Drawn wider instead, an
+            // arrow's head grew with the width.
+            const float rim = 2.F * displayScale;
+            const float edge = 1.F * displayScale;
+            const auto around = [&](float distance, const ftk::Color4F& color)
+            {
+                models::ReviewStroke copy = stroke;
+                copy.color = color;
+                const float d = distance * .7071F;
+                const ftk::V2F offsets[] =
+                {
+                    ftk::V2F(distance, 0.F), ftk::V2F(-distance, 0.F),
+                    ftk::V2F(0.F, distance), ftk::V2F(0.F, -distance),
+                    ftk::V2F(d, d), ftk::V2F(-d, d),
+                    ftk::V2F(d, -d), ftk::V2F(-d, -d)
+                };
+                for (const auto& offset : offsets)
+                {
+                    drawStroke(
+                        render,
+                        fontSystem,
+                        copy,
+                        [&toScreen, &offset](const ftk::V2F& point)
+                        {
+                            const ftk::V2F out = toScreen(point);
+                            return ftk::V2F(out.x + offset.x, out.y + offset.y);
+                        },
+                        scale);
+                }
+            };
+            around(rim + edge, ftk::Color4F(0.F, 0.F, 0.F, .3F));
+            around(rim, ftk::Color4F(1.F, 1.F, 1.F, .85F));
         }
     }
 }

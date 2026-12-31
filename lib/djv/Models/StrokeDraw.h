@@ -59,6 +59,20 @@ namespace djv
             float scale,
             float displayScale);
 
+        //! Draw the highlight of the stroke the pointer is over, with the
+        //! select tool: a light rim with a dark edge around the stroke, so
+        //! that it reads on any picture and around any color, and for text
+        //! the frame of a selection without its handles. It is drawn before
+        //! the stroke, which goes over it. The mapping and the scale are
+        //! drawStroke()'s; the display scale sizes the rim.
+        DJV_MODELS_API void drawHover(
+            const std::shared_ptr<ftk::IRender>&,
+            const std::shared_ptr<ftk::FontSystem>&,
+            const models::ReviewStroke&,
+            const std::function<ftk::V2F(const ftk::V2F&)>& toScreen,
+            float scale,
+            float displayScale);
+
         //! The size of a selected shape's handles on the screen, in pixels
         //! at a display scale of one.
         const float selectionHandleSize = 8.F;
