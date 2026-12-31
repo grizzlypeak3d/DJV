@@ -54,6 +54,8 @@ Changes:
   button shows the tool that is on (#991).
 * A right click anywhere in the main window shows the same menu, of all the
   window's parts.
+* While the tools panel is hidden no tool is shown as open, and a tool's
+  button shows the panel again.
 * The secondary window fits the picture by default. Zoom, in the Displays
   tool, chooses between that and the same view as the viewport. The mouse
   no longer zooms or pans the secondary window (#767).

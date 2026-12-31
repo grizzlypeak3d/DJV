@@ -24,7 +24,11 @@ namespace djv
             //! but are not panels.
             std::vector<std::string> toolNames;
 
+            std::vector<std::string> openTools;
+            bool panel = true;
+
             std::shared_ptr<ftk::ListObserver<std::string> > openObserver;
+            std::shared_ptr<ftk::Observer<models::WindowSettings> > windowObserver;
         };
 
         void ToolsActions::_init(
@@ -82,14 +86,34 @@ namespace djv
                 app->getToolsModel()->observeOpenTools(),
                 [this](const std::vector<std::string>& value)
                 {
-                    FTK_P();
-                    for (const auto& name : p.toolNames)
-                    {
-                        _actions[name]->setChecked(
-                            std::find(value.begin(), value.end(), name) !=
-                            value.end());
-                    }
+                    _p->openTools = value;
+                    _checkedUpdate();
                 });
+
+            p.windowObserver = ftk::Observer<models::WindowSettings>::create(
+                app->getSettingsModel()->observeWindow(),
+                [this](const models::WindowSettings& value)
+                {
+                    _p->panel = value.tools;
+                    _checkedUpdate();
+                });
+        }
+
+        void ToolsActions::_checkedUpdate()
+        {
+            FTK_P();
+            // Checked is the tool being shown: open, and the panel not
+            // hidden. With the panel hidden a tool that was left open looked
+            // on with nothing to see, and its button closed it unseen;
+            // unchecked, the button brings the panel back with the tool in
+            // it.
+            for (const auto& name : p.toolNames)
+            {
+                _actions[name]->setChecked(
+                    p.panel &&
+                    std::find(p.openTools.begin(), p.openTools.end(), name) !=
+                    p.openTools.end());
+            }
         }
 
         ToolsActions::ToolsActions() :

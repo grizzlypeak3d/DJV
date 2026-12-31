@@ -3,7 +3,8 @@
 DJV's features are organized into *tools*. Each tool opens in the panel on the
 right side of the main window. More than one can be open at once, stacked in the
 panel. Tools can be opened from the **Tools** menu or the **Tools** tool bar,
-and each has a default keyboard shortcut.
+and each has a default keyboard shortcut. While the panel is hidden with
+**Window > Tools**, opening a tool shows the panel again.
 
 | Tool | Shortcut | Purpose |
 |---|---|---|
