@@ -82,6 +82,8 @@ Fixes:
   some zooms (#1014).
 * Fix for the clipping warning missing black and white pixels beside other
   values with OpenGL (#1015).
+* Fix for a pen's side button set to the middle click opening the context
+  menu on macOS.
 
 ## 3.8.1
 
