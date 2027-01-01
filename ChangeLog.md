@@ -101,6 +101,8 @@ Fixes:
   values with OpenGL (#1015).
 * Fix for a pen's side button set to the middle click opening the context
   menu on macOS.
+* Fix for a crash showing thumbnails of OpenEXR files with 32-bit integer
+  channels (#1016).
 
 ## 3.8.1
 
