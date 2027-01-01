@@ -102,7 +102,7 @@ Fixes:
 * Fix for a pen's side button set to the middle click opening the context
   menu on macOS.
 * Fix for a crash showing thumbnails of OpenEXR files with 32-bit integer
-  channels (#1016).
+  channels, and for those files showing black (#1016).
 
 ## 3.8.1
 
