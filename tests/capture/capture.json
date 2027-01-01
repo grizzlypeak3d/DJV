@@ -109,6 +109,30 @@
       ]
     },
     {
+      "id": "magnify-pick",
+      "strict": true,
+      "window": { "w": 1100, "h": 700 },
+      "setup": [
+        { "open": "tests/capture/Halves.png" },
+        { "tool": "Color Picker" },
+        { "tool": "Magnify" },
+        { "wait": 0.5 },
+        { "pick": [ 98, 50 ] },
+        { "wait": 0.5 },
+        { "expect": "Magnify.Pixel", "text": "98 50" },
+        { "expect": "ColorPicker.Color", "text": "0.000 0.000 0.000 1.000" },
+        { "click": [ "Magnify.View", 0.75, 0.5 ] },
+        { "wait": 0.3 },
+        { "expect": "Magnify.Pixel", "text": "98 50" },
+        { "click": [ "Magnify.View", 0.75, 0.5 ], "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "1.000 1.000 1.000 1.000" },
+        { "click": [ "Magnify.View", 0.25, 0.5 ], "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "0.000 0.000 0.000 1.000" }
+      ]
+    },
+    {
       "id": "drawing-outlives-review-tool",
       "strict": true,
       "window": { "w": 1920, "h": 600 },

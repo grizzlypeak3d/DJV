@@ -4,7 +4,7 @@
 #include <djv/UI/MagnifyWidget.h>
 
 #include <djv/UI/Tooltips.h>
-
+#include <djv/UI/Viewport.h>
 #include <djv/UI/ViewportBinding.h>
 
 #include <djv/Models/ColorModel.h>
@@ -23,6 +23,7 @@
 #include <ftk/UI/ScreenshotTag.h>
 #include <ftk/UI/Settings.h>
 #include <ftk/Core/Format.h>
+#include <ftk/Core/RenderUtil.h>
 
 #include <algorithm>
 #include <array>
@@ -63,6 +64,7 @@ namespace djv
             ftk::V2I samplePos;
             bool sizeInit = true;
 
+            std::weak_ptr<tl::ui::Viewport> source;
             std::shared_ptr<tl::ui::Viewport> viewport;
             std::shared_ptr<ViewportBinding> binding;
             std::shared_ptr<ftk::ComboBox> comboBox;
@@ -74,6 +76,7 @@ namespace djv
             std::shared_ptr<ftk::Observer<std::pair<ftk::V2I, double> > > viewPosAndZoomObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::V2I> > > pickObserver;
             std::shared_ptr<ftk::Observer<ftk::V2I> > samplePosObserver;
+            std::shared_ptr<ftk::Observer<int> > sampleSizeObserver;
             std::shared_ptr<ftk::Observer<models::MouseSettings> > settingsObserver;
         };
 
@@ -96,8 +99,13 @@ namespace djv
             from_string(s, p.level);
             p.settings->get(models::settingsKeys::magnifyViewPosAndZoom, p.viewPosAndZoom);
 
+            p.source = viewport;
+
+            // The view is placed by the sample position rather than by the
+            // mouse; the pick alone is taken, in mousePressEvent().
             p.viewport = tl::ui::Viewport::create(context);
             p.viewport->setInputEnabled(false);
+            ftk::setScreenshotTag(p.viewport, "Magnify.View");
 
             p.comboBox = ftk::ComboBox::create(context, getMagnifyLevelLabels());
             p.comboBox->setHStretch(ftk::Stretch::Expanding);
@@ -183,6 +191,13 @@ namespace djv
                     FTK_P();
                     p.samplePos = value;
                     _widgetUpdate();
+                });
+
+            p.sampleSizeObserver = ftk::Observer<int>::create(
+                viewport->observeSampleSize(),
+                [this](int)
+                {
+                    setDrawUpdate();
                 });
 
             p.binding = ViewportBinding::create(
@@ -279,6 +294,59 @@ namespace djv
             }
         }
 
+        void MagnifyWidget::drawOverlayEvent(
+            const ftk::Box2I& drawRect,
+            const ftk::DrawEvent& event)
+        {
+            ftk::IContainer::drawOverlayEvent(drawRect, event);
+            FTK_P();
+            // The pixels the color picker reads, which the view is
+            // centered on.
+            auto source = p.source.lock();
+            if (!source || !source->observePick()->get().has_value())
+                return;
+            if (const auto block = source->getSampleBlock())
+            {
+                const ftk::Box2I& g = p.viewport->getGeometry();
+                const ftk::V2I a = p.viewport->fromRenderPos(block->min);
+                const ftk::V2I b = p.viewport->fromRenderPos(
+                    ftk::V2I(block->max.x + 1, block->max.y + 1));
+                const ftk::ClipRectEnabledState clipRectEnabledState(event.render);
+                const ftk::ClipRectState clipRectState(event.render);
+                event.render->setClipRectEnabled(true);
+                event.render->setClipRect(ftk::intersect(g, clipRectState.getClipRect()));
+                drawSampleOutline(
+                    event.render,
+                    ftk::Box2I(
+                        g.min.x + a.x,
+                        g.min.y + a.y,
+                        std::max(1, b.x - a.x),
+                        std::max(1, b.y - a.y)));
+            }
+        }
+
+        void MagnifyWidget::mousePressEvent(ftk::MouseClickEvent& event)
+        {
+            ftk::IContainer::mousePressEvent(event);
+            FTK_P();
+            // The pick mouse action picks the pixel under the pointer in
+            // the viewport this follows, as it does there. On the press
+            // alone: the view centers on what was picked, so following a
+            // drag would keep moving the picture under the pointer.
+            auto source = p.source.lock();
+            if (!source || !ftk::contains(p.viewport->getGeometry(), event.pos))
+                return;
+            const auto binding = source->getPickBinding();
+            if (binding.first != ftk::MouseButton::None &&
+                binding.first == event.button &&
+                ftk::checkKeyModifier(binding.second, event.modifiers))
+            {
+                event.accept = true;
+                source->pickRender(p.viewport->toRenderPos(
+                    p.viewport->toViewportPos(event.pos)));
+            }
+        }
+
         void MagnifyWidget::_widgetUpdate()
         {
             FTK_P();
@@ -297,6 +365,7 @@ namespace djv
                 magnifyZoom = level;
             }
             p.viewport->setViewPosAndZoom(magnifyPos, magnifyZoom);
+            setDrawUpdate();
 
             p.comboBox->setCurrentIndex(static_cast<int>(p.level));
 

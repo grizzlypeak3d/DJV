@@ -269,7 +269,9 @@ class SysInfoDialog(feather_tk._feather_tk.IDialog):
 
 class MagnifyWidget(feather_tk._feather_tk.IContainer):
     """Magnify widget: a magnified view that follows another viewport's sample
-    position.
+    position. The pixels that viewport's color sample is the average of are
+    outlined, and the pick mouse action on the magnified view picks in that
+    viewport.
     """
     def __init__(self, context: feather_tk._feather_tk.Context, settings: feather_tk._feather_tk.Settings, viewport: tlrender._tlrender.ui.Viewport, filesModel: djv._djv.models.FilesModel, colorModel: djv._djv.models.ColorModel, viewportModel: djv._djv.models.ViewportModel, settingsModel: djv._djv.models.SettingsModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 

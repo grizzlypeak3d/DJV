@@ -33,6 +33,13 @@ namespace djv
 
     namespace ui
     {
+        //! Draw the outline of the pixels the color picker averages: a
+        //! thin line around the box, dark under light so that it reads on
+        //! any picture.
+        DJV_UI_API void drawSampleOutline(
+            const std::shared_ptr<ftk::IRender>&,
+            const ftk::Box2I&);
+
         //! Viewport.
         class DJV_UI_API_TYPE Viewport : public tl::ui::Viewport
         {

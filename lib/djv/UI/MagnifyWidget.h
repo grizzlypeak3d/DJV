@@ -46,7 +46,9 @@ namespace djv
         DJV_UI_API int getMagnifyLevel(MagnifyLevel);
 
         //! Magnify widget: a magnified view that follows another
-        //! viewport's sample position.
+        //! viewport's sample position. The pixels that viewport's color
+        //! sample is the average of are outlined, and the pick mouse
+        //! action on the magnified view picks in that viewport.
         class DJV_UI_API_TYPE MagnifyWidget : public ftk::IContainer
         {
             FTK_NON_COPYABLE(MagnifyWidget);
@@ -81,6 +83,8 @@ namespace djv
             DJV_UI_API void setPlayer(const std::shared_ptr<tl::Player>&);
 
             DJV_UI_API void setGeometry(const ftk::Box2I&) override;
+            DJV_UI_API void drawOverlayEvent(const ftk::Box2I&, const ftk::DrawEvent&) override;
+            DJV_UI_API void mousePressEvent(ftk::MouseClickEvent&) override;
 
         private:
             void _widgetUpdate();

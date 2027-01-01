@@ -1144,6 +1144,11 @@ class Viewport(feather_tk._feather_tk.IWidget):
         Sample the image at an image pixel, as the pick mouse action would; the result arrives through observeColorSample.
         """
 
+    def pickRender(self, renderPos: feather_tk._feather_tk.V2I) -> None:
+        """
+        Sample the image at a position in the render, as the pick mouse action would.
+        """
+
     @property
     def inputEnabled(self) -> bool:
         """Get whether input is enabled."""

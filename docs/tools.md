@@ -94,8 +94,10 @@ Locations: **Tools** menu, **Tools** toolbar
 
 Open it with **Tools > Magnify** (<kbd>F6</kbd>).
 
-Pick a pixel with **Ctrl** + left mouse button. The magnification level can be
-set from **2X** up to **128X**.
+Pick a pixel with **Ctrl** + left mouse button. The pixel that was picked, or
+the block of pixels the color picker averages, is outlined in the magnified
+view, and the same click there picks the pixel under the pointer. The
+magnification level can be set from **2X** up to **128X**.
 
 ![Magnify tool](assets/magnify-tool.svg)
 

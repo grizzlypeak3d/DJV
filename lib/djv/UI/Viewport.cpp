@@ -170,6 +170,29 @@ namespace djv
             };
         }
 
+        void drawSampleOutline(
+            const std::shared_ptr<ftk::IRender>& render,
+            const ftk::Box2I& value)
+        {
+            const ftk::Box2F box(
+                value.min.x - 1.F,
+                value.min.y - 1.F,
+                value.w() + 2.F,
+                value.h() + 2.F);
+            for (int pass = 0; pass < 2; ++pass)
+            {
+                const float t = pass ? 1.F : 3.F;
+                const float o = pass ? 0.F : 1.F;
+                const ftk::Color4F c = pass ?
+                    ftk::Color4F(1.F, 1.F, 1.F, .85F) :
+                    ftk::Color4F(0.F, 0.F, 0.F, .5F);
+                render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, box.w() + o * 2.F, t), c);
+                render->drawRect(ftk::Box2F(box.min.x - o, box.max.y - t + o + 1.F, box.w() + o * 2.F, t), c);
+                render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, t, box.h() + o * 2.F), c);
+                render->drawRect(ftk::Box2F(box.max.x - t + o + 1.F, box.min.y - o, t, box.h() + o * 2.F), c);
+            }
+        }
+
         struct Viewport::Private
         {
             std::weak_ptr<models::ViewportModel> viewportModel;
@@ -2629,23 +2652,13 @@ namespace djv
             {
                 if (const auto sampleBox = getSampleBox())
                 {
-                    const ftk::Box2F box(
-                        g.min.x + sampleBox->min.x - 1.F,
-                        g.min.y + sampleBox->min.y - 1.F,
-                        sampleBox->w() + 2.F,
-                        sampleBox->h() + 2.F);
-                    for (int pass = 0; pass < 2; ++pass)
-                    {
-                        const float t = pass ? 1.F : 3.F;
-                        const float o = pass ? 0.F : 1.F;
-                        const ftk::Color4F c = pass ?
-                            ftk::Color4F(1.F, 1.F, 1.F, .85F) :
-                            ftk::Color4F(0.F, 0.F, 0.F, .5F);
-                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, box.w() + o * 2.F, t), c);
-                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.max.y - t + o + 1.F, box.w() + o * 2.F, t), c);
-                        event.render->drawRect(ftk::Box2F(box.min.x - o, box.min.y - o, t, box.h() + o * 2.F), c);
-                        event.render->drawRect(ftk::Box2F(box.max.x - t + o + 1.F, box.min.y - o, t, box.h() + o * 2.F), c);
-                    }
+                    drawSampleOutline(
+                        event.render,
+                        ftk::Box2I(
+                            g.min.x + sampleBox->min.x,
+                            g.min.y + sampleBox->min.y,
+                            sampleBox->w(),
+                            sampleBox->h()));
                 }
             }
 
