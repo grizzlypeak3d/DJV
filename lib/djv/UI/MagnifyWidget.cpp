@@ -26,6 +26,7 @@
 #include <ftk/Core/RenderUtil.h>
 
 #include <algorithm>
+#include <cmath>
 #include <array>
 #include <sstream>
 
@@ -62,6 +63,11 @@ namespace djv
             double viewZoom = 1.0;
             std::optional<ftk::V2I> pick;
             ftk::V2I samplePos;
+            //! The pixel the view is centered on, in the coordinates of the
+            //! render: what was last picked in the viewport this follows,
+            //! which a pick made here leaves where it is.
+            ftk::V2I center;
+            bool picking = false;
             bool sizeInit = true;
 
             std::weak_ptr<tl::ui::Viewport> source;
@@ -175,21 +181,30 @@ namespace djv
                     }
                 });
 
-            p.pickObserver = ftk::Observer<std::optional<ftk::V2I> >::create(
-                viewport->observePick(),
-                [this](const std::optional<ftk::V2I>& value)
-                {
-                    FTK_P();
-                    p.pick = value;
-                    _widgetUpdate();
-                });
-
+            // The position before the pick: the first tells where the view
+            // is centered, and the pick that follows it says it is kept.
             p.samplePosObserver = ftk::Observer<ftk::V2I>::create(
                 viewport->observeSamplePos(),
                 [this](const ftk::V2I& value)
                 {
                     FTK_P();
                     p.samplePos = value;
+                    // Away from the picture there is no pixel to change,
+                    // and the view follows the position as it did.
+                    if (!p.pick.has_value())
+                    {
+                        _centerUpdate();
+                    }
+                    _widgetUpdate();
+                });
+
+            p.pickObserver = ftk::Observer<std::optional<ftk::V2I> >::create(
+                viewport->observePick(),
+                [this](const std::optional<ftk::V2I>& value)
+                {
+                    FTK_P();
+                    p.pick = value;
+                    _centerUpdate();
                     _widgetUpdate();
                 });
 
@@ -330,9 +345,8 @@ namespace djv
             ftk::IContainer::mousePressEvent(event);
             FTK_P();
             // The pick mouse action picks the pixel under the pointer in
-            // the viewport this follows, as it does there. On the press
-            // alone: the view centers on what was picked, so following a
-            // drag would keep moving the picture under the pointer.
+            // the viewport this follows, as it does there, and follows a
+            // drag. The view does not center on what is picked here.
             auto source = p.source.lock();
             if (!source || !ftk::contains(p.viewport->getGeometry(), event.pos))
                 return;
@@ -342,8 +356,61 @@ namespace djv
                 ftk::checkKeyModifier(binding.second, event.modifiers))
             {
                 event.accept = true;
+                p.picking = true;
+                _pick(event.pos);
+            }
+        }
+
+        void MagnifyWidget::mouseMoveEvent(ftk::MouseMoveEvent& event)
+        {
+            ftk::IContainer::mouseMoveEvent(event);
+            FTK_P();
+            if (p.picking)
+            {
+                event.accept = true;
+                _pick(event.pos);
+            }
+        }
+
+        void MagnifyWidget::mouseReleaseEvent(ftk::MouseClickEvent& event)
+        {
+            ftk::IContainer::mouseReleaseEvent(event);
+            FTK_P();
+            if (p.picking)
+            {
+                event.accept = true;
+                p.picking = false;
+            }
+        }
+
+        void MagnifyWidget::_centerUpdate()
+        {
+            FTK_P();
+            // What is picked here is already in the view, which stays
+            // where it is so that the pointer stays on what it picked.
+            if (p.picking)
+                return;
+            if (auto source = p.source.lock())
+            {
+                p.center = source->toRenderPos(p.samplePos);
+            }
+        }
+
+        void MagnifyWidget::_pick(const ftk::V2I& pos)
+        {
+            FTK_P();
+            // Kept to the view: past its edge the pixel under the pointer
+            // is one that is not shown here.
+            const ftk::Box2I& g = p.viewport->getGeometry();
+            if (!g.isValid())
+                return;
+            const ftk::V2I clamped(
+                std::clamp(pos.x, g.min.x, g.max.x),
+                std::clamp(pos.y, g.min.y, g.max.y));
+            if (auto source = p.source.lock())
+            {
                 source->pickRender(p.viewport->toRenderPos(
-                    p.viewport->toViewportPos(event.pos)));
+                    p.viewport->toViewportPos(clamped)));
             }
         }
 
@@ -356,14 +423,17 @@ namespace djv
             double magnifyZoom = 1.0;
             if (p.viewPosAndZoom)
             {
-                magnifyPos = (p.viewPos - p.samplePos) * level + (center(g) - g.min);
                 magnifyZoom = p.viewZoom * level;
             }
             else
             {
-                magnifyPos = (p.viewPos - p.samplePos) / p.viewZoom * level + (center(g) - g.min);
                 magnifyZoom = level;
             }
+            // The middle of the pixel the view is centered on, at the
+            // middle of the view.
+            const ftk::V2I c = center(g) - g.min;
+            magnifyPos.x = c.x - static_cast<int>(std::round((p.center.x + .5) * magnifyZoom));
+            magnifyPos.y = c.y - static_cast<int>(std::round((p.center.y + .5) * magnifyZoom));
             p.viewport->setViewPosAndZoom(magnifyPos, magnifyZoom);
             setDrawUpdate();
 

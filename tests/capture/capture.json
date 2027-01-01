@@ -127,9 +127,26 @@
         { "click": [ "Magnify.View", 0.75, 0.5 ], "modifier": "Ctrl" },
         { "wait": 0.5 },
         { "expect": "ColorPicker.Color", "text": "1.000 1.000 1.000 1.000" },
-        { "click": [ "Magnify.View", 0.25, 0.5 ], "modifier": "Ctrl" },
+        { "click": "Magnify.View", "modifier": "Ctrl" },
         { "wait": 0.5 },
-        { "expect": "ColorPicker.Color", "text": "0.000 0.000 0.000 1.000" }
+        { "expect": "Magnify.Pixel", "text": "98 50" },
+        { "expect": "ColorPicker.Color", "text": "0.000 0.000 0.000 1.000" },
+        { "drag": [ [ "Magnify.View", 0.25, 0.5 ], [ "Magnify.View", 0.75, 0.25 ] ], "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "1.000 1.000 1.000 1.000" },
+        { "click": "Magnify.View", "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "Magnify.Pixel", "text": "98 50" },
+        { "click": "Magnify.ViewPosAndZoom" },
+        { "wait": 0.5 },
+        { "click": "Magnify.View", "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "Magnify.Pixel", "text": "98 50" },
+        { "pick": [ 150, 20 ] },
+        { "wait": 0.5 },
+        { "click": "Magnify.View", "modifier": "Ctrl" },
+        { "wait": 0.5 },
+        { "expect": "Magnify.Pixel", "text": "150 20" }
       ]
     },
     {
