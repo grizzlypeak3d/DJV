@@ -78,6 +78,10 @@ outlined in the view while the tool is open. **Values** writes the color as it
 is, or as the code values of 8, 10, 12, or 16 bits. Both apply to the color in
 the HUD as well.
 
+The color is read from the picture's own pixels with the color settings applied,
+so it is the same at any zoom and with any filter, and stays on the pixel that
+was picked when the view moves.
+
 ![Color picker tool](assets/color-picker-tool.svg)
 
 ## Magnify

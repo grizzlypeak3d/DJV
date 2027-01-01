@@ -55,6 +55,34 @@
       ]
     },
     {
+      "id": "color-picker-sample",
+      "strict": true,
+      "window": { "w": 1100, "h": 700 },
+      "setup": [
+        { "open": "tests/capture/Halves.png" },
+        { "tool": "Color Picker" },
+        { "click": "ColorPicker.Sample" },
+        { "key": "Down" },
+        { "key": "Down" },
+        { "key": "Down" },
+        { "key": "Return" },
+        { "wait": 0.3 },
+        { "expect": "ColorPicker.Sample", "text": "11 x 11" },
+        { "zoom": 0.5 },
+        { "pick": [100, 50] },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "0.545 0.545 0.545 1.000" },
+        { "expect": "ColorPicker.Pixel", "text": "100 50" },
+        { "zoom": 2.7 },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "0.545 0.545 0.545 1.000" },
+        { "zoom": { "value": 8, "center": [10, 10] } },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "0.545 0.545 0.545 1.000" },
+        { "expect": "ColorPicker.Pixel", "text": "100 50" }
+      ]
+    },
+    {
       "id": "drawing-outlives-review-tool",
       "strict": true,
       "window": { "w": 1920, "h": 600 },

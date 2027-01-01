@@ -1115,6 +1115,13 @@ class Viewport(feather_tk._feather_tk.IWidget):
     def observeColorSample(self) -> IObservableOptionalColor4F:
         """Observe the color sample. Unset when the position is not over an
         image.
+
+        It is the average of the pixels of the picture around the one that was
+        picked, as many as the sample size, drawn one to one with everything
+        the picture is drawn with: the same at any zoom and with any filter,
+        and while those pixels are out of the view. They are drawn after the
+        pick, so the first value is the color under the position in the view,
+        and theirs follows with the next drawing.
         """
 
     @property
