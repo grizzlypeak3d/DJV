@@ -165,6 +165,7 @@ arguments a command takes follow its description.
 | Green Channel | <kbd>G</kbd> | `View/Green` | Show the green channel. |
 | Blue Channel | <kbd>B</kbd> | `View/Blue` | Show the blue channel. |
 | Alpha Channel | <kbd>A</kbd> | `View/Alpha` | Show the alpha channel. |
+| Normalize |  | `View/Normalize` | Stretch each picture's own range to fill black to white: its lowest value is drawn as black and its highest as white. For looking at data such as depth or object IDs. The range is found for each frame. |
 | Negative | <kbd>Ctrl+I</kbd> | `View/Negative` | Show the image as a negative. |
 | Mirror Horizontal | <kbd>H</kbd> | `View/MirrorHorizontal` | Mirror the image horizontally. |
 | Mirror Vertical | <kbd>V</kbd> | `View/MirrorVertical` | Mirror the image vertically. |

@@ -2503,9 +2503,22 @@ class DisplayOptions:
     def channels(self, arg: feather_tk._feather_tk.ChannelDisplay, /) -> None: ...
 
     @property
+    def normalize(self) -> bool:
+        """Whether each picture's own range is stretched to zero to one: the
+        least of its color values drawn as black and the greatest as white, for
+        looking at data that is not a picture as it stands, such as depth or
+        object IDs. The range is found for each frame, of its red, green and
+        blue together. Applied before everything else, to pictures whose pixels
+        are in memory and are not YUV.
+        """
+
+    @normalize.setter
+    def normalize(self, arg: bool, /) -> None: ...
+
+    @property
     def negative(self) -> bool:
         """Whether the color is inverted, one minus each of red, green and
-        blue. Applied first, before the other adjustments.
+        blue. Applied before the other adjustments.
         """
 
     @negative.setter

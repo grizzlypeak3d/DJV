@@ -432,6 +432,7 @@ namespace djv
         {
             std::string out;
             if ("Channels" == name ||
+                "Normalize" == name ||
                 "Negative" == name ||
                 "ClippingWarning" == name ||
                 "Mirror" == name ||
@@ -468,6 +469,7 @@ namespace djv
             FTK_P();
             std::string out;
             if ("Channels" == name ||
+                "Normalize" == name ||
                 "Negative" == name ||
                 "Mirror" == name)
             {

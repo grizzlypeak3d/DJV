@@ -40,6 +40,12 @@ Show the blue channel.
 
 Show the alpha channel.
 
+## View/Normalize
+
+Stretch each picture's own range to fill black to white: its lowest value is
+drawn as black and its highest as white. For looking at data such as depth or
+object IDs. The range is found for each frame.
+
 ## View/Negative
 
 Show the image as a negative.

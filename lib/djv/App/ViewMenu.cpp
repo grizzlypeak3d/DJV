@@ -40,6 +40,7 @@ namespace djv
             addAction(actions["Blue"]);
             addAction(actions["Alpha"]);
             addDivider();
+            addAction(actions["Normalize"]);
             addAction(actions["Negative"]);
             addDivider();
             addAction(actions["MirrorHorizontal"]);

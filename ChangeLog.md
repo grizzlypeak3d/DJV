@@ -48,6 +48,9 @@ Changes:
   8, 10, 12, or 16-bit code values, and read the scene color, before the color
   management (#951).
 * The color picker keeps its color when another file is shown.
+* Add View > Normalize, which stretches each picture's own range to fill
+  black to white, for looking at data such as depth or object IDs.
+* Pictures with 32-bit integer channels are drawn (#1016).
 * The color picker shows its luminance only for PQ pictures and HDR windows.
 * The Magnify tool outlines the picked pixel, and a pixel can be picked in the
   magnified view (#629).
