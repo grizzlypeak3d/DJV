@@ -113,6 +113,19 @@ namespace djv
         };
         FTK_ENUM(DJV_MODELS_API, ColorPickerFormat);
 
+        //! What the color picker reads: the color as the display shows it,
+        //! or as the scene has it, which is the picture before the color
+        //! management and the display adjustments.
+        enum class DJV_MODELS_API_TYPE ColorPickerSource
+        {
+            Display,
+            Scene,
+
+            Count,
+            First = Display
+        };
+        FTK_ENUM(DJV_MODELS_API, ColorPickerSource);
+
         //! Color picker options.
         struct DJV_MODELS_API_TYPE ColorPickerOptions
         {
@@ -121,6 +134,8 @@ namespace djv
             int sampleSize = 1;
             //! How the color is written, in the tool and the HUD.
             ColorPickerFormat format = ColorPickerFormat::Float;
+            //! What is read, in the tool and the HUD.
+            ColorPickerSource source = ColorPickerSource::Display;
 
             bool operator == (const ColorPickerOptions&) const = default;
         };

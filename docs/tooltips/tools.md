@@ -1,5 +1,11 @@
 # Tools
 
+## Tools/ColorPickerSource
+
+What the color is read from. **Display** is the color as it is shown. **Scene**
+is the color the picture holds, before OpenColorIO, the LUT, and the display
+adjustments; it is not limited to zero and one.
+
 ## Tools/ColorPickerSample
 
 How much of the picture the color is the average of, around the pixel that was

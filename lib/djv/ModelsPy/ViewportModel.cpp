@@ -51,10 +51,14 @@ namespace djv
             FTK_ENUM_PY(m, ColorPickerFormat);
             FTK_ENUM_BIND(m, ColorPickerFormat);
 
+            FTK_ENUM_PY(m, ColorPickerSource);
+            FTK_ENUM_BIND(m, ColorPickerSource);
+
             nb::class_<ColorPickerOptions>(m, "ColorPickerOptions")
                 .def(nb::init<>())
                 .def_rw("sampleSize", &ColorPickerOptions::sampleSize)
                 .def_rw("format", &ColorPickerOptions::format)
+                .def_rw("source", &ColorPickerOptions::source)
                 .def(nb::self == nb::self)
                 .def(nb::self != nb::self);
             ftk::python::observable<ColorPickerOptions>(m, "ColorPickerOptions");

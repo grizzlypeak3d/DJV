@@ -44,8 +44,9 @@ Changes:
   thumbnails and waveforms fade in as they are read.
 * The color picker and the HUD show colors to three decimal places (#1015).
 * Add audio level meters to the Audio tool (#710).
-* The color picker can average a block of pixels, and write its values as
-  8, 10, 12, or 16-bit code values (#951).
+* The color picker can average a block of pixels, write its values as
+  8, 10, 12, or 16-bit code values, and read the scene color, before the color
+  management (#951).
 * The color picker keeps its color when another file is shown.
 * The color picker shows its luminance only for PQ pictures and HDR windows.
 * The Magnify tool outlines the picked pixel, and a pixel can be picked in the

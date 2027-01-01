@@ -46,12 +46,18 @@ namespace djv
             FTK_CHECK(models::ColorPickerOptions() == model->getColorPickerOptions());
             FTK_CHECK(1 == model->getColorPickerOptions().sampleSize);
             FTK_CHECK(models::ColorPickerFormat::Float == model->getColorPickerOptions().format);
+            FTK_CHECK(models::ColorPickerSource::Display == model->getColorPickerOptions().source);
             models::ColorPickerOptions options;
             options.sampleSize = 0;
             options.format = models::ColorPickerFormat::U10;
             model->setColorPickerOptions(options);
             FTK_CHECK(1 == model->getColorPickerOptions().sampleSize);
             FTK_CHECK(models::ColorPickerFormat::U10 == model->getColorPickerOptions().format);
+
+            // What is read is kept with the rest.
+            options.source = models::ColorPickerSource::Scene;
+            model->setColorPickerOptions(options);
+            FTK_CHECK(models::ColorPickerSource::Scene == model->getColorPickerOptions().source);
 
             // The sizes offered start with the one pixel and are odd, so
             // that the pixel picked is in the middle.
@@ -96,10 +102,17 @@ namespace djv
             models::ColorPickerOptions written;
             written.sampleSize = 11;
             written.format = models::ColorPickerFormat::U16;
+            written.source = models::ColorPickerSource::Scene;
             to_json(json, written);
             models::ColorPickerOptions read;
             from_json(json, read);
             FTK_CHECK(written == read);
+            // Settings written before there was a choice of what is read
+            // read the display.
+            json.erase("Source");
+            read = models::ColorPickerOptions();
+            from_json(json, read);
+            FTK_CHECK(models::ColorPickerSource::Display == read.source);
         }
 
         void ViewportModelTest::_behavior()

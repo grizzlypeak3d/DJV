@@ -294,6 +294,7 @@ namespace djv
             std::shared_ptr<ftk::Observer<models::MouseSettings> > mouseSettingsObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::V2I> > > pickObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleObserver;
+            std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleSceneObserver;
             std::shared_ptr<ftk::ListObserver<models::ReviewAnnotation> > annotationsObserver;
 
             enum class MouseMode
@@ -877,6 +878,16 @@ namespace djv
                 [this](const std::optional<ftk::Color4F>&)
                 {
                     _hudUpdate();
+                });
+
+            p.colorSampleSceneObserver = ftk::Observer<std::optional<ftk::Color4F> >::create(
+                observeColorSampleScene(),
+                [this](const std::optional<ftk::Color4F>&)
+                {
+                    if (models::ColorPickerSource::Scene == _p->colorPickerOptions.source)
+                    {
+                        _hudUpdate();
+                    }
                 });
         }
 
@@ -2994,11 +3005,17 @@ namespace djv
             p.viewZoomLabel->setText(models::getHUDText(models::HUDItem::ViewZoom, data));
             ftk::setScreenshotTag(p.viewZoomLabel, "View.HUD.ViewZoom");
 
-            const auto& colorSample = observeColorSample()->get();
+            // The swatch is the color as the picture shows it, whichever
+            // the numbers are of.
+            const auto& colorSampleDisplay = observeColorSample()->get();
+            const auto& colorSample =
+                models::ColorPickerSource::Scene == p.colorPickerOptions.source ?
+                observeColorSampleScene()->get() :
+                colorSampleDisplay;
             const auto& pick = observePick()->get();
             p.colorPickerSwatch->setColor(
-                colorSample.has_value() ?
-                    getColorSampleDisplay(colorSample.value()) :
+                colorSampleDisplay.has_value() ?
+                    getColorSampleDisplay(colorSampleDisplay.value()) :
                     ftk::Color4F());
             // The HUD sits under the pointer, so a line that changes width
             // as values come and go moves exactly where the eye is. The
@@ -3013,14 +3030,21 @@ namespace djv
             const models::ColorPickerFormat colorFormat = p.colorPickerOptions.format;
             const int colorWidth = models::getColorPickerWidth(colorFormat);
             const int pickWidth = 4;
-            const std::string colorPickerFormat =
+            // Named for what is read, since the tool that says which may
+            // be closed; the two names are the same width.
+            const bool scene =
+                models::ColorPickerSource::Scene == p.colorPickerOptions.source;
+            const std::string colorPickerFormat = scene ?
+                "Scene: {0}, Pixel: {1}, {2}" :
                 "Color: {0}, Pixel: {1}, {2}";
             const size_t colorPickerWidth =
                 ftk::Format(colorPickerFormat).
                 arg(models::getColorPickerText(ftk::Color4F(), colorFormat, colorWidth)).
                 arg(0, pickWidth).
                 arg(0, pickWidth).str().size();
-            std::string colorPickerText = "Color: -, Pixel: -";
+            std::string colorPickerText = scene ?
+                "Scene: -, Pixel: -" :
+                "Color: -, Pixel: -";
             colorPickerText.resize(
                 std::max(colorPickerText.size(), colorPickerWidth),
                 ' ');

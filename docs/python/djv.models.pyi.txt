@@ -415,6 +415,12 @@ def getLabel(arg: ColorPickerFormat, /) -> str:
     left", "Queued", "Failed: ...".
     """
 
+@overload
+def getLabel(arg: ColorPickerSource, /) -> str:
+    """What an export's progress says in a line: "Frame 12 / 48, about a minute
+    left", "Queued", "Failed: ...".
+    """
+
 def getTotalLabel(progress: Sequence[ExportProgress]) -> str:
     """The time the finished exports took, added up: "3 done, 6 min 02 s in
     all". Empty with fewer than two, whose own rows say it. Failed and
@@ -2484,6 +2490,10 @@ def to_string(arg: ColorPickerFormat, /) -> str:
     """Convert to a string."""
 
 @overload
+def to_string(arg: ColorPickerSource, /) -> str:
+    """Convert to a string."""
+
+@overload
 def from_string(arg0: str, arg1: ExportRenderSize, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
@@ -2541,6 +2551,13 @@ def from_string(arg0: str, arg1: HUDPos, /) -> bool:
 
 @overload
 def from_string(arg0: str, arg1: ColorPickerFormat, /) -> bool:
+    """Convert from a string into the given object, returning whether the
+    string names a value. A Python enum cannot be changed in place, so for one
+    this only says whether the string is valid.
+    """
+
+@overload
+def from_string(arg0: str, arg1: ColorPickerSource, /) -> bool:
     """Convert from a string into the given object, returning whether the
     string names a value. A Python enum cannot be changed in place, so for one
     this only says whether the string is valid.
@@ -3964,6 +3981,18 @@ class ColorPickerFormat(enum.Enum):
 def getColorPickerFormatEnums() -> list[ColorPickerFormat]:
     """Get every value of ColorPickerFormat."""
 
+class ColorPickerSource(enum.Enum):
+    """What the color picker reads: the color as the display shows it, or as
+    the scene has it, which is the picture before the color management and the
+    display adjustments.
+    """
+    Display = 0
+
+    Scene = 1
+
+def getColorPickerSourceEnums() -> list[ColorPickerSource]:
+    """Get every value of ColorPickerSource."""
+
 class ColorPickerOptions:
     """Color picker options."""
     def __init__(self) -> None: ...
@@ -3983,6 +4012,13 @@ class ColorPickerOptions:
 
     @format.setter
     def format(self, arg: ColorPickerFormat, /) -> None: ...
+
+    @property
+    def source(self) -> ColorPickerSource:
+        """What is read, in the tool and the HUD."""
+
+    @source.setter
+    def source(self, arg: ColorPickerSource, /) -> None: ...
 
     def __eq__(self, arg: ColorPickerOptions, /) -> bool: ...
 

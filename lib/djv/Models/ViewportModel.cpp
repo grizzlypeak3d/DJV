@@ -58,6 +58,11 @@ namespace djv
             "Bottom Right");
 
         FTK_ENUM_IMPL(
+            ColorPickerSource,
+            "Display",
+            "Scene");
+
+        FTK_ENUM_IMPL(
             ColorPickerFormat,
             "Float",
             "8-bit",
@@ -488,6 +493,7 @@ namespace djv
         {
             json["SampleSize"] = in.sampleSize;
             json["Format"] = to_string(in.format);
+            json["Source"] = to_string(in.source);
         }
 
         void to_json(nlohmann::json& json, const HUDOptions& in)
@@ -506,6 +512,11 @@ namespace djv
         {
             json.at("SampleSize").get_to(out.sampleSize);
             from_string(json.at("Format").get<std::string>(), out.format);
+            // Not in settings written before there was one.
+            if (json.contains("Source"))
+            {
+                from_string(json.at("Source").get<std::string>(), out.source);
+            }
         }
 
         void from_json(const nlohmann::json& json, HUDOptions& out)

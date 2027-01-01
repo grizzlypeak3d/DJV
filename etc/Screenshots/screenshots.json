@@ -1215,6 +1215,10 @@
           "caption": "Pixel location"
         },
         {
+          "id": "ColorPicker.Source",
+          "caption": "Display or scene"
+        },
+        {
           "id": "ColorPicker.Sample",
           "caption": "Pixels averaged"
         },

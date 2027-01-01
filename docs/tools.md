@@ -74,11 +74,16 @@ the sampled RGBA values, the pixel position, and the current mouse binding.
 The color is kept when the frame or the file changes, until another pixel is
 picked or the last file is closed.
 
+**Source** is what the color is read from. **Display** is the color as it is
+shown. **Scene** is the color the picture holds, before OpenColorIO, the LUT,
+and the display adjustments, and is not limited to zero and one; the HUD
+names it **Scene**. The swatch and the luminance are of the display either way.
+
 **Sample** is how much of the picture the color is the average of: the pixel
 that was picked, or a block of pixels around it, from 3 x 3 to 21 x 21, which is
 outlined in the view while the tool is open. **Values** writes the color as it
-is, or as the code values of 8, 10, 12, or 16 bits. Both apply to the color in
-the HUD as well.
+is, or as the code values of 8, 10, 12, or 16 bits. All three apply to the
+color in the HUD as well.
 
 The color is read from the picture's own pixels with the color settings applied,
 so it is the same at any zoom and with any filter, and stays on the pixel that

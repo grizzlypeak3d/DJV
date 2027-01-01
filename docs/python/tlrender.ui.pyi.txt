@@ -1125,6 +1125,17 @@ class Viewport(feather_tk._feather_tk.IWidget):
         """
 
     @property
+    def observeColorSampleScene(self) -> IObservableOptionalColor4F:
+        """Observe the color sample of the scene: the same pixels before the
+        color management and the display adjustments, which is what the picture
+        holds. OpenColorIO, the LUT, the look, and the display's channels,
+        negative, color, levels, exposure and soft clip are left out; what
+        reads the picture and what places it are not. It is not clamped to zero
+        and one. It follows the color sample by one drawing, and is unset until
+        then and away from an image.
+        """
+
+    @property
     def scopeSize(self) -> feather_tk._feather_tk.Size2I:
         """
         The size of the picture kept for scopes, or a size that is not valid, the default, for none: the whole picture as the viewport draws it, whatever the view, read back for each frame.

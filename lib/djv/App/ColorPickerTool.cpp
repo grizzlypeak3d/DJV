@@ -28,10 +28,12 @@ namespace djv
             std::shared_ptr<ftk::ColorSwatch> colorSwatch;
             std::weak_ptr<ui::Viewport> viewport;
             std::optional<ftk::Color4F> colorSample;
+            std::optional<ftk::Color4F> colorSampleScene;
             models::ColorPickerOptions options;
 
             std::shared_ptr<ftk::ComboBox> sampleComboBox;
             std::shared_ptr<ftk::ComboBox> formatComboBox;
+            std::shared_ptr<ftk::ComboBox> sourceComboBox;
             std::shared_ptr<ftk::Label> colorLabel;
             std::shared_ptr<ftk::Label> luminanceLabel;
             std::shared_ptr<ftk::Label> pixelLabel;
@@ -41,6 +43,7 @@ namespace djv
 
             std::shared_ptr<ftk::Observer<std::optional<ftk::V2I> > > pickObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleObserver;
+            std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleSceneObserver;
             std::shared_ptr<ftk::Observer<models::ColorPickerOptions> > optionsObserver;
             std::shared_ptr<ftk::Observer<tl::HDR_EOTF> > hdrTransferObserver;
             std::shared_ptr<ftk::Observer<float> > hdrWhiteObserver;
@@ -106,6 +109,13 @@ namespace djv
             p.formatComboBox->setTooltip(ui::tooltip("Tools/ColorPickerFormat"));
             ftk::setScreenshotTag(p.formatComboBox, "ColorPicker.Format");
 
+            p.sourceComboBox = ftk::ComboBox::create(
+                context,
+                models::getColorPickerSourceLabels());
+            p.sourceComboBox->setHStretch(ftk::Stretch::Expanding);
+            p.sourceComboBox->setTooltip(ui::tooltip("Tools/ColorPickerSource"));
+            ftk::setScreenshotTag(p.sourceComboBox, "ColorPicker.Source");
+
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::None);
             p.colorSwatch->setParent(layout);
@@ -115,6 +125,7 @@ namespace djv
             p.formLayout->addRow("Color:", p.colorLabel);
             p.formLayout->addRow("Luminance:", p.luminanceLabel);
             p.formLayout->addRow("Pixel:", p.pixelLabel);
+            p.formLayout->addRow("Source:", p.sourceComboBox);
             p.formLayout->addRow("Sample:", p.sampleComboBox);
             p.formLayout->addRow("Values:", p.formatComboBox);
             p.formLayout->addRow("Mouse:", p.mouseLabel);
@@ -151,6 +162,17 @@ namespace djv
                     }
                 });
 
+            p.sourceComboBox->setIndexCallback(
+                [viewportModelWeak](int value)
+                {
+                    if (auto viewportModel = viewportModelWeak.lock())
+                    {
+                        auto options = viewportModel->getColorPickerOptions();
+                        options.source = static_cast<models::ColorPickerSource>(value);
+                        viewportModel->setColorPickerOptions(options);
+                    }
+                });
+
             p.optionsObserver = ftk::Observer<models::ColorPickerOptions>::create(
                 viewportModel->observeColorPickerOptions(),
                 [this, sampleSizes](const models::ColorPickerOptions& value)
@@ -169,6 +191,7 @@ namespace djv
                     }
                     p.sampleComboBox->setCurrentIndex(index);
                     p.formatComboBox->setCurrentIndex(static_cast<int>(value.format));
+                    p.sourceComboBox->setCurrentIndex(static_cast<int>(value.source));
                     _colorUpdate();
                 });
 
@@ -189,6 +212,14 @@ namespace djv
                 [this](const std::optional<ftk::Color4F>& value)
                 {
                     _p->colorSample = value;
+                    _colorUpdate();
+                });
+
+            p.colorSampleSceneObserver = ftk::Observer<std::optional<ftk::Color4F> >::create(
+                mainWindow->getViewport()->observeColorSampleScene(),
+                [this](const std::optional<ftk::Color4F>& value)
+                {
+                    _p->colorSampleScene = value;
                     _colorUpdate();
                 });
 
@@ -248,11 +279,20 @@ namespace djv
             ftk::Color4F swatch;
             std::string colorText = "-";
             std::string luminanceText = "-";
+            // The numbers are of the display or of the scene; the swatch
+            // and the luminance are of the display either way.
+            const auto& sample =
+                models::ColorPickerSource::Scene == p.options.source ?
+                p.colorSampleScene :
+                p.colorSample;
+            if (sample.has_value())
+            {
+                colorText = models::getColorPickerText(sample.value(), p.options.format);
+            }
             if (p.colorSample.has_value())
             {
                 const ftk::Color4F& color = p.colorSample.value();
                 swatch = color;
-                colorText = models::getColorPickerText(color, p.options.format);
                 if (auto viewport = p.viewport.lock())
                 {
                     // The swatch is the color as the picture shows it.
