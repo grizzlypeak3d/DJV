@@ -34,8 +34,6 @@ namespace djv
                 const std::shared_ptr<MainWindow>&,
                 const std::shared_ptr<IWidget>& parent = nullptr);
 
-            DJV_APP_API void tickEvent(bool, bool, const ftk::TickEvent&) override;
-
         private:
             void _colorUpdate();
             void _luminanceUpdate();

@@ -44,6 +44,7 @@ namespace djv
             std::shared_ptr<ftk::Observer<models::ColorPickerOptions> > optionsObserver;
             std::shared_ptr<ftk::Observer<tl::HDR_EOTF> > hdrTransferObserver;
             std::shared_ptr<ftk::Observer<float> > hdrWhiteObserver;
+            std::shared_ptr<ftk::Observer<ftk::WindowHDR> > windowHDRObserver;
             std::shared_ptr<ftk::Observer<models::MouseSettings> > settingsObserver;
         };
 
@@ -207,6 +208,15 @@ namespace djv
                     _colorUpdate();
                 });
 
+            // The window becomes HDR, or stops being, when it is moved to
+            // another display or the display is changed.
+            p.windowHDRObserver = ftk::Observer<ftk::WindowHDR>::create(
+                mainWindow->observeHDR(),
+                [this](const ftk::WindowHDR&)
+                {
+                    _colorUpdate();
+                });
+
             p.settingsObserver = ftk::Observer<models::MouseSettings>::create(
                 app->getSettingsModel()->observeMouse(),
                 [this](const models::MouseSettings& value)
@@ -273,27 +283,8 @@ namespace djv
             }
             if (visible != p.luminanceVisible)
             {
-                const bool first = !p.luminanceVisible.has_value();
                 p.luminanceVisible = visible;
                 p.formLayout->setRowVisible(p.luminanceLabel, visible);
-                if (!first)
-                {
-                    _colorUpdate();
-                }
-            }
-        }
-
-        void ColorPickerTool::tickEvent(
-            bool parentsVisible,
-            bool parentsEnabled,
-            const ftk::TickEvent& event)
-        {
-            IToolWidget::tickEvent(parentsVisible, parentsEnabled, event);
-            // A window becomes HDR, or stops being, without anything here
-            // being told: moved to another display, or the display changed.
-            if (parentsVisible)
-            {
-                _luminanceUpdate();
             }
         }
 
