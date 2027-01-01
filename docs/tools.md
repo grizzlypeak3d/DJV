@@ -71,6 +71,8 @@ Pick a pixel with **Ctrl** + left mouse button (the binding can be changed in
 the **Mouse** section of the **Settings** tool). The tool shows a color swatch,
 the sampled RGBA values, the pixel position, and the current mouse binding.
 **Luminance** is shown in nits for PQ encoded pictures and in HDR windows.
+The color is kept when the frame or the file changes, until another pixel is
+picked or the last file is closed.
 
 **Sample** is how much of the picture the color is the average of: the pixel
 that was picked, or a block of pixels around it, from 3 x 3 to 21 x 21, which is

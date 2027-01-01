@@ -83,6 +83,31 @@
       ]
     },
     {
+      "id": "color-picker-hold",
+      "strict": true,
+      "window": { "w": 1100, "h": 700 },
+      "setup": [
+        { "open": "tests/capture/Halves.png" },
+        { "open": "etc/SampleData/ColorPattern.png" },
+        { "tool": "Color Picker" },
+        { "wait": 0.5 },
+        { "pick": [ 50, 50 ] },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "1.000 0.000 0.000 1.000" },
+        { "command": "File/Prev" },
+        { "wait": 0.8 },
+        { "expect": "ColorPicker.Color", "text": "1.000 0.000 0.000 1.000" },
+        { "expect": "ColorPicker.Pixel", "text": "50 50" },
+        { "pick": [ 150, 50 ] },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "1.000 1.000 1.000 1.000" },
+        { "command": "File/CloseAll" },
+        { "wait": 0.5 },
+        { "expect": "ColorPicker.Color", "text": "-" },
+        { "expect": "ColorPicker.Pixel", "text": "-" }
+      ]
+    },
+    {
       "id": "drawing-outlives-review-tool",
       "strict": true,
       "window": { "w": 1920, "h": 600 },
