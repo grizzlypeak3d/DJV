@@ -36,6 +36,8 @@ namespace djv
             std::shared_ptr<ftk::Label> luminanceLabel;
             std::shared_ptr<ftk::Label> pixelLabel;
             std::shared_ptr<ftk::Label> mouseLabel;
+            std::shared_ptr<ftk::FormLayout> formLayout;
+            std::optional<bool> luminanceVisible;
 
             std::shared_ptr<ftk::Observer<std::optional<ftk::V2I> > > pickObserver;
             std::shared_ptr<ftk::Observer<std::optional<ftk::Color4F> > > colorSampleObserver;
@@ -106,15 +108,15 @@ namespace djv
             auto layout = ftk::VerticalLayout::create(context);
             layout->setSpacingRole(ftk::SizeRole::None);
             p.colorSwatch->setParent(layout);
-            auto formLayout = ftk::FormLayout::create(context, layout);
-            formLayout->setMarginRole(ftk::SizeRole::Margin);
-            formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
-            formLayout->addRow("Color:", p.colorLabel);
-            formLayout->addRow("Luminance:", p.luminanceLabel);
-            formLayout->addRow("Pixel:", p.pixelLabel);
-            formLayout->addRow("Sample:", p.sampleComboBox);
-            formLayout->addRow("Values:", p.formatComboBox);
-            formLayout->addRow("Mouse:", p.mouseLabel);
+            p.formLayout = ftk::FormLayout::create(context, layout);
+            p.formLayout->setMarginRole(ftk::SizeRole::Margin);
+            p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.formLayout->addRow("Color:", p.colorLabel);
+            p.formLayout->addRow("Luminance:", p.luminanceLabel);
+            p.formLayout->addRow("Pixel:", p.pixelLabel);
+            p.formLayout->addRow("Sample:", p.sampleComboBox);
+            p.formLayout->addRow("Values:", p.formatComboBox);
+            p.formLayout->addRow("Mouse:", p.mouseLabel);
 
             _setWidget(layout);
 
@@ -254,6 +256,45 @@ namespace djv
             p.colorSwatch->setColor(swatch);
             p.colorLabel->setText(colorText);
             p.luminanceLabel->setText(luminanceText);
+            _luminanceUpdate();
+        }
+
+        void ColorPickerTool::_luminanceUpdate()
+        {
+            FTK_P();
+            if (!p.formLayout)
+                return;
+            // The row is there where a color stands for a luminance, a PQ
+            // picture or an HDR window, whether or not one has been picked.
+            bool visible = false;
+            if (auto viewport = p.viewport.lock())
+            {
+                visible = viewport->getColorSampleNits(ftk::Color4F()).has_value();
+            }
+            if (visible != p.luminanceVisible)
+            {
+                const bool first = !p.luminanceVisible.has_value();
+                p.luminanceVisible = visible;
+                p.formLayout->setRowVisible(p.luminanceLabel, visible);
+                if (!first)
+                {
+                    _colorUpdate();
+                }
+            }
+        }
+
+        void ColorPickerTool::tickEvent(
+            bool parentsVisible,
+            bool parentsEnabled,
+            const ftk::TickEvent& event)
+        {
+            IToolWidget::tickEvent(parentsVisible, parentsEnabled, event);
+            // A window becomes HDR, or stops being, without anything here
+            // being told: moved to another display, or the display changed.
+            if (parentsVisible)
+            {
+                _luminanceUpdate();
+            }
         }
 
         ColorPickerTool::ColorPickerTool() :

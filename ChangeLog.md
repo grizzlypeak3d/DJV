@@ -47,6 +47,7 @@ Changes:
 * The color picker can average a block of pixels, and write its values as
   8, 10, 12, or 16-bit code values (#951).
 * The color picker keeps its color when another file is shown.
+* The color picker shows its luminance only for PQ pictures and HDR windows.
 * Text fields move and delete by word, with Ctrl and the arrow keys,
   Backspace, and Delete (Option on macOS). A double click selects a word and
   a triple click the line (#935).

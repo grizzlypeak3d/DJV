@@ -94,6 +94,7 @@
         { "pick": [ 50, 50 ] },
         { "wait": 0.5 },
         { "expect": "ColorPicker.Color", "text": "1.000 0.000 0.000 1.000" },
+        { "expect": "ColorPicker.Luminance", "visible": false },
         { "command": "File/Prev" },
         { "wait": 0.8 },
         { "expect": "ColorPicker.Color", "text": "1.000 0.000 0.000 1.000" },
