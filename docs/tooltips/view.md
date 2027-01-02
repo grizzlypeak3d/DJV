@@ -40,13 +40,6 @@ Show the blue channel.
 
 Show the alpha channel.
 
-## View/Normalize
-
-Stretch each channel of the picture to fill zero to one by its own range: its
-lowest value becomes zero and its highest one. For looking at data such as
-depth, positions, or object IDs. The alpha is a channel like the others. The
-ranges are found for each frame.
-
 ## View/Negative
 
 Show the image as a negative.

@@ -87,12 +87,13 @@ namespace djv
         DJV_MODELS_API void setAdjustmentsEnabled(tl::DisplayOptions&, bool);
 
         //! Get the range the histogram the levels are set by is drawn
-        //! across: that of the picture's red, green and blue taken
-        //! together, so that it fills the width whatever the values are,
-        //! and taken out to zero and to one where it falls a little short
-        //! of them, so that an ordinary picture's is zero to one from
-        //! frame to frame. Zero to one where there is no range.
-        DJV_MODELS_API tl::ImageRange getLevelsHistogramRange(const tl::ImageRanges&);
+        //! across, from the range of the picture's color
+        //! (tl::getImageColorRange()): the picture's own, so that it
+        //! fills the width whatever the values are, and taken out to zero
+        //! and to one where it falls a little short of them, so that an
+        //! ordinary picture's is zero to one from frame to frame. Zero to
+        //! one where there is no range.
+        DJV_MODELS_API tl::ImageRange getLevelsHistogramRange(const std::optional<tl::ImageRange>&);
 
         //! Get where between the levels' input low and high, from zero to
         //! one, the value is that a gamma takes to the middle of the

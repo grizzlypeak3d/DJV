@@ -59,7 +59,6 @@ namespace djv
             std::vector<ftk::ImageType> colorBuffers;
 
             std::shared_ptr<ftk::ComboBox> channelsComboBox;
-            std::shared_ptr<ftk::CheckBox> normalizeCheckBox;
             std::shared_ptr<ftk::CheckBox> negativeCheckBox;
             std::shared_ptr<ftk::CheckBox> mirrorXCheckBox;
             std::shared_ptr<ftk::CheckBox> mirrorYCheckBox;
@@ -90,10 +89,6 @@ namespace djv
                 ftk::getChannelDisplayLabels());
             p.channelsComboBox->setHStretch(ftk::Stretch::Expanding);
             ftk::setScreenshotTag(p.channelsComboBox, "View.Options.Channels");
-
-            p.normalizeCheckBox = ftk::CheckBox::create(context);
-            p.normalizeCheckBox->setTooltip(tooltip("View/Normalize"));
-            ftk::setScreenshotTag(p.normalizeCheckBox, "View.Options.Normalize");
 
             p.negativeCheckBox = ftk::CheckBox::create(context);
             ftk::setScreenshotTag(p.negativeCheckBox, "View.Options.Negative");
@@ -151,7 +146,6 @@ namespace djv
             p.layout->setMarginRole(ftk::SizeRole::Margin);
             p.layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             p.layout->addRow("Channels:", p.channelsComboBox);
-            p.layout->addRow("Normalize:", p.normalizeCheckBox);
             p.layout->addRow("Negative:", p.negativeCheckBox);
             p.layout->addRow("Mirror:", mirrorLayout);
             p.layout->addRow("Minify:", p.minifyComboBox);
@@ -178,7 +172,6 @@ namespace djv
                 {
                     FTK_P();
                     p.channelsComboBox->setCurrentIndex(static_cast<int>(value.channels));
-                    p.normalizeCheckBox->setChecked(value.normalize);
                     p.negativeCheckBox->setChecked(value.negative);
                     p.mirrorXCheckBox->setChecked(value.mirror.x);
                     p.mirrorYCheckBox->setChecked(value.mirror.y);
@@ -216,14 +209,6 @@ namespace djv
                 {
                     auto options = viewportModel->getDisplayOptions();
                     options.channels = static_cast<ftk::ChannelDisplay>(value);
-                    viewportModel->setDisplayOptions(options);
-                });
-
-            p.normalizeCheckBox->setCheckedCallback(
-                [viewportModel](bool value)
-                {
-                    auto options = viewportModel->getDisplayOptions();
-                    options.normalize = value;
                     viewportModel->setDisplayOptions(options);
                 });
 

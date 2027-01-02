@@ -125,7 +125,9 @@ ends; a handle whose value is outside is hollow.
 
 ## Color/LevelsAuto
 
-Set the input low and high to the lowest and highest values in the frame.
+Set the input low and high to the lowest and highest values in the frame. A
+value that stands far apart from the rest, such as the depth a renderer writes
+where there is nothing, is left out.
 
 ## Color/AdjustAdd
 

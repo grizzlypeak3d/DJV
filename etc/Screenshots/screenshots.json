@@ -260,10 +260,6 @@
           "caption": "Channels"
         },
         {
-          "id": "View.Options.Normalize",
-          "caption": "Normalize"
-        },
-        {
           "id": "View.Options.Negative",
           "caption": "Negative"
         },

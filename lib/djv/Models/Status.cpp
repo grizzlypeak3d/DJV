@@ -12,7 +12,6 @@ namespace djv
             return
             {
                 { "Channels", "Image channels", "View" },
-                { "Normalize", "Normalize", "View" },
                 { "Negative", "Negative", "View" },
                 { "ClippingWarning", "Clipping warning", "View" },
                 { "Mirror", "Mirror", "View" },
@@ -54,7 +53,6 @@ namespace djv
             return
             {
                 { "Channels", display.channels != ftk::ChannelDisplay::Color },
-                { "Normalize", display.normalize },
                 { "Negative", display.negative },
                 { "ClippingWarning", options.foreground.clippingWarning.enabled },
                 { "Mirror", display.mirror.x || display.mirror.y },

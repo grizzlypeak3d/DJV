@@ -192,20 +192,6 @@ namespace djv
                 });
 
             _addCheckCommand(
-                "Normalize",
-                ui::tooltip("View/Normalize"),
-                [appWeak](const nlohmann::json& args)
-                {
-                    const bool value = args.at("value").get<bool>();
-                    if (auto app = appWeak.lock())
-                    {
-                        auto options = app->getViewportModel()->getDisplayOptions();
-                        options.normalize = value;
-                        app->getViewportModel()->setDisplayOptions(options);
-                    }
-                });
-
-            _addCheckCommand(
                 "Negative",
                 ui::tooltip("View/Negative"),
                 [appWeak](const nlohmann::json& args)
@@ -451,9 +437,6 @@ namespace djv
             _actions["Alpha"] = ftk::Action::create(
                 "Alpha Channel",
                 _checkCommand("Alpha"));
-            _actions["Normalize"] = ftk::Action::create(
-                "Normalize",
-                _checkCommand("Normalize"));
             _actions["Negative"] = ftk::Action::create(
                 "Negative",
                 _checkCommand("Negative"));
@@ -523,7 +506,6 @@ namespace djv
             _addShortcut("Green");
             _addShortcut("Blue");
             _addShortcut("Alpha");
-            _addShortcut("Normalize");
             _addShortcut("Negative");
             _addShortcut("MirrorHorizontal");
             _addShortcut("MirrorVertical");
@@ -555,7 +537,6 @@ namespace djv
                     _actions["Blue"]->setChecked(ftk::ChannelDisplay::Blue == value.channels);
                     _actions["Alpha"]->setChecked(ftk::ChannelDisplay::Alpha == value.channels);
 
-                    _actions["Normalize"]->setChecked(value.normalize);
                     _actions["Negative"]->setChecked(value.negative);
                     _actions["MirrorHorizontal"]->setChecked(value.mirror.x);
                     _actions["MirrorVertical"]->setChecked(value.mirror.y);

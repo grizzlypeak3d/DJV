@@ -48,8 +48,6 @@ Changes:
   8, 10, 12, or 16-bit code values, and read the scene color, before the color
   management (#951).
 * The color picker keeps its color when another file is shown.
-* Add View > Normalize, which stretches each channel of the picture by its
-  own range, for looking at data such as depth, positions, or object IDs.
 * Pictures with 32-bit integer channels are drawn (#1016).
 * Add a histogram to the Levels adjustment in the Color tool, with handles to
   drag for the input low, gamma, and high, and an Auto button.

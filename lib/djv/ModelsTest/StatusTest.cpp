@@ -44,7 +44,7 @@ namespace djv
         {
             // Every item has a value, and nothing is on by default.
             const auto items = models::getStatusItems();
-            FTK_CHECK(13 == items.size());
+            FTK_CHECK(12 == items.size());
             const auto values = models::getStatus(models::StatusOptions());
             for (const auto& item : items)
             {
@@ -97,11 +97,6 @@ namespace djv
                 models::StatusOptions options;
                 options.display.channels = ftk::ChannelDisplay::Red;
                 FTK_CHECK(only(options, "Channels"));
-            }
-            {
-                models::StatusOptions options;
-                options.display.normalize = true;
-                FTK_CHECK(only(options, "Normalize"));
             }
             {
                 models::StatusOptions options;

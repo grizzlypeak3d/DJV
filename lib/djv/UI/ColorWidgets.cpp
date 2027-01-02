@@ -859,7 +859,7 @@ namespace djv
             std::weak_ptr<tl::ui::Viewport> viewport;
             std::shared_ptr<LevelsHistogramWidget> histogram;
             std::shared_ptr<ftk::ToolButton> autoButton;
-            std::shared_ptr<ftk::HorizontalLayout> histogramLayout;
+            std::shared_ptr<ftk::VerticalLayout> histogramLayout;
             bool histogramShown = false;
             //! The range of the picture's red, green and blue together.
             std::optional<tl::ImageRange> pictureRange;
@@ -898,13 +898,14 @@ namespace djv
             layout->setMarginRole(ftk::SizeRole::Margin);
             layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
 
-            p.histogramLayout = ftk::HorizontalLayout::create(context, layout);
+            // The histogram across the whole width, and Auto under it.
+            p.histogramLayout = ftk::VerticalLayout::create(context, layout);
             p.histogramLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
             p.histogram = LevelsHistogramWidget::create(context, p.histogramLayout);
             p.histogram->setTooltip(tooltip("Color/LevelsHistogram"));
             ftk::setScreenshotTag(p.histogram, "Color.Adjust.Histogram");
             p.autoButton = ftk::ToolButton::create(context, "Auto", p.histogramLayout);
-            p.autoButton->setVAlign(ftk::VAlign::Top);
+            p.autoButton->setHAlign(ftk::HAlign::Left);
             p.autoButton->setTooltip(tooltip("Color/LevelsAuto"));
             ftk::setScreenshotTag(p.autoButton, "Color.Adjust.Auto");
             p.histogram->setCallback(
@@ -1005,8 +1006,16 @@ namespace djv
                         // A value from elsewhere -- the histogram, a
                         // review, a script -- that is beyond the range
                         // extends it, as one that is typed does: kept to
-                        // the range it would be written back changed.
-                        p.rows[i].slider->getModel()->setValueSoft(values[i].get(options));
+                        // the range it would be written back changed. Put
+                        // back to its default, the slider has its own
+                        // range again.
+                        const float v = values[i].get(options);
+                        auto model = p.rows[i].slider->getModel();
+                        if (v == values[i].defaultValue && model->getRange() != values[i].range)
+                        {
+                            model->setRange(values[i].range);
+                        }
+                        model->setValueSoft(v);
                     }
                     p.histogram->setLevels(options.levels);
                     // One made some other way, such as by a review that was
@@ -1070,22 +1079,13 @@ namespace djv
                     {
                         FTK_P();
                         // The range of the picture, which the automatic
-                        // levels are, and the histogram across it.
-                        const tl::ImageRanges ranges = tl::getImageRanges(picture);
-                        p.pictureRange.reset();
-                        for (size_t c = 0; c < 3; ++c)
-                        {
-                            if (const auto& range = ranges.channels[c])
-                            {
-                                p.pictureRange = p.pictureRange.has_value() ?
-                                    tl::ImageRange{
-                                        std::min(p.pictureRange->min, range->min),
-                                        std::max(p.pictureRange->max, range->max) } :
-                                    *range;
-                            }
-                        }
+                        // levels are, and the histogram across it. A value
+                        // that stands far apart from the rest, such as a
+                        // depth where there is nothing, is not a part of
+                        // it, and is counted at the histogram's end.
+                        p.pictureRange = tl::getImageColorRange(picture);
                         const tl::ImageRange histogramRange =
-                            models::getLevelsHistogramRange(ranges);
+                            models::getLevelsHistogramRange(p.pictureRange);
                         p.histogram->setHistogram(tl::getImageHistogram(
                             picture,
                             histogramRange));

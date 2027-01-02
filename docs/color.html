@@ -92,6 +92,7 @@
 <p><img src="assets/color-levels.svg" alt="Levels histogram"></p>
 <p>With <strong>Levels</strong> added, a histogram of the frame is shown over the adjustments: how many pixels have each value, for red, green, and blue, as the levels are given them. Drag the three handles under it to set <strong>In low</strong>, <strong>Gamma</strong>, and <strong>In high</strong>; what the low and high leave out is in shadow.</p>
 <p>The histogram is drawn across the picture's own range, which is marked at its ends, so it fills the width for a picture whose values are not zero to one, such as depth or object IDs. A handle whose value is outside that range sits at the end and is hollow. <strong>Auto</strong> sets the low and high to the lowest and highest values in the frame.</p>
+<p>A value that stands far apart from the rest is left out of the range, and is counted at the end of the histogram: the depth a renderer writes where there is nothing, say, which can be ten billion beside depths of a few tens.</p>
 <h2 id="display">Display</h2>
 <p><img src="assets/color-display.svg" alt="Display"></p>
 <p>The display and view are the viewport's. The secondary window can be given a display and view of its own in the <strong>Displays</strong> tool; see <a href="main-window.html#secondary-window">Secondary window</a>.</p>

@@ -229,21 +229,12 @@ namespace djv
             return ftk::join(out, ", ");
         }
 
-        tl::ImageRange getLevelsHistogramRange(const tl::ImageRanges& ranges)
+        tl::ImageRange getLevelsHistogramRange(const std::optional<tl::ImageRange>& range)
         {
             tl::ImageRange out{ 0.F, 1.F };
-            bool any = false;
-            float min = 0.F;
-            float max = 0.F;
-            for (size_t c = 0; c < 3; ++c)
-            {
-                if (const auto& range = ranges.channels[c])
-                {
-                    min = any ? std::min(min, range->min) : range->min;
-                    max = any ? std::max(max, range->max) : range->max;
-                    any = true;
-                }
-            }
+            const bool any = range.has_value();
+            const float min = any ? range->min : 0.F;
+            const float max = any ? range->max : 0.F;
             const float width = max - min;
             if (any && width > 0.F && std::isfinite(width))
             {

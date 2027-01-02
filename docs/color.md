@@ -181,6 +181,10 @@ such as depth or object IDs. A handle whose value is outside that range sits at
 the end and is hollow. **Auto** sets the low and high to the lowest and highest
 values in the frame.
 
+A value that stands far apart from the rest is left out of the range, and is
+counted at the end of the histogram: the depth a renderer writes where there is
+nothing, say, which can be ten billion beside depths of a few tens.
+
 ## Display
 
 ![Display](assets/color-display.svg)

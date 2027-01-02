@@ -169,9 +169,7 @@ namespace djv
             };
             const auto ranges = [](float min, float max)
             {
-                tl::ImageRanges out;
-                out.channels[0] = tl::ImageRange{ min, max };
-                return out;
+                return std::optional<tl::ImageRange>(tl::ImageRange{ min, max });
             };
 
             // The histogram is across the picture's own range, taken out
@@ -180,7 +178,7 @@ namespace djv
                 // Without a picture, and for an ordinary one that falls a
                 // little short of both ends: zero to one.
                 FTK_CHECK((tl::ImageRange{ 0.F, 1.F }) ==
-                    models::getLevelsHistogramRange(tl::ImageRanges()));
+                    models::getLevelsHistogramRange(std::nullopt));
                 FTK_CHECK((tl::ImageRange{ 0.F, 1.F }) ==
                     models::getLevelsHistogramRange(ranges(.01F, .97F)));
                 // Values all near zero: up to the greatest of them.
@@ -197,13 +195,9 @@ namespace djv
                 // A dark picture: up to where it ends.
                 const auto dark = models::getLevelsHistogramRange(ranges(0.F, .4F));
                 FTK_CHECK(0.F == dark.min && close(dark.max, .4F));
-                // The channels together, and not the alpha.
-                tl::ImageRanges several;
-                several.channels[0] = tl::ImageRange{ 2.F, 3.F };
-                several.channels[1] = tl::ImageRange{ 5.F, 8.F };
-                several.channels[3] = tl::ImageRange{ -100.F, 100.F };
-                FTK_CHECK((tl::ImageRange{ 2.F, 8.F }) ==
-                    models::getLevelsHistogramRange(several));
+                // A range with no width: zero to one.
+                FTK_CHECK((tl::ImageRange{ 0.F, 1.F }) ==
+                    models::getLevelsHistogramRange(ranges(3.F, 3.F)));
             }
 
             // The gamma's handle: in the middle for none, to the left for a
