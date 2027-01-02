@@ -11,6 +11,8 @@
 #include <djv/UI/ColorTabsWidget.h>
 #include <djv/UI/ColorWidgets.h>
 
+#include <tlRender/UI/Viewport.h>
+
 #include <djv/Models/ColorModel.h>
 #include <djv/Models/ColorTabsModel.h>
 #include <djv/Models/OCIOModel.h>
@@ -96,7 +98,13 @@ namespace djv
                     nb::arg("context"),
                     nb::arg("settings"),
                     nb::arg("viewportModel"),
-                    nb::arg("parent") = nullptr);
+                    nb::arg("parent") = nullptr)
+                .def(
+                    "setViewport",
+                    &AdjustWidget::setViewport,
+                    nb::arg("viewport"),
+                    "Set the viewport whose picture the levels' histogram "
+                    "is of, or None for an empty histogram.");
 
             nb::class_<ColorDisplayWidget, ftk::IContainer>(
                 m, "ColorDisplayWidget",

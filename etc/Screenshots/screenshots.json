@@ -1037,6 +1037,118 @@
       "layout": "columns"
     },
     {
+      "id": "color-levels",
+      "window": {
+        "w": 900,
+        "h": 700,
+        "splitter2": 0.7
+      },
+      "crop": "MainWindow.Tools",
+      "setup": [
+        {
+          "open": "etc/SampleData/BART_2021-02-07.#.jpg"
+        },
+        {
+          "frame": 88
+        },
+        {
+          "tool": "Color",
+          "expand": [
+            "Adjust"
+          ]
+        },
+        {
+          "click": "Color.Adjust.Add"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Down"
+        },
+        {
+          "key": "Return"
+        },
+        {
+          "wait": 0.5
+        },
+        {
+          "drag": [
+            [
+              "Color.Adjust.Histogram",
+              0.02,
+              0.93
+            ],
+            [
+              "Color.Adjust.Histogram",
+              0.12,
+              0.93
+            ]
+          ]
+        },
+        {
+          "drag": [
+            [
+              "Color.Adjust.Histogram",
+              0.985,
+              0.93
+            ],
+            [
+              "Color.Adjust.Histogram",
+              0.86,
+              0.93
+            ]
+          ]
+        },
+        {
+          "wait": 0.3
+        },
+        {
+          "hover": [
+            10,
+            600
+          ]
+        }
+      ],
+      "annotate": [
+        {
+          "id": "Color.Adjust.Histogram",
+          "caption": "Histogram and handles"
+        },
+        {
+          "id": "Color.Adjust.Auto",
+          "caption": "Fit to the frame"
+        },
+        {
+          "id": "Color.Adjust.In low",
+          "caption": "Input low"
+        },
+        {
+          "id": "Color.Adjust.In high",
+          "caption": "Input high"
+        }
+      ],
+      "layout": "columns"
+    },
+    {
       "id": "color-display",
       "window": {
         "w": 900,

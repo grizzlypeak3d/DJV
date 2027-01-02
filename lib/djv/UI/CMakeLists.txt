@@ -25,6 +25,7 @@ set(HEADERS
     ExportWidget.h
     ExportWidgets.h
     InfoWidget.h
+    LevelsHistogramWidget.h
     MagnifyWidget.h
     ScopeWidget.h
     ViewWidgets.h
@@ -62,6 +63,7 @@ set(SOURCE
     ExportWidget.cpp
     ExportWidgets.cpp
     InfoWidget.cpp
+    LevelsHistogramWidget.cpp
     MagnifyWidget.cpp
     ScopeWidget.cpp
     ViewWidgets.cpp

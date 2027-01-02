@@ -116,6 +116,17 @@ Turn the adjustments on and off, to see the picture with and without them.
 
 Reset the adjustments.
 
+## Color/LevelsHistogram
+
+How many pixels have each value, for red, green, and blue, as the levels are
+given them. Drag the handles under it to set the input low, the gamma, and the
+input high. It is drawn across the picture's own range, which is marked at its
+ends; a handle whose value is outside is hollow.
+
+## Color/LevelsAuto
+
+Set the input low and high to the lowest and highest values in the frame.
+
 ## Color/AdjustAdd
 
 Add an adjustment. They are applied in the order they are shown.

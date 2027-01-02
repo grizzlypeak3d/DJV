@@ -58,6 +58,11 @@ class AdjustWidget(feather_tk._feather_tk.IContainer):
 
     def __init__(self, context: feather_tk._feather_tk.Context, settings: feather_tk._feather_tk.Settings, viewportModel: djv._djv.models.ViewportModel, parent: feather_tk._feather_tk.IWidget | None = None) -> None: ...
 
+    def setViewport(self, viewport: tlrender._tlrender.ui.Viewport) -> None:
+        """
+        Set the viewport whose picture the levels' histogram is of, or None for an empty histogram.
+        """
+
 class ColorDisplayWidget(feather_tk._feather_tk.IContainer):
     """The viewport's display and view, and a calibration LUT."""
 

@@ -51,6 +51,8 @@ Changes:
 * Add View > Normalize, which stretches each channel of the picture by its
   own range, for looking at data such as depth, positions, or object IDs.
 * Pictures with 32-bit integer channels are drawn (#1016).
+* Add a histogram to the Levels adjustment in the Color tool, with handles to
+  drag for the input low, gamma, and high, and an Auto button.
 * The color picker shows its luminance only for PQ pictures and HDR windows.
 * The Magnify tool outlines the picked pixel, and a pixel can be picked in the
   magnified view (#629).

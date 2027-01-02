@@ -7,6 +7,8 @@
 
 #include <tlRender/Timeline/DisplayOptions.h>
 
+#include <tlRender/Core/ImageRange.h>
+
 #include <ftk/Core/Range.h>
 #include <ftk/Core/Util.h>
 
@@ -83,6 +85,23 @@ namespace djv
         //! Turn the adjustments that have been made on or off, to see the
         //! picture with and without them.
         DJV_MODELS_API void setAdjustmentsEnabled(tl::DisplayOptions&, bool);
+
+        //! Get the range the histogram the levels are set by is drawn
+        //! across: that of the picture's red, green and blue taken
+        //! together, so that it fills the width whatever the values are,
+        //! and taken out to zero and to one where it falls a little short
+        //! of them, so that an ordinary picture's is zero to one from
+        //! frame to frame. Zero to one where there is no range.
+        DJV_MODELS_API tl::ImageRange getLevelsHistogramRange(const tl::ImageRanges&);
+
+        //! Get where between the levels' input low and high, from zero to
+        //! one, the value is that a gamma takes to the middle of the
+        //! output: the place of the middle handle under a histogram.
+        DJV_MODELS_API float getLevelsGammaPos(float gamma);
+
+        //! Get the gamma that takes the value at a place between the
+        //! input low and high to the middle of the output.
+        DJV_MODELS_API float getLevelsGamma(float pos);
 
         //! Get the adjustments that are on and change the picture, as text:
         //! "Saturation 0.80, Exposure +0.50". Empty when none does.

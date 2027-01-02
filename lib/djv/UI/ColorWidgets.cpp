@@ -5,6 +5,7 @@
 #include <djv/Models/SettingsModel.h>
 
 #include <djv/UI/FolderAccess.h>
+#include <djv/UI/LevelsHistogramWidget.h>
 #include <djv/UI/Tooltips.h>
 
 #include <djv/Models/Adjustments.h>
@@ -14,6 +15,7 @@
 #include <djv/Models/SettingsKeys.h>
 #include <djv/Models/ViewportModel.h>
 
+#include <tlRender/UI/Viewport.h>
 #include <tlRender/Timeline/Util.h>
 
 #include <ftk/UI/Action.h>
@@ -34,6 +36,8 @@
 #include <ftk/Core/String.h>
 
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <set>
 
 namespace djv
@@ -850,7 +854,18 @@ namespace djv
             std::shared_ptr<ftk::ToolButton> addButton;
             std::shared_ptr<ftk::Menu> menu;
 
+            //! The histogram the levels are set by, over their rows, of
+            //! the viewport's picture while it is in view.
+            std::weak_ptr<tl::ui::Viewport> viewport;
+            std::shared_ptr<LevelsHistogramWidget> histogram;
+            std::shared_ptr<ftk::ToolButton> autoButton;
+            std::shared_ptr<ftk::HorizontalLayout> histogramLayout;
+            bool histogramShown = false;
+            //! The range of the picture's red, green and blue together.
+            std::optional<tl::ImageRange> pictureRange;
+
             std::shared_ptr<ftk::Observer<tl::DisplayOptions> > optionsObserver;
+            std::shared_ptr<ftk::Observer<std::shared_ptr<ftk::Image> > > pictureObserver;
         };
 
         void AdjustWidget::_init(
@@ -882,6 +897,41 @@ namespace djv
             _setWidget(layout);
             layout->setMarginRole(ftk::SizeRole::Margin);
             layout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+
+            p.histogramLayout = ftk::HorizontalLayout::create(context, layout);
+            p.histogramLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.histogram = LevelsHistogramWidget::create(context, p.histogramLayout);
+            p.histogram->setTooltip(tooltip("Color/LevelsHistogram"));
+            ftk::setScreenshotTag(p.histogram, "Color.Adjust.Histogram");
+            p.autoButton = ftk::ToolButton::create(context, "Auto", p.histogramLayout);
+            p.autoButton->setVAlign(ftk::VAlign::Top);
+            p.autoButton->setTooltip(tooltip("Color/LevelsAuto"));
+            ftk::setScreenshotTag(p.autoButton, "Color.Adjust.Auto");
+            p.histogram->setCallback(
+                [viewportModel](const tl::Levels& levels)
+                {
+                    // Set as they are, and the levels turned on: the
+                    // adjustments' values take a change too small for a
+                    // slider as none, and a picture's whole range can be
+                    // smaller than that.
+                    auto options = viewportModel->getDisplayOptions();
+                    options.levels.inLow = levels.inLow;
+                    options.levels.inHigh = levels.inHigh;
+                    options.levels.gamma = levels.gamma;
+                    options.levels.enabled = true;
+                    viewportModel->setDisplayOptions(options);
+                });
+            p.histogram->setShownCallback(
+                [this](bool value)
+                {
+                    _p->histogramShown = value;
+                    _pictureUpdate();
+                });
+            p.autoButton->setClickedCallback(
+                [this]
+                {
+                    _levelsAuto();
+                });
 
             p.formLayout = ftk::FormLayout::create(context, layout);
             p.formLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
@@ -952,8 +1002,13 @@ namespace djv
                     const auto& values = models::getAdjustmentValues();
                     for (size_t i = 0; i < values.size(); ++i)
                     {
-                        p.rows[i].slider->setValue(values[i].get(options));
+                        // A value from elsewhere -- the histogram, a
+                        // review, a script -- that is beyond the range
+                        // extends it, as one that is typed does: kept to
+                        // the range it would be written back changed.
+                        p.rows[i].slider->getModel()->setValueSoft(values[i].get(options));
                     }
+                    p.histogram->setLevels(options.levels);
                     // One made some other way, such as by a review that was
                     // opened, has a row as well.
                     const auto added = p.added;
@@ -977,7 +1032,13 @@ namespace djv
         {}
 
         AdjustWidget::~AdjustWidget()
-        {}
+        {
+            FTK_P();
+            if (auto viewport = p.viewport.lock())
+            {
+                viewport->setLevelsPictureSize(ftk::Size2I());
+            }
+        }
 
         std::shared_ptr<AdjustWidget> AdjustWidget::create(
             const std::shared_ptr<ftk::Context>& context,
@@ -988,6 +1049,92 @@ namespace djv
             auto out = std::shared_ptr<AdjustWidget>(new AdjustWidget);
             out->_init(context, settings, viewportModel, parent);
             return out;
+        }
+
+        void AdjustWidget::setViewport(const std::shared_ptr<tl::ui::Viewport>& value)
+        {
+            FTK_P();
+            if (auto viewport = p.viewport.lock())
+            {
+                viewport->setLevelsPictureSize(ftk::Size2I());
+            }
+            p.viewport = value;
+            p.pictureObserver.reset();
+            p.pictureRange.reset();
+            p.histogram->setHistogram(tl::ImageHistogram());
+            if (value)
+            {
+                p.pictureObserver = ftk::Observer<std::shared_ptr<ftk::Image> >::create(
+                    value->observeLevelsPicture(),
+                    [this](const std::shared_ptr<ftk::Image>& picture)
+                    {
+                        FTK_P();
+                        // The range of the picture, which the automatic
+                        // levels are, and the histogram across it.
+                        const tl::ImageRanges ranges = tl::getImageRanges(picture);
+                        p.pictureRange.reset();
+                        for (size_t c = 0; c < 3; ++c)
+                        {
+                            if (const auto& range = ranges.channels[c])
+                            {
+                                p.pictureRange = p.pictureRange.has_value() ?
+                                    tl::ImageRange{
+                                        std::min(p.pictureRange->min, range->min),
+                                        std::max(p.pictureRange->max, range->max) } :
+                                    *range;
+                            }
+                        }
+                        const tl::ImageRange histogramRange =
+                            models::getLevelsHistogramRange(ranges);
+                        p.histogram->setHistogram(tl::getImageHistogram(
+                            picture,
+                            histogramRange));
+                        // The input low and high are written with the
+                        // places the picture's values need: two for an
+                        // ordinary picture, and more for values that are
+                        // all within a hundredth of each other.
+                        const int precision = std::clamp(
+                            2 - static_cast<int>(std::floor(std::log10(
+                                histogramRange.max - histogramRange.min))),
+                            2,
+                            7);
+                        const auto& values = models::getAdjustmentValues();
+                        for (size_t i = 0; i < values.size(); ++i)
+                        {
+                            if ("In low" == values[i].name || "In high" == values[i].name)
+                            {
+                                p.rows[i].slider->setPrecision(precision);
+                            }
+                        }
+                        p.autoButton->setEnabled(
+                            p.pictureRange.has_value() &&
+                            p.pictureRange->max > p.pictureRange->min);
+                    });
+            }
+            _pictureUpdate();
+        }
+
+        void AdjustWidget::_pictureUpdate()
+        {
+            FTK_P();
+            if (auto viewport = p.viewport.lock())
+            {
+                // Small: a histogram needs the values and not the detail.
+                viewport->setLevelsPictureSize(
+                    p.histogramShown ? ftk::Size2I(320, 180) : ftk::Size2I());
+            }
+        }
+
+        void AdjustWidget::_levelsAuto()
+        {
+            FTK_P();
+            if (!p.pictureRange.has_value() || !(p.pictureRange->max > p.pictureRange->min))
+                return;
+            auto options = p.viewportModel->getDisplayOptions();
+            options.levels.inLow = p.pictureRange->min;
+            options.levels.inHigh = p.pictureRange->max;
+            options.levels.enabled = true;
+            p.viewportModel->setDisplayOptions(options);
         }
 
         void AdjustWidget::_rowsUpdate()
@@ -1001,6 +1148,8 @@ namespace djv
                     p.added.find(values[i].adjustment) != p.added.end());
             }
             p.formLayout->setVisible(!p.added.empty());
+            p.histogramLayout->setVisible(
+                p.added.find(models::Adjustment::Levels) != p.added.end());
         }
 
         void AdjustWidget::_save()

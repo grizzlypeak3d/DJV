@@ -1150,6 +1150,21 @@ class Viewport(feather_tk._feather_tk.IWidget):
         buffer and RGBA_F32 otherwise. See drawWaveform().
         """
 
+    @property
+    def levelsPictureSize(self) -> feather_tk._feather_tk.Size2I:
+        """
+        The size of the picture kept for the levels, or a size that is not valid, the default, for none: the whole picture as the levels are given it, read back for each frame.
+        """
+
+    @levelsPictureSize.setter
+    def levelsPictureSize(self, arg: feather_tk._feather_tk.Size2I, /) -> None: ...
+
+    @property
+    def observeLevelsPicture(self) -> IObservableImage:
+        """Observe the picture kept for the levels, RGBA_F32, its values not
+        clamped: a histogram of it is of what the levels act on.
+        """
+
     def pick(self, imagePos: feather_tk._feather_tk.V2I) -> None:
         """
         Sample the image at an image pixel, as the pick mouse action would; the result arrives through observeColorSample.

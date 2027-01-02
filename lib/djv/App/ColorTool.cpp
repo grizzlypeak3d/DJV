@@ -6,6 +6,8 @@
 #include <djv/UI/Tooltips.h>
 
 #include <djv/App/App.h>
+#include <djv/App/MainWindow.h>
+#include <djv/UI/Viewport.h>
 #include <djv/App/DisplaysTool.h>
 
 #include <djv/Models/Adjustments.h>
@@ -127,10 +129,9 @@ namespace djv
 #endif // TLRENDER_OCIO
 
             auto viewportModel = app->getViewportModel();
-            auto adjustBellows = _addSection(
-                "Adjust",
-                ui::AdjustWidget::create(context, app->getSettings(), viewportModel),
-                layout);
+            auto adjustWidget = ui::AdjustWidget::create(context, app->getSettings(), viewportModel);
+            adjustWidget->setViewport(mainWindow->getViewport());
+            auto adjustBellows = _addSection("Adjust", adjustWidget, layout);
             p.adjustCheckBox = ftk::CheckBox::create(context);
             p.adjustCheckBox->setTooltip(ui::tooltip("Color/AdjustEnabled"));
             ftk::setScreenshotTag(p.adjustCheckBox, "Color.Adjust.Enabled");

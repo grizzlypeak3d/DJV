@@ -151,6 +151,7 @@ time. They are applied in the order they are listed:
 - **Hue** — Rotate the hue, in degrees.
 - **Levels** — Remap the tonal range: **In low** and **In high** are the black
   and white points of the input, and **Out low** and **Out high** of the output.
+  See [Levels histogram](#levels-histogram) below.
 - **Gamma** — A midtone adjustment, between the levels' input and output.
 - **Exposure** — Adjust the image in stops; each stop doubles the brightness.
 - **Soft clip** — Roll off values approaching white instead of clipping them,
@@ -164,6 +165,21 @@ A slider marks its default value with a vertical line. Double click the slider
 to reset it. In a narrow tool the sliders make way for the values.
 
 To invert the picture, see **Negative** in the [View tool](view.html).
+
+### Levels histogram
+
+![Levels histogram](assets/color-levels.svg)
+
+With **Levels** added, a histogram of the frame is shown over the adjustments:
+how many pixels have each value, for red, green, and blue, as the levels are
+given them. Drag the three handles under it to set **In low**, **Gamma**, and
+**In high**; what the low and high leave out is in shadow.
+
+The histogram is drawn across the picture's own range, which is marked at its
+ends, so it fills the width for a picture whose values are not zero to one,
+such as depth or object IDs. A handle whose value is outside that range sits at
+the end and is hollow. **Auto** sets the low and high to the lowest and highest
+values in the frame.
 
 ## Display
 

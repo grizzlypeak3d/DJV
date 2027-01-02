@@ -16,6 +16,14 @@ namespace ftk
     class Settings;
 }
 
+namespace tl
+{
+    namespace ui
+    {
+        class Viewport;
+    }
+}
+
 namespace djv
 {
     namespace models
@@ -176,11 +184,18 @@ namespace djv
                 const std::shared_ptr<models::ViewportModel>&,
                 const std::shared_ptr<IWidget>& parent = nullptr);
 
+            //! Set the viewport whose picture the levels' histogram is of,
+            //! or none for an empty histogram. The picture is asked for
+            //! while the histogram is in view.
+            DJV_UI_API void setViewport(const std::shared_ptr<tl::ui::Viewport>&);
+
         private:
             void _rowsUpdate();
             void _save();
             void _showRowMenu(size_t);
             void _showAddMenu();
+            void _pictureUpdate();
+            void _levelsAuto();
 
             FTK_PRIVATE();
         };

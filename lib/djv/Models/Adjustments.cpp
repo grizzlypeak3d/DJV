@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iomanip>
 #include <sstream>
 
 namespace djv
@@ -209,14 +210,75 @@ namespace djv
                     const float v = value.get(options);
                     // The ones that add have a sign.
                     const bool sign = v > 0.F && value.range.min() < 0.F;
-                    out.push_back(
-                        value.name + " " + (sign ? "+" : "") +
-                        ftk::Format("{0}").arg(
-                            v,
-                            Adjustment::Hue == value.adjustment ? 0 : 2).str());
+                    // To two places, but a value that would then read as
+                    // nothing is written to three figures of its own.
+                    std::string text = ftk::Format("{0}").arg(
+                        v,
+                        Adjustment::Hue == value.adjustment ? 0 : 2).str();
+                    if (Adjustment::Hue != value.adjustment &&
+                        v != 0.F &&
+                        std::fabs(v) < .005F)
+                    {
+                        std::stringstream ss;
+                        ss << std::setprecision(3) << v;
+                        text = ss.str();
+                    }
+                    out.push_back(value.name + " " + (sign ? "+" : "") + text);
                 }
             }
             return ftk::join(out, ", ");
+        }
+
+        tl::ImageRange getLevelsHistogramRange(const tl::ImageRanges& ranges)
+        {
+            tl::ImageRange out{ 0.F, 1.F };
+            bool any = false;
+            float min = 0.F;
+            float max = 0.F;
+            for (size_t c = 0; c < 3; ++c)
+            {
+                if (const auto& range = ranges.channels[c])
+                {
+                    min = any ? std::min(min, range->min) : range->min;
+                    max = any ? std::max(max, range->max) : range->max;
+                    any = true;
+                }
+            }
+            const float width = max - min;
+            if (any && width > 0.F && std::isfinite(width))
+            {
+                // Near is within a twentieth of the range, and short of
+                // it: the range is taken out to zero and to one, never in,
+                // so all of the picture is inside it.
+                const float tolerance = width * .05F;
+                out.min = (min >= 0.F && min <= tolerance) ? 0.F : min;
+                out.max = (max <= 1.F && 1.F - max <= tolerance) ? 1.F : max;
+                if (!(out.max > out.min))
+                {
+                    out = tl::ImageRange{ min, max };
+                }
+            }
+            return out;
+        }
+
+        namespace
+        {
+            // The gamma's own limits; see the adjustments' values.
+            const float gammaMin = .1F;
+            const float gammaMax = 10.F;
+        }
+
+        float getLevelsGammaPos(float gamma)
+        {
+            // The levels raise the value to one over the gamma, so the one
+            // taken to a half is a half to the gamma.
+            return std::pow(.5F, std::clamp(gamma, gammaMin, gammaMax));
+        }
+
+        float getLevelsGamma(float pos)
+        {
+            const float t = std::clamp(pos, .001F, .999F);
+            return std::clamp(std::log(t) / std::log(.5F), gammaMin, gammaMax);
         }
     }
 }

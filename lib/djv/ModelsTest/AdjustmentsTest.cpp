@@ -8,6 +8,7 @@
 #include <ftk/Core/Assert.h>
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 
 namespace djv
@@ -46,6 +47,7 @@ namespace djv
             _values();
             _enabled();
             _label();
+            _levelsHistogram();
         }
 
         void AdjustmentsTest::_values()
@@ -150,6 +152,72 @@ namespace djv
             FTK_CHECK("Exposure -1.00" == models::getAdjustmentsLabel(options));
             models::setAdjustmentsEnabled(options, false);
             FTK_CHECK(models::getAdjustmentsLabel(options).empty());
+
+            // A value that two places would write as nothing is written
+            // to its own.
+            options = tl::DisplayOptions();
+            options.levels.enabled = true;
+            options.levels.inHigh = .000244F;
+            FTK_CHECK("In high 0.000244" == models::getAdjustmentsLabel(options));
+        }
+
+        void AdjustmentsTest::_levelsHistogram()
+        {
+            const auto close = [](float a, float b)
+            {
+                return std::fabs(a - b) < .0001F;
+            };
+            const auto ranges = [](float min, float max)
+            {
+                tl::ImageRanges out;
+                out.channels[0] = tl::ImageRange{ min, max };
+                return out;
+            };
+
+            // The histogram is across the picture's own range, taken out
+            // to zero and to one where it comes near them.
+            {
+                // Without a picture, and for an ordinary one that falls a
+                // little short of both ends: zero to one.
+                FTK_CHECK((tl::ImageRange{ 0.F, 1.F }) ==
+                    models::getLevelsHistogramRange(tl::ImageRanges()));
+                FTK_CHECK((tl::ImageRange{ 0.F, 1.F }) ==
+                    models::getLevelsHistogramRange(ranges(.01F, .97F)));
+                // Values all near zero: up to the greatest of them.
+                const auto tiny = models::getLevelsHistogramRange(ranges(0.F, .000244F));
+                FTK_CHECK(0.F == tiny.min && close(tiny.max * 1000.F, .244F));
+                // Values far past one, and below zero: as they are, with
+                // nothing of the picture left outside.
+                FTK_CHECK((tl::ImageRange{ 0.F, 500.F }) ==
+                    models::getLevelsHistogramRange(ranges(0.F, 500.F)));
+                FTK_CHECK((tl::ImageRange{ -3.F, 500.F }) ==
+                    models::getLevelsHistogramRange(ranges(-3.F, 500.F)));
+                FTK_CHECK((tl::ImageRange{ 0.F, 1.02F }) ==
+                    models::getLevelsHistogramRange(ranges(.01F, 1.02F)));
+                // A dark picture: up to where it ends.
+                const auto dark = models::getLevelsHistogramRange(ranges(0.F, .4F));
+                FTK_CHECK(0.F == dark.min && close(dark.max, .4F));
+                // The channels together, and not the alpha.
+                tl::ImageRanges several;
+                several.channels[0] = tl::ImageRange{ 2.F, 3.F };
+                several.channels[1] = tl::ImageRange{ 5.F, 8.F };
+                several.channels[3] = tl::ImageRange{ -100.F, 100.F };
+                FTK_CHECK((tl::ImageRange{ 2.F, 8.F }) ==
+                    models::getLevelsHistogramRange(several));
+            }
+
+            // The gamma's handle: in the middle for none, to the left for a
+            // gamma that brightens, and each is the other's inverse.
+            FTK_CHECK(close(.5F, models::getLevelsGammaPos(1.F)));
+            FTK_CHECK(models::getLevelsGammaPos(2.F) < .5F);
+            FTK_CHECK(models::getLevelsGammaPos(.5F) > .5F);
+            for (const float gamma : { .25F, .5F, 1.F, 1.74F, 4.F })
+            {
+                FTK_CHECK(close(gamma, models::getLevelsGamma(models::getLevelsGammaPos(gamma))));
+            }
+            // The ends are kept to the gamma's limits.
+            FTK_CHECK(close(.1F, models::getLevelsGamma(1.F)));
+            FTK_CHECK(models::getLevelsGamma(0.F) <= 10.F);
         }
     }
 }

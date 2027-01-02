@@ -24,6 +24,7 @@ namespace djv
             void _values();
             void _enabled();
             void _label();
+            void _levelsHistogram();
         };
     }
 }
