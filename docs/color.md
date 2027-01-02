@@ -179,7 +179,7 @@ The histogram is drawn across the picture's own range, which is marked at its
 ends, so it fills the width for a picture whose values are not zero to one,
 such as depth or object IDs. A handle whose value is outside that range sits at
 the end and is hollow. **Auto** sets the low and high to the lowest and highest
-values in the frame.
+values in the frame, and **Reset** puts the three handles back.
 
 A value that stands far apart from the rest is left out of the range, and is
 counted at the end of the histogram: the depth a renderer writes where there is

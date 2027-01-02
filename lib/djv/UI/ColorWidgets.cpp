@@ -859,6 +859,7 @@ namespace djv
             std::weak_ptr<tl::ui::Viewport> viewport;
             std::shared_ptr<LevelsHistogramWidget> histogram;
             std::shared_ptr<ftk::ToolButton> autoButton;
+            std::shared_ptr<ftk::ToolButton> levelsResetButton;
             std::shared_ptr<ftk::VerticalLayout> histogramLayout;
             bool histogramShown = false;
             //! The range of the picture's red, green and blue together.
@@ -904,10 +905,14 @@ namespace djv
             p.histogram = LevelsHistogramWidget::create(context, p.histogramLayout);
             p.histogram->setTooltip(tooltip("Color/LevelsHistogram"));
             ftk::setScreenshotTag(p.histogram, "Color.Adjust.Histogram");
-            p.autoButton = ftk::ToolButton::create(context, "Auto", p.histogramLayout);
-            p.autoButton->setHAlign(ftk::HAlign::Left);
+            auto levelsButtonsLayout = ftk::HorizontalLayout::create(context, p.histogramLayout);
+            levelsButtonsLayout->setSpacingRole(ftk::SizeRole::SpacingSmall);
+            p.autoButton = ftk::ToolButton::create(context, "Auto", levelsButtonsLayout);
             p.autoButton->setTooltip(tooltip("Color/LevelsAuto"));
             ftk::setScreenshotTag(p.autoButton, "Color.Adjust.Auto");
+            p.levelsResetButton = ftk::ToolButton::create(context, "Reset", levelsButtonsLayout);
+            p.levelsResetButton->setTooltip(tooltip("Color/LevelsReset"));
+            ftk::setScreenshotTag(p.levelsResetButton, "Color.Adjust.LevelsReset");
             p.histogram->setCallback(
                 [viewportModel](const tl::Levels& levels)
                 {
@@ -932,6 +937,11 @@ namespace djv
                 [this]
                 {
                     _levelsAuto();
+                });
+            p.levelsResetButton->setClickedCallback(
+                [this]
+                {
+                    _levelsReset();
                 });
 
             p.formLayout = ftk::FormLayout::create(context, layout);
@@ -1018,6 +1028,12 @@ namespace djv
                         model->setValueSoft(v);
                     }
                     p.histogram->setLevels(options.levels);
+                    // What the handles set, back where it was.
+                    const tl::Levels defaults;
+                    p.levelsResetButton->setEnabled(
+                        options.levels.inLow != defaults.inLow ||
+                        options.levels.inHigh != defaults.inHigh ||
+                        options.levels.gamma != defaults.gamma);
                     // One made some other way, such as by a review that was
                     // opened, has a row as well.
                     const auto added = p.added;
@@ -1134,6 +1150,27 @@ namespace djv
             options.levels.inLow = p.pictureRange->min;
             options.levels.inHigh = p.pictureRange->max;
             options.levels.enabled = true;
+            p.viewportModel->setDisplayOptions(options);
+        }
+
+        void AdjustWidget::_levelsReset()
+        {
+            FTK_P();
+            // The input low and high and the gamma, which the handles
+            // set, and the adjustments they are a part of turned off
+            // again where nothing else of them is changed.
+            auto options = p.viewportModel->getDisplayOptions();
+            const tl::Levels defaults;
+            options.levels.inLow = defaults.inLow;
+            options.levels.inHigh = defaults.inHigh;
+            options.levels.gamma = defaults.gamma;
+            for (const auto adjustment : { models::Adjustment::Levels, models::Adjustment::Gamma })
+            {
+                if (!models::isAdjusted(options, adjustment))
+                {
+                    models::resetAdjustment(options, adjustment);
+                }
+            }
             p.viewportModel->setDisplayOptions(options);
         }
 

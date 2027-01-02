@@ -208,7 +208,20 @@
         { "wait": 0.5 },
         { "expect": "Color.Adjust.In low", "contains": "5.00" },
         { "expect": "Color.Adjust.In high", "contains": "60.00" },
-        { "expect": "Color.Adjust.Value", "text": "In low 5.00, In high 60.00" }
+        { "expect": "Color.Adjust.Value", "text": "In low 5.00, In high 60.00" },
+        { "press": [ "Color.Adjust.Histogram", 0.985, 0.93 ], "button": "Right" },
+        { "hover": [ "Color.Adjust.Histogram", 0.5, 0.93 ] },
+        { "release": [ "Color.Adjust.Histogram", 0.5, 0.93 ], "button": "Right" },
+        { "key": "Escape" },
+        { "wait": 0.3 },
+        { "expect": "Color.Adjust.In high", "contains": "60.00" },
+        { "expect": "Color.Adjust.LevelsReset", "enabled": true },
+        { "click": "Color.Adjust.LevelsReset" },
+        { "wait": 0.4 },
+        { "expect": "Color.Adjust.In low", "contains": "0.00" },
+        { "expect": "Color.Adjust.In high", "contains": "1.00" },
+        { "expect": "Color.Adjust.Value", "text": "None" },
+        { "expect": "Color.Adjust.LevelsReset", "enabled": false }
       ]
     },
     {

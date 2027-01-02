@@ -129,6 +129,10 @@ Set the input low and high to the lowest and highest values in the frame. A
 value that stands far apart from the rest, such as the depth a renderer writes
 where there is nothing, is left out.
 
+## Color/LevelsReset
+
+Put the input low, the gamma, and the input high back to their defaults.
+
 ## Color/AdjustAdd
 
 Add an adjustment. They are applied in the order they are shown.

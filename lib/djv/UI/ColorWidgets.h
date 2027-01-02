@@ -196,6 +196,7 @@ namespace djv
             void _showAddMenu();
             void _pictureUpdate();
             void _levelsAuto();
+            void _levelsReset();
 
             FTK_PRIVATE();
         };

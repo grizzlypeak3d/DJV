@@ -574,6 +574,11 @@ namespace djv
         {
             IMouseWidget::mousePressEvent(event);
             FTK_P();
+            // The left button's alone: another is not taken, and goes on
+            // to whatever it is for, such as the context menu, without a
+            // handle going with it.
+            if (!_isMousePressed())
+                return;
             const Layout layout = getLayout(
                 getGeometry(),
                 p.size.border,

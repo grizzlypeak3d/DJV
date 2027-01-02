@@ -1134,6 +1134,10 @@
           "caption": "Fit to the frame"
         },
         {
+          "id": "Color.Adjust.LevelsReset",
+          "caption": "Put the handles back"
+        },
+        {
           "id": "Color.Adjust.In low",
           "caption": "Input low"
         },
