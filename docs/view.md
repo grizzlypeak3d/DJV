@@ -77,11 +77,12 @@ Locations: **View** menu, **View** tool
 
 - **Channels** — Show the color image, or only the red, green, blue, or alpha
   channel.
-- **Normalize** — Stretch each picture's own range to fill black to white: its
-  lowest value is drawn as black and its highest as white, with red, green, and
-  blue taken together. For looking at data such as depth or object IDs. The
-  range is found for each frame, so it can change from one frame to the next.
-  It is not applied to movies decoded as YUV.
+- **Normalize** — Stretch each channel of the picture to fill zero to one by its
+  own range: its lowest value becomes zero and its highest one. For looking at
+  data such as depth, positions, or object IDs. The alpha is a channel like the
+  others; **Alpha blend** says what is done with it. The ranges are found for
+  each frame, so they can change from one frame to the next. It is not applied
+  to movies decoded as YUV.
 - **Negative** — Show the image as a negative.
 - **Mirror** — Mirror the image horizontally or vertically.
 - **Minify** — Filter used when the image is scaled down (**Nearest**,
